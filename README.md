@@ -13,4 +13,4 @@ Run it locally:
 python3 -m http.server 4173 --directory alphalens
 ```
 
-three.js is included under its MIT licence (`alphalens/vendor/three-LICENSE.txt`), and the fonts under the SIL Open Font License (`alphalens/fonts/LICENSES.txt`).
+The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSES.txt`).
