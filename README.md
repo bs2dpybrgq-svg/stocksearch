@@ -1,6 +1,6 @@
 # StockSearch
 
-A bilingual (Hebrew and English) stock research site built on company filings from SEC EDGAR.
+A stock research site in English, with Hebrew and machine translation to other languages, built on company filings from SEC EDGAR.
 General information only, not investment advice. Not affiliated with or endorsed by the SEC.
 
 - `alphalens/` is the site: static files, no build step.
