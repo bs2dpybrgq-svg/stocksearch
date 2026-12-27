@@ -1,0 +1,25 @@
+NVDA|NVIDIA
+AAPL|Apple
+MSFT|Microsoft
+GOOGL|Alphabet
+AMZN|Amazon
+META|Meta Platforms
+AVGO|Broadcom
+TSLA|Tesla
+AMD|Advanced Micro Devices
+INTC|Intel
+ORCL|Oracle
+CRM|Salesforce
+NFLX|Netflix
+QCOM|Qualcomm
+MU|Micron Technology
+MA|Mastercard
+WMT|Walmart
+COST|Costco
+KO|Coca-Cola
+MCD|McDonald's
+LLY|Eli Lilly
+UNH|UnitedHealth Group
+CVX|Chevron
+CAT|Caterpillar
+VRT|Vertiv
