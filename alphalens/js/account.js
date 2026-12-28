@@ -4,7 +4,9 @@ const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
 const SYNC=/^al_(px|rec|vw|as_.+|th_.+)$/,DIRTY='al__dirty';
-let sb=null,user=null,plan='free',timer=0,loading=true,failed=false,recovering=false;
+let sb=null,user=null,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
+/* buttons appear only for the services switched on in the Supabase project */
+const WAYS=[['google','Google'],['discord','Discord'],['facebook','Facebook']];
 const keys=()=>Object.keys(localStorage).filter(k=>SYNC.test(k));
 const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
 const back=()=>location.origin+location.pathname;
@@ -42,9 +44,10 @@ const account=()=>{
    $('#dy').onclick=async e=>{e.target.disabled=true;const {error}=await sb.rpc('delete_my_account');if(error){e.target.disabled=false;$('#dm').textContent=msg(error);return}await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';dlg.close();S.route()}}});
  if(loading||failed)return S.page('account',L('החשבון שלי','My account'),`<p role="status">${failed?L('שירות ההתחברות לא זמין כרגע. שאר האתר עובד כרגיל.','Sign-in is unavailable right now. The rest of the site works as usual.'):L('טוען…','Loading…')}</p>`);
  const up=mode==='up',re=mode==='re';
- S.page('account',up?L('יצירת חשבון','Create an account'):re?L('איפוס סיסמה','Reset your password'):L('כניסה','Sign in'),`<div class="acc">${re?'':`<button class="btn" id="gg">${G}${L('המשך עם Google','Continue with Google')}</button><p class="sm mut or">${L('או עם מייל','or with email')}</p>`}<form id="af"><label>${L('מייל','Email')}<input class="field" id="em" type="email" dir="ltr" autocomplete="email" required></label>${re?'':`<label>${L('סיסמה','Password')}<input class="field" id="pw" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required></label>`}<p id="am" role="status" class="sm"></p><button class="btn main">${up?L('צור חשבון','Create account'):re?L('שלח קישור לאיפוס','Send reset link'):L('היכנס','Sign in')}</button></form><p class="sm mut">${L('בכניסה או בהרשמה אתה מסכים ל','By continuing you accept the ')}<a href="#terms">${L('תנאי השימוש','terms')}</a>${L(' ול',' and the ')}<a href="#privacy">${L('מדיניות הפרטיות','privacy policy')}</a>.</p><div class="act">${[['in',L('יש לי חשבון','I have an account')],['up',L('חשבון חדש','New account')],['re',L('שכחתי סיסמה','Forgot password')]].filter(x=>x[0]!==mode).map(([m,n])=>`<button type="button" class="lk" data-m="${m}">${n}</button>`).join('')}</div></div>`,()=>{
+ S.page('account',up?L('יצירת חשבון','Create an account'):re?L('איפוס סיסמה','Reset your password'):L('כניסה','Sign in'),`<div class="acc">${re?'':`${ways.map(([w,n])=>`<button type="button" class="btn" data-w="${w}">${w==='google'?G:''}${L('המשך עם','Continue with')} ${n}</button>`).join('')}${ways.length?`<p class="sm mut or">${L('או עם מייל','or with email')}</p>`:''}`}<form id="af"><label>${L('מייל','Email')}<input class="field" id="em" type="email" dir="ltr" autocomplete="email" required></label>${re?'':`<label>${L('סיסמה','Password')}<input class="field" id="pw" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required></label>`}<p id="am" role="status" class="sm"></p><button class="btn main">${up?L('צור חשבון','Create account'):re?L('שלח קישור לאיפוס','Send reset link'):L('היכנס','Sign in')}</button></form><p class="sm mut">${L('בכניסה או בהרשמה אתה מסכים ל','By continuing you accept the ')}<a href="#terms">${L('תנאי השימוש','terms')}</a>${L(' ול',' and the ')}<a href="#privacy">${L('מדיניות הפרטיות','privacy policy')}</a>.</p><div class="act">${[['in',L('יש לי חשבון','I have an account')],['up',L('חשבון חדש','New account')],['re',L('שכחתי סיסמה','Forgot password')]].filter(x=>x[0]!==mode).map(([m,n])=>`<button type="button" class="lk" data-m="${m}">${n}</button>`).join('')}</div></div>`,()=>{
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.route();$('#em').focus()});
-  const g=$('#gg');if(g)g.onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}});if(error)say(msg(error),true)};
+  if(note){say(note,true);note=''}
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.w,options:{redirectTo:back()}});if(error)say(msg(error),true)});
   $('#af').onsubmit=async e=>{e.preventDefault();const f=e.target,email=$('#em').value.trim();busy(f,true);say(L('רגע…','One moment…'));
    const {data,error}=re?await sb.auth.resetPasswordForEmail(email,{redirectTo:back()}):up?await sb.auth.signUp({email,password:$('#pw').value,options:{emailRedirectTo:back()}}):await sb.auth.signInWithPassword({email,password:$('#pw').value});
    if(!f.isConnected)return;busy(f,false);if(error)return say(msg(error),true);
@@ -54,12 +57,15 @@ S.pages.account=account;S.pages.plans=plans;
 if(/^#(account|plans)$/.test(location.hash))S.route();
 
 /* ---------- start ---------- */
+/* a cancelled or refused outside sign-in comes back with an error in the address */
+if(/[?#&]error=/.test(location.search+location.hash)){note=L('הכניסה לא הושלמה. נסה שוב, או היכנס בדרך אחרת.','Sign-in was not completed. Try again, or use another way.');history.replaceState(null,'',location.pathname+'#account');S.route()}
 const s=document.createElement('script');s.src='vendor/supabase.js';s.onerror=()=>{loading=false;failed=true;redraw()};
 s.onload=async()=>{sb=supabase.createClient(ACCOUNTS.url,ACCOUNTS.key,{auth:{flowType:'pkce'}});
  /* calls to Supabase must not run inside this callback, so they start on the next tick */
  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;location.hash='account'}
   if(ses?.user)setTimeout(()=>signedIn(ses.user).then(()=>{if(ev==='PASSWORD_RECOVERY')S.route()}));
   else if(ev==='SIGNED_OUT'&&user){user=null;plan='free';clear();redraw()}});
- let on=false;try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}loading=false;if(!on)redraw()};
+ let on=false;const off=fetch(ACCOUNTS.url+'/auth/v1/settings',{headers:{apikey:ACCOUNTS.key}}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+ try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}const ext=(await off).external||{};ways=WAYS.filter(([w])=>ext[w]);loading=false;if(!on)redraw()};
 document.head.append(s);
 })();
