@@ -42,7 +42,7 @@ ig|צמיחה גלומה במחיר|Implied growth|קצב הצמיחה שהתז�
 wc|הון חוזר ואחר|Working capital and other|שינויים במלאי, בלקוחות שעוד לא שילמו ובחשבונות לספקים.|Changes in stock, unpaid customer bills and money owed to suppliers.
 yoy|מול אשתקד|Year on year|השוואה לאותה תקופה בשנה הקודמת.|Compared with the same period a year earlier.`.split('\n').map(l=>l.split('|'));
 const MAP=new Map();T.forEach(([i,h,e,dh,de])=>{AB['?'+i]=[e.split(';')[0],dh,de,h.split(';')[0]];[...h.split(';'),...e.split(';')].forEach(x=>MAP.set(x,'?'+i))});
-const SEL='.kp>div>p:first-child,.strip dt,.panel h3,.cg h3,.cg h4,.panel th,.page th,.st>span,.sl label>span,.tt td:first-child,.panel td:first-child,.leg span';
+const SEL='.kp>div>p:first-child,.strip dt,.panel h3,.cg h3,.cg h4,.ct h4,.panel th,.page th,.st>span,.sl label>span,.tt td:first-child,.panel td:first-child,.leg span';
 const mark=root=>{if(!root.querySelectorAll)return;[...(root.matches?.(SEL)?[root]:[]),...root.querySelectorAll(SEL)].forEach(e=>{if(e.querySelector('.q'))return;const t=e.textContent.trim().replace(/, (צמיחה|growth|% מההכנסות|% of revenue)$/,'').replace(/ [↑↓]$/,''),i=MAP.get(t);if(!i)return;const b=document.createElement('button');b.type='button';b.className='q';b.dataset.ab=i;b.textContent='?';b.translate=false;b.setAttribute('aria-label',L('הסבר: ','Explain: ')+t);e.append(' ',b)})};
 new MutationObserver(R=>R.forEach(r=>r.addedNodes.forEach(mark))).observe($('#app'),{childList:true,subtree:true});
 /* a "?" inside a slider label must not move the slider */
