@@ -2,8 +2,9 @@
 (() => {
 const S=window.SS,{L,$,$$,esc,store,by,B,NA,bad,usd,px,pc,pcc,mx,dt,k,lnk,cols,bars,price,asm,defs,dcf,gs,sliders,P,peers,ic,cl}=S;
 const V=typeof UPDATED!=='undefined'?UPDATED:SNAPSHOT,CA=new Map();
-/* one file per company, read once and only when a section needs it */
-const detail=S.detail=t=>{if(!CA.has(t))CA.set(t,fetch(`d/${encodeURIComponent(t)}.json?v=${encodeURIComponent(V)}`).then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{CA.delete(t);throw e}));return CA.get(t)};
+/* one file per company, read once and only when a section needs it; names Windows cannot store get a trailing _, as in tools/detail.py */
+const file=t=>encodeURIComponent(t.replace(/^(CON|PRN|AUX|NUL|COM\d|LPT\d)$/,'$1_'));
+const detail=S.detail=t=>{if(!CA.has(t))CA.set(t,fetch(`d/${file(t)}.json?v=${encodeURIComponent(V)}`).then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{CA.delete(t);throw e}));return CA.get(t)};
 const wait=()=>`<div id="dd" aria-live="polite"><p class="mut">${L('טוען נתונים…','Loading figures…')}</p></div>`;
 const fill=(s,id,f)=>detail(s.t).then(d=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id)f(d,e)}).catch(()=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id)e.innerHTML=`<p class="note">${L('הנתונים המפורטים של החברה הזאת לא נטענו. בדוק את החיבור ונסה שוב. אם זה חוזר, הם עוד לא נאספו.','The detailed figures for this company did not load. Check your connection and try again. If it keeps happening, they have not been collected yet.')}</p>`});
 const doc=(cik,a,d)=>`https://www.sec.gov/Archives/edgar/data/${cik}/${a}/${d}`;

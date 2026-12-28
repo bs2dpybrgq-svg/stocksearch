@@ -214,7 +214,8 @@ def report(k,sub,get,name):
 
 # ---------- one file per company: alphalens/d/TICKER.json ----------
 DIR=os.path.join(HERE,'..','alphalens','d')
-def path(t): return os.path.join(DIR,t+'.json')
+# Windows cannot store files called CON, PRN, AUX, NUL, COM1 or LPT1, so those tickers get a trailing _ . company.js has the same rule.
+def path(t): return os.path.join(DIR,re.sub(r'^(CON|PRN|AUX|NUL|COM\d|LPT\d)$',r'\1_',t)+'.json')
 def load(t):
     try: return json.load(open(path(t),encoding='utf8'))
     except (OSError,ValueError): return None
