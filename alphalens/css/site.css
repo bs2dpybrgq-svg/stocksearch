@@ -122,3 +122,6 @@ html[class*=translated-] bdi[translate=no]{margin-inline:.22em}html[class*=trans
 .flt{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button{min-height:44px;font-size:12px}.steps small{display:none}.cn span{max-width:150px}.pxf{width:100%;max-width:none}.pxf input{width:100%}.hb a:not(.t){grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding-block:9px}.hb a:not(.t) .ht{grid-column:1/-1;order:3;height:12px}.hb a:not(.t) .ht i{inset-block:-2px}.hv small{display:inline;margin-inline-start:8px}.vw button{min-height:44px}}
 @media(max-width:480px){.top:has(.find) .logo span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* account and plans */
+.acc{display:grid;gap:16px;max-width:420px}.acc form{display:grid;gap:14px}.acc .or{text-align:center}.acc p{margin:0}.lk{min-height:44px;padding-inline:4px;color:var(--ac);font-size:14px}.lk:hover{text-decoration:underline}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;max-width:760px}.plans section{display:grid;align-content:start;justify-items:start;gap:12px;padding-top:16px;border-top:1px solid var(--ln2)}

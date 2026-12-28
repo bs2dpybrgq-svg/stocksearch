@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers, static files only. Files are served free of charge and there is no server code.
+  "name": "stocksearch",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./alphalens" }
+}
