@@ -121,7 +121,7 @@ html[class*=translated-] bdi[translate=no]{margin-inline:.22em}html[class*=trans
 .body{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:0 48px}.side{position:static;display:flex;gap:0;overflow-x:auto;margin-inline:-16px;padding-inline:16px;border-bottom:1px solid var(--ln);scrollbar-width:none}.side p{display:none}.side div{display:flex}.side a{min-height:48px;border-inline-start:0;border-bottom:2px solid transparent;white-space:nowrap;padding-inline:11px}.side a[aria-current]{background:none;border-color:var(--cy)}
 .flt{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button{min-height:44px;font-size:12px}.steps small{display:none}.cn span{max-width:150px}.pxf{width:100%;max-width:none}.pxf input{width:100%}.hb a:not(.t){grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding-block:9px}.hb a:not(.t) .ht{grid-column:1/-1;order:3;height:12px}.hb a:not(.t) .ht i{inset-block:-2px}.hv small{display:inline;margin-inline-start:8px}.vw button{min-height:44px}}
 @media(max-width:480px){.top:has(.find) .logo span{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* account and plans */
 .acc{display:grid;gap:16px;max-width:420px}.acc form{display:grid;gap:14px}.acc .or{text-align:center}.acc p{margin:0}.lk{min-height:44px;padding-inline:4px;color:var(--ac);font-size:14px}.lk:hover{text-decoration:underline}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;max-width:760px}.plans section{display:grid;align-content:start;justify-items:start;gap:12px;padding-top:16px;border-top:1px solid var(--ln2)}
@@ -164,3 +164,12 @@ dialog h2{outline:0;font-size:21px}dialog.onb{width:min(560px,calc(100vw - 32px)
 
 .ctl{margin-bottom:22px}
 #dd>h3:not(:first-child),#dd>div>h3:not(:first-child),#dd h3+:is(.src){margin-top:4px}#dd>h3:not(:first-child),#dd>div>h3:not(:first-child){margin-top:30px}
+/* the price window before a valuation */
+dialog.pxd{width:min(1080px,calc(100vw - 32px));height:min(960px,calc(100dvh - 32px));max-height:none;padding:20px 22px 14px}dialog.pxd[open]{display:grid;grid-template-rows:auto auto minmax(260px,1fr) auto;gap:14px}.pxd h2 span{color:var(--mu);font-weight:500}.pxd .src{margin:0}.pxd .tv{height:auto;min-height:260px}
+.pxt{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:28px;align-items:center}.pxw{position:relative;min-height:190px}.pxw>p{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:var(--mu)}.pxw>div{position:relative}.pxw iframe{color-scheme:light}.pxd .on>p{visibility:hidden}#pi{zoom:1.12}
+dialog .pxt form{gap:8px;margin:0}.pxt label{font-size:17px;font-weight:600}.pxi{display:flex;align-items:center;gap:6px;padding-inline:16px;border:2px solid var(--ac);border-radius:10px;background:var(--bg);font-size:32px;font-weight:600;animation:pxin .9s ease-out .25s both}.pxi span{color:var(--ac)}.pxi:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 28%,transparent)}
+dialog .pxi input{flex:1;min-width:0;margin:0;padding:0;height:64px;border:0;outline:0;background:none;font:inherit;font-variant-numeric:tabular-nums}.pxi input::placeholder{color:var(--mu);opacity:.55}.pxt .btn.main{min-height:52px;font-size:17px;margin-top:4px}
+@keyframes pxin{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 60%,transparent)}60%{box-shadow:0 0 0 14px color-mix(in srgb,var(--ac) 0%,transparent)}}
+.pxc{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+@media(max-width:760px){dialog.pxd{width:100vw;max-width:none;height:100dvh;margin:0;border:0;border-radius:0;padding:14px 16px;overflow-y:auto}dialog.pxd[open]{grid-template-rows:auto auto minmax(300px,1fr) auto;gap:10px}.pxd h2{font-size:18px}.pxt{grid-template-columns:minmax(0,1fr);gap:10px}.pxw{min-height:150px}dialog .pxi input{height:56px}}
+@media(min-width:761px) and (min-height:860px){#pi{zoom:1.32}}
