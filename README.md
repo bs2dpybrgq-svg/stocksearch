@@ -7,6 +7,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 - `tools/update.py` reads new filings and rebuilds `alphalens/data.js` and `alphalens/feed.json` (filings of the last two weeks and expected report dates).
 - `tools/detail.py` writes `alphalens/d/TICKER.json`: the full history of a company, its revenue breakdown and what it says about its business.
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
+- `tools/exchanges.py` reads the US exchange of each company from Nasdaq's public symbol directory into `alphalens/ex.js`, so TradingView shows the right company.
 - `.github/workflows/update.yml` runs them every hour and deploys the site to GitHub Pages. It uses the repository secret `SEC_USER_AGENT` ("name contact"), which the SEC asks automated clients to send. It goes to the SEC only.
 
 ## Pages
