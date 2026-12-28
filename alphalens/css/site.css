@@ -173,3 +173,5 @@ dialog .pxi input{flex:1;min-width:0;margin:0;padding:0;height:64px;border:0;out
 .pxc{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
 @media(max-width:760px){dialog.pxd{width:100vw;max-width:none;height:100dvh;margin:0;border:0;border-radius:0;padding:14px 16px;overflow-y:auto}dialog.pxd[open]{grid-template-rows:auto auto minmax(300px,1fr) auto;gap:10px}.pxd h2{font-size:18px}.pxt{grid-template-columns:minmax(0,1fr);gap:10px}.pxw{min-height:150px}dialog .pxi input{height:56px}}
 @media(min-width:761px) and (min-height:860px){#pi{zoom:1.32}}
+#pi>div,#pi iframe{min-height:240px}
+@media(max-width:760px){#pi>div,#pi iframe{min-height:272px}}@media(max-width:380px){#pi{zoom:1}}
