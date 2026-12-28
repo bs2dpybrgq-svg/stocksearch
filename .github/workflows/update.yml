@@ -29,15 +29,30 @@ jobs:
           AUTO_UPDATE: '1'
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
-          if [ "$(date -u +%H)" = "05" ]; then python3 tools/update.py --discover; else python3 tools/update.py; fi
-      - name: Save the data when figures changed, and once a day
+          python3 tools/update.py
+      - name: Read company histories that are still missing
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
-          if [ "${{ steps.data.outputs.changed }}" != "0" ] || [ "$(date -u +%H)" = "05" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add alphalens/data.js alphalens/meta.json tools/state.json
-            git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
-          fi
+          if [ -n "$SEC_USER_AGENT" ]; then python3 tools/detail.py; fi
+      - name: Read the investor portfolios
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ -n "$SEC_USER_AGENT" ]; then python3 tools/investors.py; fi
+      - name: Read economic news and dates
+        continue-on-error: true
+        run: python3 tools/news.py
+      - name: Save the data when something a visitor sees has changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 tools/changed.py || exit 0
+          git add alphalens/data.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/d tools/state.json
+          git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
       - uses: actions/upload-pages-artifact@v3
         with: { path: alphalens }
       - id: deploy

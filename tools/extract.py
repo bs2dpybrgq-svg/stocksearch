@@ -224,7 +224,7 @@ def rest(k,sub,F,g,t,sic,rep,f4,k8,rm,ann,fy,prim):
         if not .6<rt<1.7 and not (dei and shr and .75<shr/dei<1.35 and abs(ni[-1]-e/adj*sh[-1])<.03*rev[-1]):
             if Series([flow(raw(g,'NetIncomeLoss','USD'))]).annual(fy) is not None: return None,'EPS mismatch'
             shr=None; sh=[None]*len(sh)
-    if max(T[0],rev[-1])<5e7: return None,'under $50M revenue'
+    if max(T[0],rev[-1])<1e7: return None,'under $10M revenue'
     if T[1]>T[0] or (T[2] is not None and T[2]>T[0]): return None,'profit above revenue'
     if any(a and b and not 1/8<b/a<8 for a,b in zip(rev,rev[1:])): return None,'revenue break'
     if any(x[1]>.75*T[0] for x in q[-4:]): return None,'quarter break'

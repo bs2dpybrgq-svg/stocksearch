@@ -1,0 +1,87 @@
+"""Holdings of well-known investors, from the Form 13F reports they file with the SEC. Writes alphalens/investors.json.
+
+A 13F lists US-listed long positions at the end of a quarter and may be filed up to 45 days later. It shows no cash, shorts, bonds or most foreign shares.
+"""
+import collections,gzip,html,http.client,json,os,re,sys,time,xml.etree.ElementTree as ET
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','alphalens','investors.json'); UA=os.environ.get('SEC_USER_AGENT') or 'public-filings-client/1.0'
+WHO=[('1067983','Greg Abel','Berkshire Hathaway'),('1061768','Seth Klarman','Baupost Group'),('949509','Howard Marks','Oaktree Capital'),('2026053','Bill Ackman','Pershing Square'),('1709323','Li Lu','Himalaya Capital'),('1569205','Terry Smith','Fundsmith'),
+ ('1040273','Daniel Loeb','Third Point'),('1656456','David Tepper','Appaloosa'),('1536411','Stanley Druckenmiller','Duquesne Family Office'),('1167483','Chase Coleman','Tiger Global'),('1489933','David Einhorn','DME Capital (Greenlight)'),('1647251','Chris Hohn','TCI Fund Management'),('1112520','Chuck Akre','Akre Capital')]
+def get(host,q):
+    for i in range(3):
+        time.sleep(.13); c=http.client.HTTPSConnection(host,timeout=40); c.request('GET',q,headers={'User-Agent':UA,'Accept-Encoding':'gzip'}); r=c.getresponse(); b=r.read()
+        if r.status==200: return gzip.decompress(b) if r.getheader('Content-Encoding')=='gzip' else b
+        if r.status==404: return None
+        time.sleep(2+i*5)
+    raise RuntimeError(f'{r.status} {q}')
+SHORT={'PETE':'PETROLEUM','MATLS':'MATERIALS','INSTRS':'INSTRUMENTS','LABS':'LABORATORIES','LAB':'LABORATORIES','FINL':'FINANCIAL','MGMT':'MANAGEMENT','RLTY':'REALTY','INDS':'INDUSTRIES','INDL':'INDUSTRIAL','ENTMT':'ENTERTAINMENT','SVCS':'SERVICES','SYS':'SYSTEMS','PHARMACEUTICAL':'PHARMACEUTICALS','PPTYS':'PROPERTIES','NATL':'NATIONAL','SEC':'SECURITY','MFG':'MANUFACTURING','SIRIUSXM':'SIRIUS XM','AMER':'AMERICA','PAC':'PACIFIC','INS':'INSURANCE','GEN':'GENERAL','STA':'STATION','ALUM':'ALUMINUM','HLDNGS':'HOLDINGS'}
+def key(n):
+    n=re.sub(r'[^A-Z0-9 ]','',n.upper().replace('&',' ').replace('-',' ').replace('/',' ')); n=' '.join(SHORT.get(w,w) for w in n.split()); n=re.sub(r'\b(INC|CORP|CORPORATION|CO|COMPANY|COMPANIES|COS|LTD|LIMITED|PLC|LLC|LP|NV|SA|AG|SE|NEW|DEL|DE|THE|CLASS|CL|A|B|C|L|P|N|V|COM|HOLDINGS?|HLDGS?|GROUP|GRP|INTL|INTERNATIONAL|TRUST|TR)\b',' ',n); return ' '.join(n.split())
+def table(cik,acc):
+    base=f'/Archives/edgar/data/{cik}/{acc}/'; ix=json.loads(get('www.sec.gov',base+'index.json'))['directory']['item']
+    for f in ix:
+        if f['name'].lower().endswith('.xml') and f['name']!='primary_doc.xml':
+            b=get('www.sec.gov',base+f['name'])
+            if b and b'infoTable' in b: break
+    else: return None
+    o=collections.OrderedDict()
+    for t in ET.fromstring(b).iter():
+        if t.tag.split('}')[-1]!='infoTable': continue
+        d={x.tag.split('}')[-1]:(x.text or '').strip() for x in t.iter()}
+        k=(d['cusip'].upper(),d.get('putCall','')); r=o.setdefault(k,[html.unescape(d['nameOfIssuer']),0,0,d.get('titleOfClass','')]); r[1]+=float(d['value']); r[2]+=float(d['sshPrnamt'])
+    return o
+def merge(L):
+    """Share classes of one company become one row."""
+    M={}
+    for x in L:
+        k=(x[1],x[5]) if x[1] else len(M); y=M.get(k)
+        if y: y[2]=round(y[2]+x[2],1); y[3]+=x[3]; y[4]+=x[4]
+        else: M[k]=x
+    return sorted(M.values(),key=lambda x:-x[2])
+def main():
+    local='--rematch' in sys.argv       # match names in the saved file again, without asking the SEC
+    tick={} if local else json.loads(get('www.sec.gov','/files/company_tickers.json')); rows=open(os.path.join(HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n')
+    ours={l.split('|')[0] for l in rows}; names={}
+    for x in tick.values(): names.setdefault(key(x['title']),x['ticker'])
+    for l in rows: p=l.split('|'); names[key(p[1])]=p[0]
+    out=[]; keys=sorted(names)
+    def find(n):
+        k=key(n)
+        if k in names or len(k)<5: return names.get(k)
+        c=[x for x in keys if x.startswith(k)] if len(n)>=26 else []; return names[c[0]] if len(c)==1 else None      # 13F names are cut at 28 letters; anything looser confuses related companies
+
+    if local:
+        d=json.load(open(OUT,encoding='utf8'))
+        for i in d['i']:
+            for x in i['h']+i['x']:
+                t=find(x[0]) if not x[1] else ''
+                if t in ours: x[1]=t; print(x[0],'->',t)
+            n=len(i['h']); i['h']=merge(i['h']); i['n']-=n-len(i['h']); held={x[1] for x in i['h']}; i['x']=[x for x in i['x'] if not x[1] or x[1] not in held]
+        json.dump(d,open(OUT,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return
+    saved=json.load(open(OUT,encoding='utf8')) if os.path.exists(OUT) else {}; fresh=saved.get('m')==3 and '--all' not in sys.argv      # m: version of the matching rules; an older file is read again in full
+    old={x['cik']:x for x in saved.get('i',[])}
+    for cik,who,firm in WHO:
+        try:
+            r=json.loads(get('data.sec.gov',f'/submissions/CIK{int(cik):010d}.json')); f=r['filings']['recent']
+            H=[(f['reportDate'][i],f['filingDate'][i],f['accessionNumber'][i].replace('-','')) for i,t in enumerate(f['form']) if t=='13F-HR']
+            if not H: print(who,'no 13F'); continue
+            if fresh and old.get(cik,{}).get('acc')==H[0][2]: out.append(old[cik]); continue
+            now=table(cik,H[0][2]); prev=table(cik,H[1][2]) if len(H)>1 else {}
+            if now is None: raise ValueError('no table')
+            for T in(now,prev or {}):            # a few filers still write values in thousands: no portfolio has a median share price under a dollar
+                u=sorted(v[1]/v[2] for v in T.values() if v[2]); 
+                if u and u[len(u)//2]<1:
+                    for v in T.values(): v[1]*=1000
+            tot=sum(v[1] for v in now.values()); L=[]
+            for (cu,pc),(n,v,s,cl) in sorted(now.items(),key=lambda x:-x[1][1]):
+                t='GOOGL' if cu=='02079K305' else 'GOOG' if cu=='02079K107' else 'BRK-B' if cu=='084670702' else find(n)
+                a=(prev or {}).get((cu,pc)); L.append([n,t if t in ours else ('GOOGL' if t in('GOOG','GOOGL') else ''),round(v/1e6,1),round(s),round(a[2]) if a else 0,pc])
+            gone=[[a[0],find(a[0]) if find(a[0]) in ours else ''] for k,a in (prev or {}).items() if k not in now]; L=merge(L); held={x[1] for x in L}; gone=[x for x in gone if not x[1] or x[1] not in held]
+            other=sum(t in('13F-NT',) and d>H[0][1] for t,d in zip(f['form'],f['filingDate']))
+            out.append({'cik':cik,'who':who,'firm':firm,'sec':r['name'],'acc':H[0][2],'q':H[0][0],'d':H[0][1],'pq':H[1][0] if len(H)>1 else '','v':round(tot/1e6,1),'n':len(L),'h':L[:60],'x':gone[:40],'nt':bool(other)})
+            print(who,'|',r['name'],H[0],len(L),round(tot/1e9,1),'B matched',sum(bool(x[1]) for x in L[:20]),'/20',[x[0] for x in L[:5]])
+        except Exception as e:
+            print(who,'failed',type(e).__name__,e)
+            if cik in old: out.append(old[cik])
+    if len(out)<len(WHO)*.6: sys.exit('Too few investors could be read; keeping the previous file.')
+    with open(OUT,'w',encoding='utf8') as f: json.dump({'m':3,'i':out},f,ensure_ascii=False,separators=(',',':'))
+main()
