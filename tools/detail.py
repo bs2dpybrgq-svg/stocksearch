@@ -116,11 +116,15 @@ def labels(xml):
         if x.tag==ns+'loc': loc[x.get(xl+'label')]=x.get(xl+'href').split('#')[-1].split('_',1)[-1]
         elif x.tag==ns+'labelArc': arc.setdefault(x.get(xl+'from'),[]).append(x.get(xl+'to'))
         elif x.tag==ns+'label' and x.get(xl+'role','').endswith(('/label','/terseLabel')): lab.setdefault(x.get(xl+'label'),[]).append((x.get(xl+'role').endswith('/label'),x.text or ''))
-    o={}
+    o,terse={},{}; clean=lambda x:re.sub(r'\s*\[.*?\]|\s*\((Segment|Member)\)','',x).strip()
     for a,m in loc.items():
         c=sorted(l for to in arc.get(a,[]) for l in lab.get(to,[]))
-        if c: o[m]=re.sub(r'\s*\[.*?\]|\s*\((Segment|Member)\)','',c[-1][1]).strip()
-    return o
+        if c:
+            o[m]=clean(c[-1][1])
+            if not c[0][0]: terse[m]=clean(c[0][1])
+    # Upwork files two members under each other's names; the short label is the one printed in the report
+    swap={m:t for m,t in terse.items() if t!=o[m] and any(n!=m and o[n]==t and terse.get(n)==o[m] for n in terse)}
+    return {**o,**swap}
 def cover(M,total):
     """The largest set of members that adds up to total revenue, so that subtotals are not counted twice."""
     M=sorted(M.items(),key=lambda x:-x[1])[:18]; best=None
