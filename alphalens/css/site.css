@@ -163,6 +163,12 @@ dialog h2{outline:0;font-size:21px}dialog.onb{width:min(560px,calc(100vw - 32px)
 @media(max-width:900px){footer .wrap{padding-bottom:84px}.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .ctl{margin-bottom:22px}
+/* history charts: one large chart, every figure below it as a card */
+.cg.cbig{grid-template-columns:minmax(0,1fr);margin-bottom:14px}.cts+.src{margin-top:12px}.cg.cbig .plot{height:200px}.cbig .cols:not(.thin) .col i{flex-basis:34px}
+.cts{display:grid;gap:14px}.cgr h3{margin:0 0 6px;font-size:13.5px;font-weight:500;color:var(--mu)}.cgr>div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.ct{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 8px;padding:9px 12px 10px;border:1px solid var(--ln);border-radius:var(--r);background:var(--sf);text-align:start;color:var(--tx)}.ct h4{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:400;color:var(--mu)}.ct h4>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct .q{flex:none;z-index:2;opacity:1}.ct .q::after{inset:-9px}.hit{position:absolute;inset:0;z-index:1;border-radius:var(--r)}.ct b{font-size:16px;font-weight:600}.ct small{font-size:12px;color:var(--mu)}.ct svg{grid-column:1/-1;width:100%;height:26px;margin-top:6px}[dir=rtl] .ct svg{direction:ltr}
+.ct:not(.off):hover{border-color:var(--ln2);background:var(--up2)}.ct.on{border-color:var(--ac);background:var(--up2)}.ct.off{align-content:start}.hit:disabled{cursor:default}
+@media(max-width:760px){.cgr>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ct:last-child:nth-child(odd){grid-column:1/-1}.cg.cbig .plot{height:170px}}
 #dd>h3:not(:first-child),#dd>div>h3:not(:first-child),#dd h3+:is(.src){margin-top:4px}#dd>h3:not(:first-child),#dd>div>h3:not(:first-child){margin-top:30px}
 /* the price window before a valuation */
 dialog.pxd{width:min(1080px,calc(100vw - 32px));height:min(960px,calc(100dvh - 32px));max-height:none;padding:20px 22px 14px}dialog.pxd[open]{display:grid;grid-template-rows:auto auto minmax(260px,1fr) auto;gap:14px}.pxd h2 span{color:var(--mu);font-weight:500}.pxd .src{margin:0}.pxd .tv{height:auto;min-height:260px}
