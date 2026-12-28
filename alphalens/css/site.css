@@ -1,5 +1,5 @@
 /* StockSearch: neutral ink surfaces, one blue for actions and data, green and red only for up and down. */
-:root{color-scheme:dark;--bg:#0b0f14;--sf:#11161d;--up2:#18202a;--ln:#26303d;--ln2:#3b4858;--tx:#e8edf4;--mu:#9dabbc;--ac:#76b0f6;--cy:#3987e5;--s2:#d95926;--gr:#45c08a;--rd:#f27a72;--am:#e3b05a;--r:6px;--font:"IBM Plex Sans","IBM Plex Sans Hebrew",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0b0f14;--sf:#11161d;--up2:#18202a;--ln:#26303d;--ln2:#3b4858;--tx:#e8edf4;--mu:#9dabbc;--ac:#76b0f6;--cy:#3987e5;--s2:#d95926;--gr:#45c08a;--rd:#f27a72;--am:#e3b05a;--c-sh:#ecb93b;--c-ra:#2db5a3;--r:6px;--font:"IBM Plex Sans","IBM Plex Sans Hebrew",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--bg);scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--tx);font:400 15px/1.6 var(--font)}
@@ -126,7 +126,7 @@ html[class*=translated-] bdi[translate=no]{margin-inline:.22em}html[class*=trans
 .acc{display:grid;gap:16px;max-width:420px}.acc form{display:grid;gap:14px}.acc .or{text-align:center}.acc p{margin:0}.lk{min-height:44px;padding-inline:4px;color:var(--ac);font-size:14px}.lk:hover{text-decoration:underline}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;max-width:760px}.plans section{display:grid;align-content:start;justify-items:start;gap:12px;padding-top:16px;border-top:1px solid var(--ln2)}
 /* light mode: the same roles, checked for contrast on white */
-html[data-th=l]{color-scheme:light;--bg:#ffffff;--sf:#f4f6f9;--up2:#e9edf2;--ln:#d5dbe3;--ln2:#a9b4c1;--tx:#141a21;--mu:#55616f;--ac:#1257b0;--cy:#2a78d6;--s2:#c94f1e;--gr:#0b7a48;--rd:#c0322b;--am:#b07a12}
+html[data-th=l]{color-scheme:light;--bg:#ffffff;--sf:#f4f6f9;--up2:#e9edf2;--ln:#d5dbe3;--ln2:#a9b4c1;--tx:#141a21;--mu:#55616f;--ac:#1257b0;--cy:#2a78d6;--s2:#c94f1e;--gr:#0b7a48;--rd:#c0322b;--am:#b07a12;--c-sh:#b98300;--c-ra:#0b8577}
 html[data-th=l] .btn.main{color:#fff}html[data-th=l] .btn.main:hover{background:#0d468f}html[data-th=l] .skip{color:#fff}
 html[data-th=l] :is(.col:hover,.col:focus-visible){background:#0000000a}html[data-th=l] .opts [aria-pressed=true]{background:#dfebfb}html[data-th=l] .mt{background:#cfe0f5}html[data-th=l] .rng .t{background:#b9d3f3}html[data-th=l] .ht .dim{background:#93a1b1}
 html[data-th=l] .hits{box-shadow:0 14px 34px #0f1c2e2b}html[data-th=l] .tip{box-shadow:0 8px 22px #0f1c2e2b}
