@@ -174,7 +174,8 @@ const tape=()=>{const b=$('#tape'),on=EXT.signed?.();if(!b||on===null)return;
  const own=on?[...new Set(store.get('wl',[]).flatMap(l=>l.t))].map(by).filter(s=>s&&tvSym(s)).slice(0,30):[],R=own.length?own:MAG7.map(by).filter(Boolean),key=R.map(s=>s.t)+TH()+lang;if(b.dataset.k===key)return;b.dataset.k=key;
  b.setAttribute('aria-label',own.length?L('מחירי המניות ברשימות המעקב שלך','Share prices from your watchlists'):L('מחירי מניות של חברות גדולות','Share prices of large companies'));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
- tvLoad(b,still?'tickers':'ticker-tape',{symbols:R.map(s=>({proName:tvSym(s),title:s.n})),colorTheme:TH()==='l'?'light':'dark',isTransparent:true,showSymbolLogo:true,...(still?{}:{displayMode:'regular'})},()=>{b.hidden=true})};
+ /* a failed load is tried twice more before the strip is hidden */
+ const live=()=>b.isConnected&&b.dataset.k===key&&!b.hidden,load=i=>tvLoad(b,still?'tickers':'ticker-tape',{symbols:R.map(s=>({proName:tvSym(s),title:s.n})),colorTheme:TH()==='l'?'light':'dark',isTransparent:true,showSymbolLogo:true,...(still?{}:{displayMode:'regular'})},()=>{if(!live())return;if(i<2)setTimeout(()=>live()&&load(i+1),i?6000:2000);else b.hidden=true});b.hidden=false;load(0)};
 addEventListener('ss-theme',tape);
 const home=()=>{cur=null;const mine=store.get('rec',[]).map(by).filter(Boolean).slice(0,5);
  frame('home',`<div class="tape" id="tape" role="region" dir="ltr" translate="no"></div><section class="sky"><div class="sky-t"><h1>${L(`${COUNT} חברות.<br>חיפוש אחד.`,`${COUNT} companies.<br>One search.`)}</h1>${finder(1)}<div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a>${mine.length?`<span class="rec">${mine.map(s=>`<a href="#${s.t}" title="${esc(s.n)}">${B(s.t)}</a>`).join('')}</span>`:`<a class="btn" href="#screener">${L('סורק מניות','Screener')}</a>`}</div></div>
