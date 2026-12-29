@@ -36,12 +36,32 @@ const save=(i,p,d)=>store.set('bk',{...all(),[i]:[p,d?1:0,Date.now()]});
 const cover=(i,c='')=>{const [t,a,,k,,,m]=BK[i];return `<span class="cv c${k} ${t.length>30?'lg':t.length>20||/\w{10}/.test(t)?'md':''} ${c}" dir="ltr" translate="no" aria-hidden="true"><b>${esc(t)}</b><svg viewBox="0 0 120 108">${m}</svg><i>${esc(a)}</i></span>`};
 const state=i=>{const x=at(i);return !x?'':x[1]?`<small class="up">${L('סיימת','Finished')}</small>`:`<small>${L(`פרק ${x[0]+1} מתוך ${N}`,`Chapter ${x[0]+1} of ${N}`)}</small>`};
 
+/* ---------- search: by title or author, in English or Hebrew, with room for typing mistakes ---------- */
+const HE={1:'המשקיע הנבון בנג׳מין גראהם גרהם',2:'הפסיכולוגיה של הכסף מורגן האוזל',3:'הילוך אקראי בוול סטריט ברטון מלכיאל',4:'מניות רגילות ורווחים לא רגילים פיליפ פישר',5:'צעד לפני וול סטריט פיטר לינץ׳',6:'ניתוח ניירות ערך בנג׳מין גראהם גרהם דיוויד דוד דוד',7:'הספר הקטן של השקעה בשכל ישר ג׳ון בוגל',8:'הדבר החשוב ביותר הווארד מרקס',9:'לחשוב מהר לחשוב לאט דניאל כהנמן',10:'האלמנך של צ׳ארלי המסכן צ׳ארלי מאנגר',11:'המאמרים המכתבים של וורן באפט בופט לורנס קנינגהם',12:'הספר הקטן שמנצח את השוק ג׳ואל גרינבלט',13:'מניות לטווח הארוך ג׳רמי סיגל',14:'ארבעת עמודי התווך של ההשקעות ויליאם ברנשטיין ברנסטיין',15:'המשקיע דהנדו מוניש פבראי פבריי',16:'זיכרונותיו של סוחר מניות אדווין לפבר',17:'האאוטסיידרים ויליאם תורנדייק',18:'תעתועי האקראיות נסים ניקולס טאלב',19:'נגד האלים פיטר ברנשטיין ברנסטיין',20:'בולמוסים פאניקות ומפולות צ׳ארלס קינדלברגר',21:'כשהגאונות נכשלה רוג׳ר לוונשטיין',22:'הספר הקטן של הערכת שווי אסוואת דמודראן',23:'תרגילים פיננסיים הווארד שיליט'};
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7'’׳"״]/g,'').toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g,' ').trim();
+const SMALL=new Set('the of a an and on in for to that של את על'.split(' ')),WORDS={};
+for(const i in BK)WORDS[i]=plain(`${BK[i][0]} ${BK[i][1]} ${HE[i]}`).split(' ');
+/* how many letters must change, be added, dropped or swapped to turn one word into the other */
+const gap=(a,b)=>{let p2=[],p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){const same=a[i-1]===b[j-1]?0:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+same);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1)}p2=p;p=c}return p[b.length]};
+/* 0 is a word that starts the same way; more is further away; null does not match */
+const near=(q,w)=>{if(w.startsWith(q))return 0;if(q.length>2&&w.includes(q))return .5;if(q.length<4)return null;const max=q.length<6?1:2,d=Math.min(gap(q,w),w.length>q.length?gap(q,w.slice(0,q.length)):9,w.length>q.length+1?gap(q,w.slice(0,q.length+1)):9);return d<=max?d:null};
+const look=q=>{let Q=plain(q).split(' ').filter(Boolean);const big=Q.filter(x=>!SMALL.has(x));if(big.length)Q=big;if(!Q.length)return null;
+ const R=Object.keys(BK).map(i=>{let n=0,hit=0;for(const x of Q){const d=Math.min(...WORDS[i].map(w=>near(x,w)??9));if(d<9){hit++;n+=d}}return {i,hit,n,full:plain(BK[i][0]).startsWith(plain(q))||plain(HE[i]).startsWith(plain(q))}}).filter(x=>x.hit);
+ const all=R.filter(x=>x.hit===Q.length),some=Q.length>1?R.filter(x=>x.hit*2>=Q.length):[],use=(all.length?all:some).sort((a,b)=>b.hit-a.hit||a.n-b.n||b.full-a.full);
+ /* when something matches exactly, guesses are left out */
+ const best=use.filter(x=>x.n<1&&x.hit===Q.length);return {ids:(best.length?best:use).map(x=>x.i),close:!best.length}};
+S.findBook=look;
+
 /* ---------- the shelves ---------- */
+const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
 pages['learn-books']=()=>{const going=Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2]);
  S.lp('learn-books',`<p class="lbi">${L('23 ספרים בקיצור, במילים שלנו. חמישה פרקים קצרים לכל ספר.','23 books in short, in our own words. Five short chapters each.')}</p>
+ <div class="find lbq" role="search">${ic('search',18)}<input id="bq" type="search" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש ספר או מחבר','Search a book or an author')}" placeholder="${L('שם הספר או המחבר','Book or author')}"></div><section class="lbs lbr" id="br2" aria-live="polite" hidden></section><div id="bs">
  ${going.length?`<section class="lbg"><h2>${L('ממשיכים לקרוא','Continue reading')}</h2><ul>${going.map(i=>{const p=at(i)[0];return `<li><a href="#book-${i}">${cover(i)}<span><b dir="ltr" translate="no">${esc(BK[i][0])}</b><small>${L(`עצרת בפרק ${p+1} מתוך ${N}`,`You stopped at chapter ${p+1} of ${N}`)}</small><span class="mt"><i style="width:${(p+1)/N*100}%"></i></span><em>${L('המשך','Continue')}</em></span></a></li>`}).join('')}</ul></section>`:''}
- ${SHELF().map(([n,I])=>`<section class="lbs"><h2>${n}</h2><ul>${I.map(i=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${state(i)}</button></li>`).join('')}</ul></section>`).join('')}
- <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk)))};
+ ${SHELF().map(([n,I])=>`<section class="lbs"><h2>${n}</h2><ul>${I.map(i=>item(i)).join('')}</ul></section>`).join('')}</div>
+ <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));arm();
+ $('#bq').oninput=e=>{const q=e.target.value.trim(),F=q?look(q):null,o=$('#br2');o.hidden=!F;$('#bs').hidden=!!F;if(!F)return;
+  o.innerHTML=F.ids.length?`<h2>${F.close?L('הכי קרוב למה שכתבת','Closest to what you typed'):F.ids.length===1?L('ספר אחד','1 book'):L(`${F.ids.length} ספרים`,`${F.ids.length} books`)}</h2><ul>${F.ids.map(i=>item(i,1)).join('')}</ul>`:`<p class="mut">${L('לא מצאנו ספר כזה בספרייה. נסה שם של ספר או של מחבר.','No such book in the library. Try the name of a book or an author.')}</p>`;arm()}})};
 
 /* ---------- who the book is for ---------- */
 const intro=i=>{const [t,a,lv,,he,en]=BK[i],x=at(i),go=x&&!x[1];
@@ -51,19 +71,27 @@ const intro=i=>{const [t,a,lv,,he,en]=BK[i],x=at(i),go=x&&!x[1];
 dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('bki')){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
 
 /* ---------- the reader ---------- */
+/* how the page looks: text size and paper, kept in this browser. Warm papers are the default because plain black and white tires the eyes */
+const PAPER=()=>[['paper',L('נייר','Paper')],['grey',L('אפור','Grey')],['night',L('לילה','Night')]],SZ=[17,19,21,24];
+const look2=()=>{const v=store.get('bkv',{})||{},p=PAPER().some(x=>x[0]===v.p)?v.p:document.documentElement.dataset.th==='l'?'paper':'night';return {p,s:SZ[v.s]?v.s:1}};
+const dress=()=>{const r=$('.rdr');if(!r)return;const v=look2();document.documentElement.dataset.pp=v.p;r.style.setProperty('--fs',SZ[v.s]+'px');$$('[data-pp]',r).forEach(b=>b.setAttribute('aria-pressed',b.dataset.pp===v.p));$('#sm').disabled=!v.s;$('#sp').disabled=v.s===SZ.length-1};
+/* the drawing of the cover, seen a little differently in every chapter */
+const VIEW=['0 0 120 108','-4 -26 96 96','28 18 88 88','-34 6 120 104','14 -8 92 122'];
 let text,turn=null;
 const load=()=>text??=new Promise((y,n)=>{const s=document.createElement('script');s.src=S.BASE+'js/books.js';s.onload=()=>window.SS_BOOKS?y(window.SS_BOOKS):n();s.onerror=n;document.head.append(s)}).catch(e=>{text=null;throw e});
 const book=()=>{const i=(S.here().match(/^book-(\d+)$/)||[])[1];if(!BK[i]){history.replaceState(null,'','#learn-books');return pages['learn-books']()}
  const [t]=BK[i],x=at(i);let p=x?x[0]:0,done=x?x[1]:0,D=null;
- S.setCur();S.frame('book',`<div class="rdr"><header><h1 data-t="${esc(t)}" dir="ltr" translate="no">${esc(t)}</h1><span id="rn"></span><a class="x" href="#learn-books" aria-label="${L('סגור את הספר','Close the book')}">${ic('x',24)}</a></header><nav id="rp" aria-label="${L('פרקים','Chapters')}"></nav><article id="ra"><p class="mut" role="status">${L('טוען…','Loading…')}</p></article><footer class="rf"><button type="button" class="btn" id="rb">${L('הקודם','Previous')}</button><button type="button" class="btn main" id="rx">${L('הבא','Next')}</button></footer></div>`);
- const draw=d=>{const [ht,et,H,E]=D[p],a=$('#ra');
+ S.setCur();S.frame('book',`<div class="rdr"><header><h1 data-t="${esc(t)}" dir="ltr" translate="no">${esc(t)}</h1><span id="rn"></span><button type="button" class="x" id="ro" aria-expanded="false" aria-controls="rs" aria-label="${L('גודל הטקסט וצבע הדף','Text size and page colour')}"><b aria-hidden="true">${L('אא','Aa')}</b></button><a class="x" href="#learn-books" aria-label="${L('סגור את הספר','Close the book')}">${ic('x',24)}</a></header><div id="rs" hidden><div role="group" aria-label="${L('גודל הטקסט','Text size')}"><button type="button" class="btn" id="sm" aria-label="${L('הקטן','Smaller')}">${L('א','A')}−</button><button type="button" class="btn" id="sp" aria-label="${L('הגדל','Larger')}">${L('א','A')}+</button></div><div role="group" aria-label="${L('צבע הדף','Page colour')}">${PAPER().map(([k,n])=>`<button type="button" class="btn pc-${k}" data-pp="${k}">${n}</button>`).join('')}</div></div><nav id="rp" aria-label="${L('פרקים','Chapters')}"></nav><article id="ra"><p class="mut" role="status">${L('טוען…','Loading…')}</p></article><footer class="rf"><button type="button" class="btn" id="rb">${L('הקודם','Previous')}</button><button type="button" class="btn main" id="rx">${L('הבא','Next')}</button></footer></div>`);
+ const draw=d=>{const [ht,et,H,E,hk,ek]=D[p],a=$('#ra');
   $('#rn').textContent=L(`${p+1} מתוך ${N}`,`${p+1} of ${N}`);
   $('#rp').innerHTML=D.map((c,j)=>`<button type="button" ${j===p?'aria-current="step"':''} class="${j<=p?'on':''}" aria-label="${L(`פרק ${j+1}: ${c[0]}`,`Chapter ${j+1}: ${c[1]}`)}"></button>`).join('');
-  a.innerHTML=`<p class="ch">${L('פרק','Chapter')} ${p+1}</p><h2 tabindex="-1">${esc(L(ht,et))}</h2>${L(H,E).map(q=>`<p>${esc(q)}</p>`).join('')}${p===N-1?`<p class="src">${L('זה הרעיון בקצרה, במילים שלנו. מידע כללי, לא ייעוץ השקעות.','The idea in short, in our own words. General information, not investment advice.')}</p>`:''}`;
+  a.innerHTML=`<div class="ro c${BK[i][3]}"><svg viewBox="${VIEW[p]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BK[i][6]}</svg><div><p class="ch">${L('פרק','Chapter')} ${p+1}</p><h2 tabindex="-1">${esc(L(ht,et))}</h2></div></div><div class="rt">${L(H,E).map(q=>`<p>${esc(q)}</p>`).join('')}<p class="ky"><span>${L('הרעיון במשפט אחד','The idea in one line')}</span>${esc(L(hk,ek))}</p>${p===N-1?`<p class="src">${L('זה הרעיון בקצרה, במילים שלנו. מידע כללי, לא ייעוץ השקעות.','The idea in short, in our own words. General information, not investment advice.')}</p>`:''}</div>`;
   $('#rb').disabled=!p;$('#rx').textContent=p===N-1?L('סיום','Finish'):L('הבא','Next');
   $$('#rp button').forEach((b,j)=>b.onclick=()=>to(j));
   if(d){scrollTo(0,0);$('h2',a).focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)a.animate([{opacity:0,transform:`translateX(${d*(document.dir==='rtl'?-1:1)*28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}};
  const to=j=>{if(!D||j===p||j<0)return;if(j>=N){save(i,N-1,1);location.hash='learn-books';return}const d=j>p?1:-1;p=j;save(i,p,done);draw(d)};
+ dress();$('#ro').onclick=e=>{const o=$('#rs');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden)};
+ const set=o=>{const v=look2();store.set('bkv',{p:v.p,s:v.s,...o});dress()};$('#sm').onclick=()=>set({s:look2().s-1});$('#sp').onclick=()=>set({s:look2().s+1});$$('#rs [data-pp]').forEach(b=>b.onclick=()=>set({p:b.dataset.pp}));
  turn=d=>to(p+d);$('#rb').onclick=()=>to(p-1);$('#rx').onclick=()=>to(p+1);$('#rb').disabled=$('#rx').disabled=true;
  const get=()=>load().then(T=>{if(!$('#ra')||S.here()!=='book-'+i)return;D=T[i];$('#rx').disabled=false;save(i,p,done);draw(0)}).catch(()=>{const a=$('#ra');if(!a)return;a.innerHTML=`<p role="alert">${L('הספר לא נטען. בדוק את החיבור ונסה שוב.','The book did not load. Check your connection and try again.')}</p><button type="button" class="btn" id="rt">${L('נסה שוב','Try again')}</button>`;$('#rt').onclick=get});get()};
 pages.book=book;
