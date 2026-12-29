@@ -1,5 +1,5 @@
 """Logos: the icon each company uses on its own website, saved once to alphalens/logos/TICKER.png so that visitors load nothing from elsewhere.
-The address comes from tools/held.json, or else from the company's own report: every report names the company's site as the address of its data (xmlns:msft="http://www.microsoft.com/20260930").
+The address comes from tools/held.json (F- and a CIK is an investment firm, N- and a name is a held company that no longer has a ticker, W- a company outside the SEC), or else from the company's own report: every report names the company's site as the address of its data (xmlns:msft="http://www.microsoft.com/20260930").
 Addresses found that way are kept in tools/sites.json. A company without an icon gets its first letter on the site. To replace a logo, write a better address in held.json and delete the file."""
 import concurrent.futures as cf,gzip,json,os,re,struct,sys,threading,time,urllib.request
 HERE=os.path.dirname(os.path.abspath(__file__)); DIR=os.path.join(HERE,'..','alphalens','logos'); SITES=os.path.join(HERE,'sites.json'); UA=os.environ.get('SEC_USER_AGENT'); LIMIT=int(os.environ.get('LOGO_SECONDS','420'))
