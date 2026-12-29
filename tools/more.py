@@ -26,14 +26,14 @@ def yearly(g,tags,cur):
     return o
 def figures(facts,today):
     """The accounting rules and currency with the most recent and longest run of full years. Returns [rules, currency, year ends, revenue, net income]."""
-    best=None; fresh=(D.date.fromisoformat(today)-D.timedelta(600)).isoformat()
+    best=None; old=(D.date.fromisoformat(today)-D.timedelta(1000)).isoformat()
     for rules in REV:
         g=(facts or {}).get('facts',{}).get(rules)
         if not g: continue
         for cur in sorted({u for t in REV[rules]+NI[rules] for u in g.get(t,{}).get('units',{}) if re.fullmatch('[A-Z]{3}',u)}):
             R,N=yearly(g,REV[rules],cur),yearly(g,NI[rules],cur); E=sorted({*R,*N})[-6:]
-            if not E: continue
-            k=(E[-1]>=fresh,2*len(R)+len(N))
+            if not E or E[-1]<old: continue
+            k=(E[-1],2*len(R)+len(N))       # the newest year first: a company that changed its accounting rules keeps old figures under the old ones
             if not best or k>best[0]: best=(k,rules,cur,E,R,N)
     if not best: return None
     _,rules,cur,E,R,N=best; num=lambda v:None if v is None else float('%.5g'%(v/1e6))

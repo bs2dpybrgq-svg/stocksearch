@@ -1,6 +1,6 @@
 // Companies held by the investors on the site that have a short page. Money in millions of the currency named in u. Source: SEC EDGAR. Written by tools/more.py.
 // n name, c CIK, s sector, w where, g accounting rules, u currency, e year ends, r revenue, p net income, y latest annual report, l latest report
-const MORE_AT = '2026-12-29';
+const MORE_AT = '2026-12-28';
 const MORE = {
 "AD":{"n":"Array Digital Infrastructure","c":821130,"s":"comm","w":"IL","g":"us-gaap","u":"USD","e":["2020-12-31","2021-12-31","2022-12-31","2023-12-31","2024-12-31","2025-12-31"],"r":[4037.0,4122.0,4169.0,100.47,102.93,162.96],"p":[229.0,159.77,34.767,57.917,-31.578,69.193],"y":["10-K","2026-02-20","000082113026000012","ad-20251231.htm"],"l":["10-Q","2026-11-06","000082113026000052","ad-20260930.htm"]},
 "ADIG":{"n":"ADI Global Distribution","c":2105139,"s":"industry","w":"DE","l":["10-Q","2026-11-12","000162828026073496","adig-20261003.htm"]},
