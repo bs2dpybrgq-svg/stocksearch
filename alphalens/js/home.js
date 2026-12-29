@@ -178,15 +178,15 @@ const waves=()=>{const cv=$('#hmbg'),g=cv?.getContext('webgl2',{alpha:false,anti
  return()=>{alive=false;cancelAnimationFrame(raf);removeEventListener('resize',wake);removeEventListener('pointermove',mv);removeEventListener('scroll',sc);removeEventListener('ss-theme',paint);document.removeEventListener('visibilitychange',vis);g.getExtension('WEBGL_lose_context')?.loseContext()}};
 
 /* ---------- a map of this page at its side: every part by name, with arrows to the previous and the next one ---------- */
-const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>button',nav),uni=$('#uni'),sort=$$('.uni-n button',uni),still=()=>calm()?'auto':'smooth';let cur=-1,raf=0,on=true;
+const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>button',nav),uni=$('#uni'),sort=$$('.uni-n button',uni),still=()=>calm()?'auto':'smooth';let cur=-1,end=-1,raf=0,on=true;
  const P=[[L('חיפוש חברה','Search a company'),0],[L('חברות לפי גודל','Companies by size'),1],[L('חברות לפי תחום','Companies by sector'),2],[L('צמיחה ורווח','Growth and profit'),3],[L('מה כותבים על החברות','In the news'),'#hn'],[L('לאן הולכים $100','Where $100 goes'),'#rc'],[L('תיקים של משקיעים','Investor portfolios'),'#hw'],[L('פרימיום','Premium'),'.pmb']].filter(p=>typeof p[1]==='number'||$(p[1]));
- const el=p=>typeof p[1]==='number'?uni:$(p[1]),go=i=>{const p=P[i];if(!p)return;close();if(p[1]===0)scrollTo({top:0,behavior:still()});else if(typeof p[1]==='number')sort[p[1]].click();else{const e=el(p);if(e)scrollTo({top:Math.ceil(e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight),behavior:still()})}};
+ const el=p=>{const e=typeof p[1]==='number'?uni:$(p[1]);return e?.offsetHeight?e:null},go=i=>{const p=P[i];if(!p)return;close();if(p[1]===0)scrollTo({top:0,behavior:still()});else if(typeof p[1]==='number')sort[p[1]].click();else{const e=el(p);if(e)scrollTo({top:Math.ceil(e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight),behavior:still()})}};
  const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded',false)};
  ul.innerHTML=P.map((p,i)=>`<li><button type="button" data-p="${i}"><span>${p[0]}</span><i></i></button></li>`).join('');
  const B$=$$('[data-p]',ul),mark=()=>{raf=0;if(!on)return;
-  P.forEach((p,i)=>B$[i].parentElement.hidden=!el(p));   /* a part whose data did not load is not on the page */
-  let n=0;if(uni.getBoundingClientRect().bottom>innerHeight*.5)n=Math.max(0,sort.findIndex(b=>b.getAttribute('aria-pressed')==='true'));else P.forEach((p,i)=>{const e=i>3&&el(p);if(e&&e.getBoundingClientRect().top<innerHeight*.5)n=i});
-  if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)n=P.length-1;if(n===cur)return;cur=n;B$.forEach((b,i)=>i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));up.disabled=n===0;down.disabled=n===P.length-1};
+  P.forEach((p,i)=>B$[i].parentElement.hidden=!el(p));   /* a part that did not load, or is hidden for this visitor, is left out */
+  const last=P.findLastIndex(el);let n=0;if(uni.getBoundingClientRect().bottom>innerHeight*.5)n=Math.max(0,sort.findIndex(b=>b.getAttribute('aria-pressed')==='true'));else P.forEach((p,i)=>{const e=i>3&&el(p);if(e&&e.getBoundingClientRect().top<innerHeight*.5)n=i});
+  if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)n=last;if(n===cur&&last===end)return;cur=n;end=last;B$.forEach((b,i)=>i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));up.disabled=n===0;down.disabled=n===last};
  const step=d=>{let i=cur+d;while(P[i]&&!el(P[i]))i+=d;go(i)},sc=()=>{raf||=requestAnimationFrame(mark)},out=e=>{if(!nav.contains(e.target))close()},key=e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();menu.focus()}};
  B$.forEach((b,i)=>b.onclick=()=>go(i));up.onclick=()=>step(-1);down.onclick=()=>step(1);menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
  addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);document.addEventListener('pointerdown',out);nav.addEventListener('keydown',key);mark();
