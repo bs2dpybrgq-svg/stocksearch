@@ -1,5 +1,14 @@
-/* StockSearch: neutral ink surfaces, one blue for actions and data, green and red only for up and down. */
-:root{color-scheme:dark;--bg:#0b0f14;--sf:#11161d;--up2:#18202a;--ln:#26303d;--ln2:#3b4858;--tx:#e8edf4;--mu:#9dabbc;--ac:#76b0f6;--cy:#3987e5;--s2:#d95926;--gr:#45c08a;--rd:#f27a72;--am:#e3b05a;--c-sh:#ecb93b;--c-ra:#2db5a3;--r:6px;--r2:10px;--ez:cubic-bezier(.22,1,.36,1);--font:"Google Sans","Google Sans Fallback",system-ui,sans-serif;--disp:"Fraunces","Frank Ruhl Libre","Fraunces Fallback",Georgia,serif;--cut:"opsz" 88}
+/* StockSearch: ink blue surfaces, one blue for actions and data, green and red only for up and down. */
+:root{color-scheme:dark;--bg:#0a1430;--sf:#101d3e;--up2:#192a52;--ln:#273b67;--ln2:#41588a;--tx:#ebf0f9;--mu:#a9b7d2;--ac:#76b0f6;--cy:#3987e5;--s2:#d95926;--gr:#45c08a;--rd:#f27a72;--am:#e3b05a;--c-sh:#ecb93b;--c-ra:#2db5a3;--r:6px;--r2:10px;--ez:cubic-bezier(.22,1,.36,1);--font:"Google Sans","Google Sans Fallback",system-ui,sans-serif;--disp:"Fraunces","Frank Ruhl Libre","Fraunces Fallback",Georgia,serif;--cut:"opsz" 88}
+/* the other colours of paper a visitor can choose in the account. Blue is the one above. The light mode has one paper of its own */
+html[data-lk=green]:not([data-th=l]){--bg:#071d1a;--sf:#0d2925;--up2:#163a34;--ln:#224d46;--ln2:#3a6c63;--tx:#e9f3f0;--mu:#a5bfb8}
+html[data-lk=plum]:not([data-th=l]){--bg:#1a1030;--sf:#251841;--up2:#342355;--ln:#48346a;--ln2:#6b5391;--tx:#f0ebf8;--mu:#beb2d3}
+html[data-lk=graphite]:not([data-th=l]){--bg:#121417;--sf:#1a1d21;--up2:#24282d;--ln:#31363d;--ln2:#4a525c;--tx:#eceef1;--mu:#aab1ba}
+html[data-lk=green]:not([data-th=l]){--desk2:#12453c}html[data-lk=plum]:not([data-th=l]){--desk2:#3b2563}html[data-lk=graphite]:not([data-th=l]){--desk2:#2c3238}
+#bgl{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:0}#bgl.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){#bgl{transition:opacity .9s ease-out}}
+:is(.reading,.watching) #bgl{display:none}
+html.still *{transition:none!important;animation:none!important}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--bg);scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--tx);font:400 15px/1.6 var(--font)}

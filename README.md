@@ -24,7 +24,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
 | `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
-| `home.js` | the home page: the background of engraved lines (WebGL), the circles that rearrange while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
+| `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
 | `content.js` | the site helper (fixed rules, not AI) |
 | `invest.js` | the investor portfolios, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |
 | `library.js`, `books.js`, `quiz.js` | the library: covers of our own design, the reader, the text of the short books and their quizzes (loaded when opened) |
@@ -32,6 +32,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `plans.js` | the plans page: two weeks of real filings, both plans in detail, examples of what Premium sends, the list to join. It loads GSAP from `vendor/` for motion and works without it |
 | `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
+| `look.js` | loaded first: dark or light, the colour of the background, movement, and the engraved lines behind every page (WebGL, one canvas for the whole site) |
+| `settings.js` | the settings on the account page. Its styles are in `css/account.css` |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 
 Run it locally:
