@@ -3,7 +3,9 @@
 const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
-const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset|bk)$/,DIRTY='al__dirty';
+const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset|bk|vd)$/,DIRTY='al__dirty';
+/* 'site': an account is needed to enter. 'company': only for company pages. false: never */
+const FIRST=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST;let down=false;
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
 const WAYS=[['google','Google'],['discord','Discord'],['facebook','Facebook']];
@@ -12,11 +14,12 @@ const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(l
 const back=()=>$('.gate')?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate'))&&!dlg.open)S.route()};
+const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate')||FIRST&&!user&&!loading)&&!dlg.open)S.route()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
  :c==='same_password'?L('בחר סיסמה שונה מהקודמת.','Choose a password different from the old one.')
+ :c==='email_address_not_authorized'?L('ההרשמה עם מייל עוד לא פתוחה. אפשר להיכנס עם Google.','Sign-up by email is not open yet. You can continue with Google.')
  :/rate_limit/.test(c)||e?.status===429?L('יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.','Too many attempts. Try again in a few minutes.')
  :L('הפעולה לא הצליחה. בדוק את החיבור ונסה שוב.','That did not work. Check your connection and try again.')};
 const push=async()=>{clearTimeout(timer);timer=0;if(!user)return true;const sent=JSON.stringify(local());
@@ -79,12 +82,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-cs
  try{const u=URL.createObjectURL(new Blob([sheet(s,await S.detail(s.t))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=`StockSearch ${s.t}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}catch{t.textContent=L('לא נטען. נסה שוב','Did not load. Try again')}b.disabled=false});
 S.pages.account=account;
 /* ---------- sign-in first, when config.js asks for it ---------- */
-/* This is a screen, not a lock: the figures are public SEC data in public files. If sign-in is down, the pages stay open. */
-const goTo=()=>{try{const x=JSON.parse(localStorage.getItem('ss-go'));localStorage.removeItem('ss-go');return x&&S.by(x[0])&&Date.now()-x[1]<72e5?S.by(x[0]).t:null}catch{return null}};
-if(typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST)S.ext.gate=s=>user||failed?null:()=>{
- try{localStorage.setItem('ss-go',JSON.stringify([s.t,Date.now()]))}catch{}S.setCur();
- const wait=loading||S.ext.signed()===null;
- S.frame('gate',`<div class="wrap gate"><h1 translate="no">${esc(s.n)} <span dir="ltr">${s.t}</span></h1><div class="gtb" aria-hidden="true"><div class="bs">${[34,42,40,55,61,58,72,80,92].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${[96,88,92,60,94,84,70].map(w=>`<p style="width:${w}%"></p>`).join('')}</div><section class="gtc" aria-labelledby="gt">${wait?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${L('כדי לראות את החברה צריך חשבון. הוא חינמי.','You need an account to see this company. It is free.')}</p>${form()}`}</section></div>`);if(!wait)wire()};
+/* This is a screen, not a lock: the figures are public SEC data in public files. If sign-in is down, the site stays open.
+   Someone whose session is still being read is let in at once and asked only if it turns out to have ended. */
+const goTo=()=>{try{const x=JSON.parse(localStorage.getItem('ss-go'));localStorage.removeItem('ss-go');return x&&/^[\w.%-]{1,60}$/.test(x[0])&&Date.now()-x[1]<72e5?x[0]:null}catch{return null}};
+if(FIRST)S.ext.gate=(s,h,open)=>{const site=FIRST==='site';document.documentElement.classList.remove('locked');if(open||user||failed||down||!site&&!s||loading&&S.ext.signed()===null)return null;return()=>{
+ try{if(h&&h!=='plans')localStorage.setItem('ss-go',JSON.stringify([h,Date.now()]))}catch{}S.setCur();if(dlg.open)dlg.close();
+ const box=`<section class="gtc" aria-labelledby="gt">${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${s?L('כדי לראות את החברה צריך חשבון. הוא חינמי.','You need an account to see this company. It is free.'):L('צריך חשבון כדי להיכנס. הוא חינמי.','You need an account to enter. It is free.')}</p>${form()}`}</section>`;
+ document.documentElement.classList.toggle('locked',site);
+ if(site)S.frame('gate',`<div class="wrap gate gsite"><div class="gin"><h1 data-t="${L('כניסה','Sign in')}">${s?`<span translate="no">${esc(s.n)}</span>`:L(`${S.COUNT} חברות, במספרים שאפשר להבין.`,`${S.COUNT} companies, in figures you can follow.`)}</h1><ul><li>${ic('bars',20)}<span>${L('הכנסות, רווח ושווי, ישירות מהדיווחים ל־SEC','Revenue, profit and value, straight from SEC filings')}</span></li><li>${ic('star',20)}<span>${L('התיק, הרשימות וההערות שלך, בכל מכשיר','Your portfolio, lists and notes on every device')}</span></li><li>${ic('search',20)}<span>${L(`23 ספרים בקיצור ו־${S.videos||35} סרטונים ללימוד`,`23 short books and ${S.videos||35} videos to learn from`)}</span></li></ul></div>${box}</div>`);
+ else S.frame('gate',`<div class="wrap gate"><h1 translate="no">${esc(s.n)} <span dir="ltr">${s.t}</span></h1><div class="gtb" aria-hidden="true"><div class="bs">${[34,42,40,55,61,58,72,80,92].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${[96,88,92,60,94,84,70].map(w=>`<p style="width:${w}%"></p>`).join('')}</div>${box}</div>`);
+ if(!loading)wire()}};
 
 /* ---------- start ---------- */
 /* a cancelled or refused outside sign-in comes back with an error in the address */
@@ -97,6 +104,6 @@ s.onload=async()=>{sb=supabase.createClient(ACCOUNTS.url,ACCOUNTS.key,{auth:{flo
   if(ses?.user)setTimeout(()=>signedIn(ses.user).then(()=>{if(ev==='PASSWORD_RECOVERY')S.route()}));
   else if(ev==='SIGNED_OUT'&&user){user=null;plan='free';want=null;asked=false;clear();redraw()}});
  let on=false;const off=fetch(ACCOUNTS.url+'/auth/v1/settings',{headers:{apikey:ACCOUNTS.key}}).then(r=>r.ok?r.json():{}).catch(()=>({}));
- try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}const ext=(await off).external||{};ways=WAYS.filter(([w])=>ext[w]);loading=false;ready.y(sb);if(!on)redraw()};
+ try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}const set=await off,ext=set.external||{};down=!set.external;ways=WAYS.filter(([w])=>ext[w]);loading=false;ready.y(sb);if(!on)redraw()};
 document.head.append(s);
 })();

@@ -23,7 +23,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, brief, news and calendar |
 | `home.js` | the home page: the background of engraved lines (WebGL), the circles that rearrange while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css` |
 | `content.js` | investor portfolios, lessons, the site helper (fixed rules, not AI) |
-| `library.js`, `books.js` | the library: covers of our own design, the reader, and the text of the short books (loaded when one is opened) |
+| `library.js`, `books.js`, `quiz.js` | the library: covers of our own design, the reader, the text of the short books and their quizzes (loaded when opened) |
+| `video.js` | the videos: covers of our own design and a player page. YouTube is loaded only when a video is opened |
 | `plans.js` | the plans page: two weeks of real filings, both plans in detail, examples of what Premium sends, the list to join. It loads GSAP from `vendor/` for motion and works without it |
 | `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
@@ -56,4 +57,6 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 
 ### Sign-in first
 
-`SIGN_IN_FIRST` in `alphalens/config.js` puts a sign-in form in front of company pages. It is off. Before turning it on: connect an SMTP service in Supabase (the built-in one sends about 2 emails an hour), publish the Google app, set up Facebook if wanted, and update the texts that say the site works without an account (privacy page, plans page, Premium band). It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
+`SIGN_IN_FIRST` in `alphalens/config.js` decides who needs an account: `'site'` for the whole site, `'company'` for company pages only, `false` for nobody. The account page and the legal pages are always open, and if the sign-in service does not answer, the site stays open. It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
+
+Sign-up by email needs an outside SMTP service in Supabase: the built-in one writes only to members of the Supabase team. Facebook appears by itself once it is switched on in Supabase.
