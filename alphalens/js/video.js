@@ -81,5 +81,5 @@ pages.video=watch;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('watching')&&!S.dlg.open)location.hash='learn-videos'});
 const fr=ext.framed;ext.framed=v=>{if(v!=='video')stop();fr?.(v);document.documentElement.classList.toggle('watching',v==='video')};
 const bz=ext.busy;ext.busy=()=>bz?.()||!!P;
-S.videos=ids.length;
+S.videos=ids.length;S.vid={ids,at,card,going:()=>ids.filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 })();

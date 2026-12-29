@@ -21,9 +21,12 @@ const pack=C=>{const n=C.length,node=c=>({_:c,next:null,previous:null});if(!n)re
  const cx=(x0+x1)/2,cy=(y0+y1)/2;let R=0;for(const p of C){p.x-=cx;p.y-=cy;R=Math.max(R,Math.hypot(p.x,p.y)+p.r)}return R};
 
 /* ---------- colour: how much of its sales a company keeps ---------- */
-const TONE={d:['#ff9257','#c9592b','#7c3f28','#21405f','#2a5c93','#3987e5','#6cb0fa','#b4d7ff'],l:['#b8440f','#e07b45','#f2bd9f','#cbdef4','#94bdec','#4a90e2','#1c62bd','#0b3a7c']};
+const TONE={d:['#ff9257','#c9592b','#7c3f28','#21405f','#2a5c93','#3987e5','#6cb0fa','#b4d7ff'],l:['#1d5654','#558d88','#a9c8bd','#dccaa6','#d2a07c','#bd7148','#8f431f','#54230d']};
 const tone=v=>v==null||v!==v?3:v<-.25?0:v<-.05?1:v<0?2:v<.03?3:v<.08?4:v<.15?5:v<.25?6:7;
-const INK={d:['#2b0f02','#fff','#fff','#fff','#fff','#fff','#04203f','#04203f'],l:['#fff','#2b0f02','#3a1a08','#0b2a50','#0b2a50','#fff','#fff','#fff']};
+const INK={d:['#2b0f02','#fff','#fff','#fff','#fff','#fff','#04203f','#04203f'],l:['#fff','#0c2524','#14332f','#3a2d18','#3a1a08','#2b0f02','#fff','#fff']};
+
+/* a colour is named as it looks in the dark and in the light mode; the style sheet shows the right one */
+const TWO=(d,l)=>`<span class="in-d">${d}</span><span class="in-l">${l}</span>`;
 
 /* ---------- facts for the four stops, worked out from the same figures ---------- */
 const ALL=DB.filter(s=>s.T.rev>0).sort((a,b)=>b.T.rev-a.T.rev),SUM=ALL.reduce((t,s)=>t+s.T.rev,0);
@@ -33,7 +36,7 @@ const WORST=[...GROUPS].sort((a,b)=>b.loss-a.loss)[0],GOOD=ALL.filter(s=>s.gy>=.
 
 const STOPS=()=>[[L('הכול','All'),'',''],
  [L('גודל','Size'),L(`${HALF} חברות מוכרות כמו ${nice(ALL.length-HALF)} האחרות יחד.`,`${HALF} companies sell as much as the other ${nice(ALL.length-HALF)} combined.`),L(`בצד אחד ${esc(ALL[0].n)}, ${esc(ALL[1].n)}, ${esc(ALL[2].n)} ועוד ${HALF-3}. בצד השני כל השאר. לשני הצדדים אותו סכום: ${usd(SUM/2)} בשנה.`,`${esc(ALL[0].n)}, ${esc(ALL[1].n)}, ${esc(ALL[2].n)} and ${HALF-3} more on one side, everyone else on the other. Each side sells ${usd(SUM/2)} a year.`)],
- [L('תחום','Sector'),L(`${Math.round(WORST.loss*100)}% מהחברות בתחום ה${SEC[WORST.id][0]} מפסידות כסף.`,`${Math.round(WORST.loss*100)}% of ${SEC[WORST.id][1].toLowerCase()} companies lose money.`),L('כתום הוא הפסד. כחול הוא רווח, וככל שהוא בולט יותר החברה שומרת יותר מכל דולר שהיא מוכרת.','Orange means a loss. Blue means a profit, and the more a company keeps of each dollar it sells, the stronger the blue.')],
+ [L('תחום','Sector'),L(`${Math.round(WORST.loss*100)}% מהחברות בתחום ה${SEC[WORST.id][0]} מפסידות כסף.`,`${Math.round(WORST.loss*100)}% of ${SEC[WORST.id][1].toLowerCase()} companies lose money.`),L(`${TWO('כתום','טורקיז')} הוא הפסד. ${TWO('כחול','חום־אדום')} הוא רווח, וככל שהוא בולט יותר החברה שומרת יותר מכל דולר שהיא מוכרת.`,`${TWO('Orange','Teal')} means a loss. ${TWO('Blue','Brick red')} means a profit, and the more a company keeps of each dollar it sells, the stronger the colour.`)],
  [L('צמיחה<i> ורווח</i>','Growth<i> and profit</i>'),L(`${GOOD.length} חברות צומחות מהר וגם מרוויחות הרבה.`,`${GOOD.length} companies grow fast and keep a lot of what they sell.`),L('הן למעלה, בצד ימין: מכירות שעלו ב־15% לפחות בשנה, ורווח של 15% לפחות מהמכירות.','They sit at the top right: sales up 15% or more in a year, and at least 15% of sales kept as profit.')]];
 
 /* ---------- the circles ---------- */
@@ -66,7 +69,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  const pos=(q,p)=>{const i=Math.min(2,Math.floor(p)),t=smooth(clamp(((p-i)-.18-q.h*.14)/.5)),a=q.q[i],b=q.q[i+1];if(t<=0)return a;if(t>=1)return b;const bend=Math.sin(t*Math.PI)*(q.h-.5)*.22,dx=b[0]-a[0],dy=b[1]-a[1];return[a[0]+dx*t-dy*bend,a[1]+dy*t+dx*bend,a[2]+(b[2]-a[2])*t]};
  const draw=now=>{raf=0;if(!alive||!W)return;const lt=S.THEMED()==='l',th=lt?'l':'d',T=TONE[th],I=INK[th],age=born?(now-born)/1500:9,mapT=clamp((p-2.4)/.5),goodT=clamp((p-2.75)/.2);
   c.clearRect(0,0,W,H+ext0);
-  if(mapT>0){const m=tags.map;c.globalAlpha=mapT;c.fillStyle=lt?'#e3efff':'#13233a';c.fillRect(m.gx,m.y0-12,W-m.gx,m.gy-m.y0+12);c.fillStyle=lt?'#c3ccd7':'#2c3948';c.fillRect(m.x0,Math.round(m.zy),m.x1-m.x0,1);c.fillRect(Math.round(m.zx),m.y0,1,m.y1-m.y0);c.globalAlpha=1}
+  if(mapT>0){const m=tags.map;c.globalAlpha=mapT;c.fillStyle=lt?'#f1e2c8':'#13233a';c.fillRect(m.gx,m.y0-12,W-m.gx,m.gy-m.y0+12);c.fillStyle=lt?'#c7b592':'#2c3948';c.fillRect(m.x0,Math.round(m.zy),m.x1-m.x0,1);c.fillRect(Math.round(m.zx),m.y0,1,m.y1-m.y0);c.globalAlpha=1}
   const L0=[];
   for(const q of P){const a=pos(q,p);let x=a[0],y=a[1],r=a[2],al=1;
    if(age<1.6){const e=clamp((age-q.i/P.length*.55-q.h*.12)/.62),u=1-(1-e)**4,an=q.h*6.283,far=(1-u)*(W*.45+q.h*W*.5);x+=Math.cos(an)*far;y+=Math.sin(an)*far;al=clamp(e*3)}
@@ -74,12 +77,12 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
    if(x+r<0||x-r>W||y+r<0||y-r>H+ext0)continue;
    const on=find&&find.has(q.s),dim=find?!on:hot&&hot!==q;if(find)al*=on?1:.16;else if(dim)al*=.72;
    if(goodT>0&&!find)al*=1-goodT*(q.s.gy>=.15&&q.s.nm>=.15?0:.62);
-   q.x=x;q.y=y;q.r=r;c.globalAlpha=mapT>0&&r>4?al*(1-mapT*.28):al;c.beginPath();c.arc(x,y,on?Math.max(r,5):r,0,6.2832);c.fillStyle=T[q.k];c.fill();if(on||hot===q){c.globalAlpha=1;c.lineWidth=2;c.strokeStyle=lt?'#141a21':'#fff';c.stroke()}
+   q.x=x;q.y=y;q.r=r;c.globalAlpha=mapT>0&&r>4?al*(1-mapT*.28):al;c.beginPath();c.arc(x,y,on?Math.max(r,5):r,0,6.2832);c.fillStyle=T[q.k];c.fill();if(on||hot===q){c.globalAlpha=1;c.lineWidth=2;c.strokeStyle=lt?'#2f281e':'#fff';c.stroke()}
    if(r>13&&al>.5||on){q.good=q.s.gy>=.15&&q.s.nm>=.15;L0.push(q)}}
   /* on the way to the map the names would pile up, so only the named companies there keep theirs */
   const lab=1-clamp((p-2.12)/.22);c.textAlign='center';c.textBaseline='middle';let out=0;
   for(const q of L0){const on=find?.has(q.s),z=clamp(q.r*.46,9,26);c.font=`600 ${z}px "Google Sans",sans-serif`;const w=c.measureText(q.s.t).width;if(w<q.r*1.8){const la=(find&&!on?.2:1)*(q.good||on?1:lab);if(la<.02)continue;c.globalAlpha=la;c.fillStyle=I[q.k];c.fillText(q.s.t,q.x,q.y+z*.04)}
-   else if(on&&out<8){out++;c.globalAlpha=1;c.font='600 13px "Google Sans",sans-serif';c.lineWidth=5;c.lineJoin='round';c.strokeStyle=lt?'#fff':'#0b0f14';c.strokeText(q.s.t,q.x,q.y-q.r-13);c.fillStyle=lt?'#141a21':'#fff';c.fillText(q.s.t,q.x,q.y-q.r-13)}}
+   else if(on&&out<8){out++;c.globalAlpha=1;c.font='600 13px "Google Sans",sans-serif';c.lineWidth=5;c.lineJoin='round';c.strokeStyle=lt?'#e9dfcc':'#0b0f14';c.strokeText(q.s.t,q.x,q.y-q.r-13);c.fillStyle=lt?'#2f281e':'#fff';c.fillText(q.s.t,q.x,q.y-q.r-13)}}
   c.globalAlpha=1;if(age<1.6)ask()};
  const ask=()=>{if(raf)return;if(document.hidden){born=0;draw(0);return}raf=requestAnimationFrame(draw)};
  /* text and marks follow the same position as the circles */
@@ -116,7 +119,7 @@ const split=a=>{const n=a.e.length-1,v=k=>a[k]?.[n],R=v('rev'),z=x=>Math.round(x
  if(!bad(op))o.push([L('ניהול, שיווק ופיתוח','Running, marketing, developing'),z((o.length?gp:R)-op),'b']);
  const left=100-o.reduce((t,x)=>t+x[1],0)-z(ni);o.push([left>=0?L('מסים, ריבית ואחר','Taxes, interest and other'):L('הכנסות אחרות, פחות מסים','Other income, less taxes'),Math.round(left*100)/100,'c']);return{o,ni:z(ni),e:a.e[n],R}};
 const slip=(s,x)=>{let n=0;const S0=x.o.filter(q=>q[1]>0).map(q=>{const k=Math.round(q[1]);n+=k;return q[2].repeat(k)}).join('').slice(0,100-Math.max(0,Math.round(x.ni))).padEnd(100-Math.max(0,Math.round(x.ni)),'c')+'p'.repeat(Math.max(0,Math.round(x.ni)));
- return `<header><b translate="no">${esc(s.n)}</b><span>${L('שנת הכספים שהסתיימה ב־','Fiscal year ended ')}${dt(x.e+'-15').replace(/ 15,| 15 ב?/,' ')}</span></header><dl><div><dt>${L('מכירות','Sales')}</dt><dd>$100.00</dd></div>${x.o.map(q=>`<div class="hmq-${q[2]}"><dt>${q[0]}</dt><dd>${q[1]>=0?cents(-q[1]):'+'+cents(-q[1])}</dd></div>`).join('')}<div class="hmtot${x.ni<0?' neg':''}"><dt>${x.ni<0?L('הפסד','Loss'):L('נשאר לחברה','Left for the company')}</dt><dd>${cents(x.ni)}</dd></div></dl><div class="hmb" aria-hidden="true">${[...S0].map(k=>`<i class="hmq-${k}"></i>`).join('')}</div><p>${L('כל קו הוא דולר אחד. הכחולים הם הרווח.','Each line is one dollar. The blue ones are the profit.')}</p>`};
+ return `<header><b translate="no">${esc(s.n)}</b><span>${L('שנת הכספים שהסתיימה ב־','Fiscal year ended ')}${dt(x.e+'-15').replace(/ 15,| 15 ב?/,' ')}</span></header><dl><div><dt>${L('מכירות','Sales')}</dt><dd>$100.00</dd></div>${x.o.map(q=>`<div class="hmq-${q[2]}"><dt>${q[0]}</dt><dd>${q[1]>=0?cents(-q[1]):'+'+cents(-q[1])}</dd></div>`).join('')}<div class="hmtot${x.ni<0?' neg':''}"><dt>${x.ni<0?L('הפסד','Loss'):L('נשאר לחברה','Left for the company')}</dt><dd>${cents(x.ni)}</dd></div></dl><div class="hmb" aria-hidden="true">${[...S0].map(k=>`<i class="hmq-${k}"></i>`).join('')}</div><p>${L('כל קו הוא דולר אחד. הקווים הצבעוניים הם הרווח.','Each line is one dollar. The coloured ones are the profit.')}</p>`};
 const till=()=>{const box=$('#rc');if(!box)return;let now=null,turn=0;const go=t=>{const s=by(t),my=++turn;$$('[data-rc]',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.rc===t));
   S.detail(t).then(d=>{if(my!==turn||!box.isConnected)return;const x=split(d.t.a);if(!x)return;const was=$('.hmp',box),el=document.createElement('div');el.className='hmp';el.innerHTML=slip(s,x);
    $('#rch').innerHTML=x.ni<0?L(`על כל $100 שהיא מוכרת, ${nm(s)} מפסידה ${B(cents(-x.ni))}.`,`For every $100 it sells, ${nm(s)} loses ${cents(-x.ni)}.`):L(`מכל $100 שהיא מוכרת, ל־${nm(s)} נשארים ${B(cents(x.ni))}.`,`Of every $100 it sells, ${nm(s)} keeps ${cents(x.ni)}.`);$('#rcl').href='#'+t;$('#rcl').innerHTML=L(`לעמוד של ${nm(s)}`,`Open ${nm(s)}`);
@@ -140,7 +143,7 @@ const wallet=()=>fetch(`${S.BASE}investors.json?v=${encodeURIComponent(typeof UP
  const draw=move=>{const f=F[at],m=new Map;for(const h of f.h){const k=(h[1]||h[0]).replace(/^GOOG$/,'GOOGL')+(h[5]||''),o=m.get(k)||{t:h[1].replace(/^GOOG$/,'GOOGL'),n:h[0],v:0,x:h[5]};o.v+=h[2];m.set(k,o)}const b=$('#wl'),W=b.clientWidth,H=b.clientHeight,all=[...m.values()].sort((p,q)=>q.v-p.v),n=W>700?12:8,T=all.slice(0,n),tot=+f.v,rest=tot-T.reduce((a,c)=>a+c.v,0);if(all.length>n&&rest>0)T.push({rest:all.length-n,v:rest});
   $$('[data-i]',e).forEach(q=>q.setAttribute('aria-pressed',+q.dataset.i===at));
   $('#hwh').innerHTML=L(`כך נראים ${usd(tot)} של <span translate="no">${esc(f.firm)}</span>`,`This is what ${usd(tot)} looks like at <span translate="no">${esc(f.firm)}</span>`);
-  $('#hws').innerHTML=L(`${esc(f.who)}. החזקות במניות שנסחרות בארה"ב ב־${dt(f.q)}, לפי דיווח ל־SEC מ־${dt(f.d)}. מאז ייתכן שהן השתנו.`,`${esc(f.who)}. Holdings in US-listed stocks on ${dt(f.q)}, as filed with the SEC on ${dt(f.d)}. They may have changed since.`);
+  $('#hws').innerHTML=L(`${esc(f.who)}. החזקות במניות שנסחרות בארה"ב ב־${dt(f.q)}, לפי דיווח ל־SEC מ־${dt(f.d)}. מאז ייתכן שהן השתנו.`,`${esc(f.who)}. Holdings in US-listed stocks on ${dt(f.q)}, as filed with the SEC on ${dt(f.d)}. They may have changed since.`)+(f.o?' '+S.ownNote(f).replace(/<\/?p[^>]*>/g,''):'');
   b.innerHTML=wall(T.map(q=>q.v),W,H).map(([x,y,w,h],i)=>{const q=T[i],s=q.t&&S.co(q.t),p=s&&S.nw.PH.co[q.t],lg=w>=60&&h>=(w<92?92:104)&&!q.rest,sh=q.v/tot,big=Math.min(w/7,h/3.2,54);if(p)S.nw.seen(p);
    const tag=q.rest?'button':s?'a':'div',lab=q.rest?L(`עוד ${q.rest}`,`${q.rest} more`):esc(s?s.n:proper(q.n));
    return `<${tag} ${s?`href="#${s.t}"`:q.rest?'type="button" data-more':''} class="hmt${p?' hmpic':''}" data-k="${Math.min(3,Math.floor(sh*20))}" style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%;--z:${clamp(big,13,54).toFixed(1)}px">${p?shot(p,Math.round(w)+'px'):''}${lg?S.logo(q.t,s?s.n:proper(q.n)):''}<span class="${w<92||h<58?'sm':''}"><b>${(sh*100).toFixed(sh<.1?1:0)}%</b><i translate="no">${lab}${q.x?` (${S.held.kind(q.x)||esc(q.x)})`:''}</i></span></${tag}>`}).join('');credit();
@@ -157,9 +160,9 @@ void main(){vec2 f=gl_FragCoord.xy/D,p=(f-.5*R)/max(620.,min(R.x,R.y));p.y-=Y;p+
 float h=field(p),e=.004;vec2 g=vec2(field(p+vec2(e,0.))-h,field(p+vec2(0.,e))-h)/e;float lit=clamp(.5+.36*dot(normalize(vec3(-g*1.15,1.)),normalize(vec3(-.6,.75,.35)))*1.6-.18,0.,1.);
 float v=h*66.,w=fwidth(v),d=abs(fract(v)-.5)/max(w,1e-4),fat=mix(.7,2.2,lit)*D*.5,line=(1.-smoothstep(fat-.55,fat+.65,d))*(1.-smoothstep(.32,.6,w));
 vec2 u=(f-C.xy)/C.zw;float calm=mix(1.,.30,Q*(1.-smoothstep(.45,1.05,length(u))));
-vec3 a,b,c;if(K<.5){a=vec3(.030,.047,.078);b=vec3(.05,.21,.50);c=vec3(.30,.60,.98);}else{a=vec3(.86,.915,.98);b=vec3(1.);c=vec3(.07,.34,.69);}
+vec3 a,b,c;if(K<.5){a=vec3(.030,.047,.078);b=vec3(.05,.21,.50);c=vec3(.30,.60,.98);}else{a=vec3(.865,.805,.695);b=vec3(.965,.93,.86);c=vec3(.60,.38,.22);}
 vec3 base=mix(a,b,smoothstep(.25,1.,lit));float s=K<.5?mix(.22,1.,lit*lit):mix(.75,.12,lit);
-vec3 k=mix(K<.5?vec3(.043,.059,.078):vec3(1.),base,mix(.45,1.,calm));k=mix(k,c,line*s*calm);
+vec3 k=mix(K<.5?vec3(.043,.059,.078):vec3(.914,.875,.80),base,mix(.45,1.,calm));k=mix(k,c,line*s*calm);
 float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);o=vec4(k+(n-.5)*.012,1.);}`;
 const waves=()=>{const cv=$('#hmbg'),g=cv?.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return()=>{};
  const sh=(t,x)=>{const q=g.createShader(t);g.shaderSource(q,x);g.compileShader(q);return q},pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(pr);
@@ -178,14 +181,14 @@ const waves=()=>{const cv=$('#hmbg'),g=cv?.getContext('webgl2',{alpha:false,anti
  return()=>{alive=false;cancelAnimationFrame(raf);removeEventListener('resize',wake);removeEventListener('pointermove',mv);removeEventListener('scroll',sc);removeEventListener('ss-theme',paint);document.removeEventListener('visibilitychange',vis);g.getExtension('WEBGL_lose_context')?.loseContext()}};
 
 /* ---------- a map of this page at its side: every part by name, with arrows to the previous and the next one ---------- */
-const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>button',nav),uni=$('#uni'),sort=$$('.uni-n button',uni),still=()=>calm()?'auto':'smooth';let cur=-1,end=-1,raf=0,on=true;
- const P=[[L('חיפוש חברה','Search a company'),0],[L('חברות לפי גודל','Companies by size'),1],[L('חברות לפי תחום','Companies by sector'),2],[L('צמיחה ורווח','Growth and profit'),3],[L('מה כותבים על החברות','In the news'),'#hn'],[L('לאן הולכים $100','Where $100 goes'),'#rc'],[L('תיקים של משקיעים','Investor portfolios'),'#hw'],[L('פרימיום','Premium'),'.pmb']].filter(p=>typeof p[1]==='number'||$(p[1]));
- const el=p=>{const e=typeof p[1]==='number'?uni:$(p[1]);return e?.offsetHeight?e:null},go=i=>{const p=P[i];if(!p)return;close();if(p[1]===0)scrollTo({top:0,behavior:still()});else if(typeof p[1]==='number')sort[p[1]].click();else{const e=el(p);if(e)scrollTo({top:Math.ceil(e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight),behavior:still()})}};
+const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>button',nav),uni=$('#uni'),still=()=>calm()?'auto':'smooth';let cur=-1,end=-1,raf=0,on=true;
+ const P=[[L('חיפוש חברה','Find a company'),'#uni'],[L('מה בכותרות','In the headlines'),'#hn'],[L('לאן הולך הכסף','Where the money goes'),'#rc'],[L('בתוך התיקים הגדולים','Inside famous portfolios'),'#hw'],[L('דוחות ישר למייל','Reports by email'),'.pmb']].filter(p=>$(p[1]));
+ const el=p=>{const e=$(p[1]);return e?.offsetHeight?e:null},go=i=>{const p=P[i];if(!p)return;close();if(!i)scrollTo({top:0,behavior:still()});else{const e=el(p);if(e)scrollTo({top:Math.ceil(e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight),behavior:still()})}};
  const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded',false)};
  ul.innerHTML=P.map((p,i)=>`<li><button type="button" data-p="${i}"><span>${p[0]}</span><i></i></button></li>`).join('');
  const B$=$$('[data-p]',ul),mark=()=>{raf=0;if(!on)return;
   P.forEach((p,i)=>B$[i].parentElement.hidden=!el(p));   /* a part that did not load, or is hidden for this visitor, is left out */
-  const last=P.findLastIndex(el);let n=0;if(uni.getBoundingClientRect().bottom>innerHeight*.5)n=Math.max(0,sort.findIndex(b=>b.getAttribute('aria-pressed')==='true'));else P.forEach((p,i)=>{const e=i>3&&el(p);if(e&&e.getBoundingClientRect().top<innerHeight*.5)n=i});
+  const last=P.findLastIndex(el);let n=0;P.forEach((p,i)=>{const e=i&&el(p);if(e&&e.getBoundingClientRect().top<innerHeight*.5)n=i});
   if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)n=last;if(n===cur&&last===end)return;cur=n;end=last;B$.forEach((b,i)=>i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));up.disabled=n===0;down.disabled=n===last};
  const step=d=>{let i=cur+d;while(P[i]&&!el(P[i]))i+=d;go(i)},sc=()=>{raf||=requestAnimationFrame(mark)},out=e=>{if(!nav.contains(e.target))close()},key=e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();menu.focus()}};
  B$.forEach((b,i)=>b.onclick=()=>go(i));up.onclick=()=>step(-1);down.onclick=()=>step(1);menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'));
@@ -198,7 +201,7 @@ ext.start=()=>{const mine=store.get('rec',[]).map(by).filter(Boolean).slice(0,5)
  S.frame('home',`<canvas id="hmbg" aria-hidden="true"></canvas><div class="tape" id="tape" role="region" dir="ltr" translate="no"></div><section class="uni" id="uni"><div class="uni-s"><canvas id="sky" role="img" aria-label="${L('כל החברות באתר כעיגולים, לפי הכנסות. אותם נתונים נמצאים בסורק המניות.','Every company on the site as a circle, sized by revenue. The same figures are in the screener.')}"></canvas><div class="uni-m" id="um" aria-hidden="true"></div><div class="sky-tip" id="skt" hidden></div>
 <div class="uni-c sky"><h1>${L(`${COUNT} <br class="w">חברות.<br>חיפוש אחד.`,`${COUNT} <br class="w">companies.<br>One search.`)}</h1><div class="find big" role="search">${ic('search',22)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div><div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a>${mine.length?`<span class="rec">${mine.map(s=>`<a href="#${s.t}" title="${esc(s.n)}">${B(s.t)}</a>`).join('')}</span>`:`<a class="btn" href="#screener">${L('סורק מניות','Screener')}</a>`}</div></div>
 ${Q.slice(1).map((q,i)=>`<div class="uni-c"><h2>${q[1]}</h2><p>${q[2]}</p>${i===2?`<a class="btn main" href="#screener">${L('פתח בסורק','Open the screener')}</a>`:''}</div>`).join('')}
-<div class="uni-n"><span>${L('מיין לפי','Sort by')}</span><div role="group" aria-label="${L('סידור העיגולים','Arrange the circles')}">${Q.map((q,i)=>`<button type="button" aria-pressed="${!i}">${q[0]}</button>`).join('')}</div><p>${L('כל עיגול הוא חברה, בגודל ההכנסות שלה. כתום הוא הפסד.','Circles are sized by revenue. Orange means a loss.')}</p></div></div></section>
+<div class="uni-n"><span>${L('מיין לפי','Sort by')}</span><div role="group" aria-label="${L('סידור העיגולים','Arrange the circles')}">${Q.map((q,i)=>`<button type="button" aria-pressed="${!i}">${q[0]}</button>`).join('')}</div><p>${L(`כל עיגול הוא חברה, בגודל ההכנסות שלה. ${TWO('כתום','טורקיז')} הוא הפסד.`,`Circles are sized by revenue. ${TWO('Orange','Teal')} means a loss.`)}</p></div></div></section>
 <section class="hmn" id="hn"></section>
 <section class="hmr" id="rc"><div class="wrap"><div class="hmr-t"><h2 id="rch">${L('לאן הולכים $100 של מכירות?','Where does $100 of sales go?')}</h2><div class="hmr-b" role="group" aria-label="${L('חברה','Company')}">${TILL.map(t=>`<button type="button" data-rc="${t}">${nm(by(t))}</button>`).join('')}</div><a class="hmr-l" id="rcl" href="#${TILL[0]}"></a></div><div class="hmr-p"><i class="hms" aria-hidden="true"></i><div class="hmr-o"></div></div></div></section>
 <section class="hmw" id="hw"></section>${ext.home?.()||''}

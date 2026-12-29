@@ -1,6 +1,7 @@
 {
  "about": "Companies in the investor portfolios. more: companies the main data cannot hold (foreign or without comparable figures), as ticker: [CIK, name]. names: spellings in 13F reports that no rule matches. logos: the web address whose own icon is the company's logo.",
  "more": {
+  "NVO": [353278, "Novo Nordisk"], "TM": [1094517, "Toyota Motor"], "AZN": [901832, "AstraZeneca"], "HSBC": [1089113, "HSBC"], "SAP": [1000184, "SAP"], "SHEL": [1306965, "Shell"], "NVS": [1114448, "Novartis"],
   "PS": [2026053, "Pershing Square"],
   "PSUS": [2002660, "Pershing Square USA"],
   "CP": [16875, "Canadian Pacific Kansas City"],
@@ -137,6 +138,7 @@
   "PERSHING SQUARE INC": "PS"
  },
  "logos": {
+  "NVO": "novonordisk.com", "TM": "toyota.com", "AZN": "astrazeneca.com", "HSBC": "hsbc.com", "SAP": "sap.com", "SHEL": "shell.com", "NVS": "novartis.com", "W-SAMSUNG": "samsung.com", "W-TENCENT": "tencent.com", "W-LVMH": "lvmh.com",
   "WGO": "winnebagoind.com", "ZD": "ziffdavis.com", "SGRY": "surgerypartners.com", "BXMT": "blackstonemortgagetrust.com", "UPWK": "upwork.com", "STWD": "starwoodpropertytrust.com", "SNOW": "snowflake.com", "NBR": "nabors.com", "AVAV": "avinc.com", "ITRI": "itron.com", "MINE": "mayfairgold.ca", "ARWR": "arrowheadpharma.com", "BMM": "bluemoonmetals.com", "NVST": "envistaco.com", "NET": "cloudflare.com", "RPD": "rapid7.com", "FRPT": "freshpet.com", "ATEC": "atecspine.com", "SMRT": "smartrent.com", "UPST": "upstart.com", "SITM": "sitime.com", "RWT": "redwoodtrust.com", "ALRM": "alarm.com", "PMT": "pennymac.com", "CRNC": "cerence.com", "CELC": "celcuity.com", "MX": "magnachip.com", "CBRL": "crackerbarrel.com", "PD": "pagerduty.com", "SRPT": "sarepta.com", "LCII": "lci1.com", "BILL": "bill.com", "GPRE": "gpreinc.com", "GLAD": "gladstonecapital.com", "MSTR": "strategy.com", "FE": "firstenergycorp.com", "RBRK": "rubrik.com", "NOG": "noginc.com", "BATL": "battalionoil.com", "RIVN": "rivian.com", "TMDX": "transmedics.com", "SVC": "svcreit.com", "WEC": "wecenergygroup.com", "AKAM": "akamai.com", "NCLH": "nclhltd.com", "HAE": "haemonetics.com", "DDOG": "datadoghq.com", "NNBR": "nninc.com", "GRPN": "groupon.com", "ON": "onsemi.com", "TEO": "telecom.com.ar", "ALVO": "alvotech.com", "CX": "cemex.com", "NEO": "neogenomics.com", "IMCR": "immunocore.com", "SHAK": "shakeshack.com", "OPI": "opireit.com", "LLY": "lilly.com", "WVE": "wavelifesciences.com", "GOOG": "google.com",
   "AAL": "aa.com",
   "AAPL": "apple.com",

@@ -51,6 +51,8 @@ const look=q=>{let Q=plain(q).split(' ').filter(Boolean);const big=Q.filter(x=>!
  /* when something matches exactly, guesses are left out */
  const best=use.filter(x=>x.n<1&&x.hit===Q.length);return {ids:(best.length?best:use).map(x=>x.i),close:!best.length}};
 S.findBook=look;
+/* for the first page of the learning area */
+S.lib={BK,at,arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 
 /* ---------- the shelves ---------- */
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
@@ -59,7 +61,7 @@ pages['learn-books']=()=>{const going=Object.keys(BK).filter(i=>at(i)&&!at(i)[1]
  <div class="find lbq" role="search">${ic('search',18)}<input id="bq" type="search" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש ספר או מחבר','Search a book or an author')}" placeholder="${L('שם הספר או המחבר','Book or author')}"></div><section class="lbs lbr" id="br2" aria-live="polite" hidden></section><div id="bs">
  ${going.length?`<section class="lbg"><h2>${L('ממשיכים לקרוא','Continue reading')}</h2><ul>${going.map(i=>{const p=at(i)[0];return `<li><a href="#book-${i}">${cover(i)}<span><b dir="ltr" translate="no">${esc(BK[i][0])}</b><small>${L(`עצרת בפרק ${p+1} מתוך ${N}`,`You stopped at chapter ${p+1} of ${N}`)}</small><span class="mt"><i style="width:${(p+1)/N*100}%"></i></span><em>${L('המשך','Continue')}</em></span></a></li>`}).join('')}</ul></section>`:''}
  ${SHELF().map(([n,I])=>`<section class="lbs"><h2>${n}</h2><ul>${I.map(i=>item(i)).join('')}</ul></section>`).join('')}</div>
- <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));arm();
+ <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{arm();
  $('#bq').oninput=e=>{const q=e.target.value.trim(),F=q?look(q):null,o=$('#br2');o.hidden=!F;$('#bs').hidden=!!F;if(!F)return;
   o.innerHTML=F.ids.length?`<h2>${F.close?L('הכי קרוב למה שכתבת','Closest to what you typed'):F.ids.length===1?L('ספר אחד','1 book'):L(`${F.ids.length} ספרים`,`${F.ids.length} books`)}</h2><ul>${F.ids.map(i=>item(i,1)).join('')}</ul>`:`<p class="mut">${L('לא מצאנו ספר כזה בספרייה. נסה שם של ספר או של מחבר.','No such book in the library. Try the name of a book or an author.')}</p>`;arm()}})};
 
@@ -69,6 +71,8 @@ const intro=i=>{const [t,a,lv,,he,en]=BK[i],x=at(i),go=x&&!x[1];
  dlg.showModal();$('.btn.main',dlg).focus();$('#dx').onclick=$('#dn').onclick=()=>dlg.close();
  $('.btn.main',dlg).onclick=()=>{if(x?.[1])save(i,0,0)}};
 dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('bki')){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
+
+const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));
 
 /* ---------- the reader ---------- */
 /* how the page looks: text size and paper, kept in this browser. Warm papers are the default because plain black and white tires the eyes */
