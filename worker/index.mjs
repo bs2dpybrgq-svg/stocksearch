@@ -88,6 +88,8 @@ export default {
       if (m) {
         let t; try { t = decodeURIComponent(m[1]).toUpperCase().replace('.', '-'); } catch { t = ''; }
         const all = await list(env, url), html = await page(env, url);
+        /* a company with only a short page (more.js) keeps the address /#TSM */
+        if (!Object.hasOwn(all, t) && /^[A-Z0-9-]{1,8}$/.test(t) && (await (await read(env, url, '/more.js')).text()).includes(`\n"${t}":`)) return new Response(null, { status: 302, headers: { location: '/#' + t } });
         if (!Object.hasOwn(all, t)) return send(fill(html, { title: 'Company not found · StockSearch', about: 'This company is not on StockSearch.', address: siteOf(html) + '/stocks', code: false, body: wrap('<h1>Company not found</h1><p>We do not have a company with this ticker. <a href="/stocks">See all companies</a> or <a href="/">search</a>.</p>') }), TEXT, 404);
         if (p !== path(t)) return go(path(t));
         /* names Windows cannot store get a trailing _, as in tools/detail.py */

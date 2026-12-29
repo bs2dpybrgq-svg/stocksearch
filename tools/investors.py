@@ -16,6 +16,10 @@ def get(host,q):
 SHORT={'PETE':'PETROLEUM','MATLS':'MATERIALS','INSTRS':'INSTRUMENTS','LABS':'LABORATORIES','LAB':'LABORATORIES','FINL':'FINANCIAL','MGMT':'MANAGEMENT','RLTY':'REALTY','INDS':'INDUSTRIES','INDL':'INDUSTRIAL','ENTMT':'ENTERTAINMENT','SVCS':'SERVICES','SYS':'SYSTEMS','PHARMACEUTICAL':'PHARMACEUTICALS','PPTYS':'PROPERTIES','NATL':'NATIONAL','SEC':'SECURITY','MFG':'MANUFACTURING','SIRIUSXM':'SIRIUS XM','AMER':'AMERICA','PAC':'PACIFIC','INS':'INSURANCE','GEN':'GENERAL','STA':'STATION','ALUM':'ALUMINUM','HLDNGS':'HOLDINGS'}
 def key(n):
     n=re.sub(r'[^A-Z0-9 ]','',n.upper().replace('&',' ').replace('-',' ').replace('/',' ')); n=' '.join(SHORT.get(w,w) for w in n.split()); n=re.sub(r'\b(INC|CORP|CORPORATION|CO|COMPANY|COMPANIES|COS|LTD|LIMITED|INCORPORATED|PLC|PL|LLC|LP|NV|SA|AG|SE|NEW|DEL|DE|THE|CLASS|CL|A|B|C|L|P|N|V|COM|HOLDINGS?|HLDGS?|GROUP|GRP|INTL|INTERNATIONAL|TRUST|TR)\b',' ',n); return ' '.join(n.split())
+HELD=json.load(open(os.path.join(HERE,'held.json'),encoding='utf8')); ALIAS={key(n):t for n,t in HELD['names'].items()}
+# index funds and other baskets are not companies, so they are counted and left out of the list
+FUND=re.compile(r'\b(ISHARES|SPDR|VANGUARD|PROSHARES|DIREXION|WISDOMTREE|VANECK|ETFS?|INVESCO (QQQ|EXCHANGE|EXCH|DB)|SELECT SECTOR|GLOBAL X|FIRST TR(UST)? EXCH|INDEX F(UN)?DS?|S&P 500|GRAYSCALE)\b|^SPDR|GOLD TR(UST)?$')
+def fund(n,cu=''): return cu=='78462F103' or bool(FUND.search(n.upper()))
 def table(cik,acc):
     base=f'/Archives/edgar/data/{cik}/{acc}/'; ix=json.loads(get('www.sec.gov',base+'index.json'))['directory']['item']
     for f in ix:
@@ -27,7 +31,8 @@ def table(cik,acc):
     for t in ET.fromstring(b).iter():
         if t.tag.split('}')[-1]!='infoTable': continue
         d={x.tag.split('}')[-1]:(x.text or '').strip() for x in t.iter()}
-        k=(d['cusip'].upper(),d.get('putCall','')); r=o.setdefault(k,[html.unescape(d['nameOfIssuer']),0,0,d.get('titleOfClass','')]); r[1]+=float(d['value']); r[2]+=float(d['sshPrnamt'])
+        k=(d['cusip'].upper(),d.get('putCall','') or ('Note' if d.get('sshPrnamtType')=='PRN' else ''));   # bonds that can become shares are listed by their face amount, so they get a row of their own
+        r=o.setdefault(k,[html.unescape(d['nameOfIssuer']),0,0,d.get('titleOfClass','')]); r[1]+=float(d['value']); r[2]+=float(d['sshPrnamt'])
     return o
 def merge(L):
     """Share classes of one company become one row."""
@@ -40,15 +45,18 @@ def merge(L):
 def main():
     local='--rematch' in sys.argv       # match names in the saved file again, without asking the SEC
     tick={} if local else json.loads(get('www.sec.gov','/files/company_tickers.json')); rows=open(os.path.join(HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n')
-    ours={l.split('|')[0] for l in rows}; names={}
+    ours={l.split('|')[0] for l in rows}; known=ours|set(HELD['more']); need={}; cik_of={x['ticker']:[x['cik_str'],x['title']] for x in tick.values()}; names={}
     for x in tick.values(): names.setdefault(key(x['title']),x['ticker'])
+    for t,(_,n) in HELD['more'].items(): names[key(n)]=t
     for l in rows: p=l.split('|'); names[key(p[1])]=p[0]
+    names.update(ALIAS)
     out=[]; keys=sorted(names)
     def find(n):
         k=key(n)
         if k in names or len(k)<5: return names.get(k)
         a=key(re.split(r'\b(?:INC|CORP|CO)\b',n.upper())[0])      # "ELEVANCE HEALTH INC FORMERLY"
         if len(a)>4 and a in names: return names[a]
+        if len(n)>=26 and len(b:=' '.join(k.split()[:-1]))>6 and b in names: return names[b]      # the last word was cut: "INTERCONTINENTAL EXCHANGE IN"
         c=[x for x in keys if x.startswith(k)] if len(n)>=26 else []; return names[c[0]] if len(c)==1 else None      # 13F names are cut at 28 letters; anything looser confuses related companies
 
     if local:
@@ -56,10 +64,12 @@ def main():
         for i in d['i']:
             for x in i['h']+i['x']:
                 t=find(x[0]) if not x[1] else ''
-                if t in ours: x[1]=t; print(x[0],'->',t)
+                if t in known: x[1]=t; print(x[0],'->',t)
+            F=[x for x in i['h'] if fund(x[0])]; i['h']=[x for x in i['h'] if not fund(x[0])]; i['x']=[x for x in i['x'] if not fund(x[0])]
+            if F: i['f']=[len(F),round(sum(x[2] for x in F),1)]; i['n']-=len(F)
             n=len(i['h']); i['h']=merge(i['h']); i['n']-=n-len(i['h']); held={x[1] for x in i['h']}; i['x']=[x for x in i['x'] if not x[1] or x[1] not in held]
         json.dump(d,open(OUT,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return
-    saved=json.load(open(OUT,encoding='utf8')) if os.path.exists(OUT) else {}; fresh=saved.get('m')==4 and '--all' not in sys.argv      # m: version of the matching rules; an older file is read again in full
+    saved=json.load(open(OUT,encoding='utf8')) if os.path.exists(OUT) else {}; fresh=saved.get('m')==5 and '--all' not in sys.argv      # m: version of the matching rules; an older file is read again in full
     old={x['cik']:x for x in saved.get('i',[])}
     for cik,who,firm in WHO:
         try:
@@ -73,17 +83,19 @@ def main():
                 u=sorted(v[1]/v[2] for v in T.values() if v[2]); 
                 if u and u[len(u)//2]<1:
                     for v in T.values(): v[1]*=1000
-            tot=sum(v[1] for v in now.values()); L=[]
+            tot=sum(v[1] for v in now.values()); L=[]; F=[v[1] for (cu,_),v in now.items() if fund(v[0],cu)]
             for (cu,pc),(n,v,s,cl) in sorted(now.items(),key=lambda x:-x[1][1]):
-                t='GOOGL' if cu=='02079K305' else 'GOOG' if cu=='02079K107' else 'BRK-B' if cu=='084670702' else '' if cu=='78462F103' else find(n)      # the last one is the S&P 500 fund, filed under its manager's name
-                a=(prev or {}).get((cu,pc)); L.append(['S&P 500 ETF (SPY)' if cu=='78462F103' else n,t if t in ours else ('GOOGL' if t in('GOOG','GOOGL') else ''),round(v/1e6,1),round(s),round(a[2]) if a else 0,pc])
-            gone=[[a[0],find(a[0]) if find(a[0]) in ours else ''] for k,a in (prev or {}).items() if k not in now]; L=merge(L); held={x[1] for x in L}; gone=[x for x in gone if not x[1] or x[1] not in held]
+                if fund(n,cu): continue
+                t='GOOGL' if cu=='02079K305' else 'GOOG' if cu=='02079K107' else 'BRK-B' if cu=='084670702' else 'GOOGL' if find(n)=='GOOG' else find(n)
+                if t and t not in known and t in cik_of: need[t]=cik_of[t]      # tools/more.py reads these next
+                a=(prev or {}).get((cu,pc)); L.append([n,t or '',round(v/1e6,1),round(s),round(a[2]) if a else 0,pc])
+            gone=[[a[0],find(a[0]) if find(a[0]) in known else ''] for k,a in (prev or {}).items() if k not in now and not fund(a[0],k[0])]; L=merge(L); held={x[1] for x in L}; gone=[x for x in gone if not x[1] or x[1] not in held]
             other=sum(t in('13F-NT',) and d>H[0][1] for t,d in zip(f['form'],f['filingDate']))
-            out.append({'cik':cik,'who':who,'firm':firm,'sec':r['name'],'acc':H[0][2],'q':H[0][0],'d':H[0][1],'pq':H[1][0] if len(H)>1 else '','v':round(tot/1e6,1),'n':len(L),'h':L[:60],'x':gone[:40],'nt':bool(other)})
+            out.append({'cik':cik,'who':who,'firm':firm,'sec':r['name'],'acc':H[0][2],'q':H[0][0],'d':H[0][1],'pq':H[1][0] if len(H)>1 else '','v':round(tot/1e6,1),'n':len(L),'h':L[:400],'x':gone[:60],'nt':bool(other),**({'f':[len(F),round(sum(F)/1e6,1)]} if F else {})})
             print(who,'|',r['name'],H[0],len(L),round(tot/1e9,1),'B matched',sum(bool(x[1]) for x in L[:20]),'/20',[x[0] for x in L[:5]])
         except Exception as e:
             print(who,'failed',type(e).__name__,e)
             if cik in old: out.append(old[cik])
     if len(out)<len(WHO)*.6: sys.exit('Too few investors could be read; keeping the previous file.')
-    with open(OUT,'w',encoding='utf8') as f: json.dump({'m':4,'i':out},f,ensure_ascii=False,separators=(',',':'))
+    with open(OUT,'w',encoding='utf8') as f: json.dump({'m':5,'need':need or saved.get('need',{}),'i':out},f,ensure_ascii=False,separators=(',',':'))
 main()

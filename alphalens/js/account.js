@@ -4,7 +4,7 @@ const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
 const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset|bk|vd)$/,DIRTY='al__dirty';
-/* 'site': an account is needed to enter. 'company': only for company pages. false: never */
+/* 'site': the home page and its search are open, and every other page needs an account. 'company': only for company pages. false: never */
 const FIRST=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST;let down=false;
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
@@ -14,7 +14,7 @@ const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(l
 const back=()=>$('.gate')?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate')||FIRST&&!user&&!loading)&&!dlg.open)S.route()};
+const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate')||FIRST&&!user&&!loading&&S.here())&&!dlg.open)S.route()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -35,9 +35,8 @@ addEventListener('ss-wipe',()=>{localStorage.removeItem(DIRTY);if(user)push()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)push()});
 const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;
  const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull(),wants()]);plan=p.data?.plan||'free';pulled=true;redraw();
- /* someone who pressed "Join the list" before signing in joins now and goes back to that page */
- const go=recovering?null:wanted();if(go){if(plan!=='premium')await joinL(go);location.hash='plans';return}
- const co=recovering?null:goTo();if(co)location.hash=co;
+ /* signing in only signs in: the Premium list is joined by its own button */
+  const co=recovering?null:goTo();if(co)location.hash=co;
  if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
 
 /* ---------- pages ---------- */
@@ -69,9 +68,7 @@ const wire=()=>{const up=mode==='up',re=mode==='re';
 let want=null,wantOk=false,asked=false;
 const wants=async()=>{const {data,error}=await sb.from('premium_waitlist').select('billing').maybeSingle();asked=true;wantOk=!error;want=data?.billing||null;document.documentElement.classList.toggle('on-list',!!want)};
 const joinL=billing=>sb.from('premium_waitlist').insert({billing});
-/* the choice waits up to two hours, long enough to confirm an email in another tab */
-S.prem={state:()=>({user:!!user,plan,want,ok:wantOk,asked}),load:wants,join:joinL,leave:()=>sb.from('premium_waitlist').delete().eq('user_id',user.id),msg,start:b=>{mode='up';try{localStorage.setItem('ss-want',JSON.stringify([b,Date.now()]))}catch{}}};
-const wanted=()=>{try{const x=JSON.parse(localStorage.getItem('ss-want'));localStorage.removeItem('ss-want');return x&&/^(year|month)$/.test(x[0])&&Date.now()-x[1]<72e5?x[0]:null}catch{return null}};
+S.prem={state:()=>({user:!!user,plan,want,ok:wantOk,asked}),load:wants,join:joinL,leave:()=>sb.from('premium_waitlist').delete().eq('user_id',user.id),msg,start:()=>{mode='up';try{localStorage.setItem('ss-go',JSON.stringify(['plans',Date.now()]))}catch{}}};
 /* the full history of a company as a file Excel opens. Only Premium accounts see the button */
 S.ext.tools=s=>`<button type="button" class="btn sb1 prem" data-csv="${s.t}">${ic('down',17)}<span role="status">${L('הורד לאקסל','Download for Excel')}</span></button>`;
 const COLS=()=>[['rev',L('הכנסות','Revenue')],['gp',L('רווח גולמי','Gross profit')],['op',L('רווח תפעולי','Operating income')],['ni',L('רווח נקי','Net income')],['cfo',L('תזרים מפעילות','Operating cash flow')],['cx',L('השקעות הוניות','Capital expenditure')],['div',L('דיבידנדים','Dividends paid')],['bb',L('רכישה עצמית','Share buybacks')],['cash',L('מזומן','Cash')],['debt',L('חוב','Debt')],['eq',L('הון עצמי','Equity')],['sh',L('מניות, במיליונים','Shares, millions')]];
@@ -86,10 +83,10 @@ S.pages.account=account;
    Someone whose session is still being read is let in at once and asked only if it turns out to have ended. */
 const goTo=()=>{try{const x=JSON.parse(localStorage.getItem('ss-go'));localStorage.removeItem('ss-go');return x&&/^[\w.%-]{1,60}$/.test(x[0])&&Date.now()-x[1]<72e5?x[0]:null}catch{return null}};
 if(FIRST)S.ext.gate=(s,h,open)=>{const site=FIRST==='site';document.documentElement.classList.remove('locked');if(open||user||failed||down||!site&&!s||loading&&S.ext.signed()===null)return null;return()=>{
- try{if(h&&h!=='plans')localStorage.setItem('ss-go',JSON.stringify([h,Date.now()]))}catch{}S.setCur();if(dlg.open)dlg.close();
- const box=`<section class="gtc" aria-labelledby="gt">${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${s?L('כדי לראות את החברה צריך חשבון. הוא חינמי.','You need an account to see this company. It is free.'):L('צריך חשבון כדי להיכנס. הוא חינמי.','You need an account to enter. It is free.')}</p>${form()}`}</section>`;
+ try{if(h)localStorage.setItem('ss-go',JSON.stringify([h,Date.now()]))}catch{}S.setCur();if(dlg.open)dlg.close();
+ const box=`<section class="gtc" aria-labelledby="gt">${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${s?L('כדי לראות את החברה צריך להתחבר. החשבון חינמי.','Sign in to see this company. The account is free.'):L('כדי להמשיך צריך להתחבר. החשבון חינמי.','Sign in to continue. The account is free.')}</p>${form()}`}</section>`;
  document.documentElement.classList.toggle('locked',site);
- if(site)S.frame('gate',`<div class="wrap gate gsite"><div class="gin"><h1 data-t="${L('כניסה','Sign in')}">${s?`<span translate="no">${esc(s.n)}</span>`:L(`${S.COUNT} חברות, במספרים שאפשר להבין.`,`${S.COUNT} companies, in figures you can follow.`)}</h1><ul><li>${ic('bars',20)}<span>${L('הכנסות, רווח ושווי, ישירות מהדיווחים ל־SEC','Revenue, profit and value, straight from SEC filings')}</span></li><li>${ic('star',20)}<span>${L('התיק, הרשימות וההערות שלך, בכל מכשיר','Your portfolio, lists and notes on every device')}</span></li><li>${ic('search',20)}<span>${L(`23 ספרים בקיצור ו־${S.videos||35} סרטונים ללימוד`,`23 short books and ${S.videos||35} videos to learn from`)}</span></li></ul></div>${box}</div>`);
+ if(site)S.frame('gate',`<div class="wrap gate gsite"><div class="gin"><h1 data-t="${L('כניסה','Sign in')}">${s?`${S.logo?.(s.t,s.n)||''}<span translate="no">${esc(s.n)}</span>`:L(`${S.COUNT} חברות, במספרים שאפשר להבין.`,`${S.COUNT} companies, in figures you can follow.`)}</h1><ul><li>${ic('bars',20)}<span>${L('הכנסות, רווח ושווי, ישירות מהדיווחים ל־SEC','Revenue, profit and value, straight from SEC filings')}</span></li><li>${ic('star',20)}<span>${L('התיק, הרשימות וההערות שלך, בכל מכשיר','Your portfolio, lists and notes on every device')}</span></li><li>${ic('search',20)}<span>${L(`23 ספרים בקיצור ו־${S.videos||35} סרטונים ללימוד`,`23 short books and ${S.videos||35} videos to learn from`)}</span></li></ul></div>${box}</div>`);
  else S.frame('gate',`<div class="wrap gate"><h1 translate="no">${esc(s.n)} <span dir="ltr">${s.t}</span></h1><div class="gtb" aria-hidden="true"><div class="bs">${[34,42,40,55,61,58,72,80,92].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${[96,88,92,60,94,84,70].map(w=>`<p style="width:${w}%"></p>`).join('')}</div>${box}</div>`);
  if(!loading)wire()}};
 
