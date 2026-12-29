@@ -10,7 +10,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 - `tools/detail.py` writes `alphalens/d/TICKER.json`: the full history of a company, its revenue breakdown and what it says about its business.
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
 - `tools/articles.py` finds articles about the companies in the open index of the [GDELT Project](https://www.gdeltproject.org/) and writes headline, site and link into `alphalens/articles.json`. It keeps two weeks, and only sites that can be read without a subscription (the list is at the top of the file).
-- `tools/more.py` writes `alphalens/more.js`: held companies that report once a year, by foreign rules, or without comparable quarters. `tools/logos.py` saves each held company's own icon to `alphalens/logos/`. Both read `tools/held.json`; add a web address there to give a newly held company a logo.
+- `tools/more.py` writes `alphalens/more.js`: held companies that report once a year, by foreign rules, or without comparable quarters. `tools/logos.py` saves the icon of every company to `alphalens/logos/`. The web address comes from the company's own report (`tools/sites.json`) or from `tools/held.json`, which wins; to replace a wrong logo, write a better address there and delete the file.
 - `tools/exchanges.py` reads the US exchange of each company from Nasdaq's public symbol directory into `alphalens/ex.js`, so TradingView shows the right company.
 - `.github/workflows/update.yml` runs them every hour and deploys the site to GitHub Pages. It uses the repository secret `SEC_USER_AGENT` ("name contact"), which the SEC asks automated clients to send. It goes to the SEC only.
 
@@ -21,9 +21,11 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `app.js` | layout, search, screener, company sections, charts, theme |
 | `company.js`, `about.js` | business model, history charts, cash flow, updates, two valuation methods, our short company summaries |
 | `help.js` | explanations of terms and sections |
-| `personal.js` | first-visit questions, portfolio, watchlists, alerts, brief, news and calendar |
-| `home.js` | the home page: the background of engraved lines (WebGL), the circles that rearrange while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css` |
-| `content.js` | lessons, the site helper (fixed rules, not AI) |
+| `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
+| `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
+| `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
+| `home.js` | the home page: the background of engraved lines (WebGL), the circles that rearrange while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
+| `content.js` | the site helper (fixed rules, not AI) |
 | `invest.js` | the investor portfolios, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |
 | `library.js`, `books.js`, `quiz.js` | the library: covers of our own design, the reader, the text of the short books and their quizzes (loaded when opened) |
 | `video.js` | the videos: covers of our own design and a player page. YouTube is loaded only when a video is opened |

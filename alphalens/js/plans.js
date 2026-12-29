@@ -70,10 +70,10 @@ const sheet=(c,r,fill,line,rows)=>{const f=Math.min(r.w*.28,10);c.fillStyle=fill
  if(!line||r.w<8)return;c.fillStyle=line;for(let i=0;i<rows;i++)c.fillRect(r.x+r.w*.18,r.y+r.h*(.46+i*.17),r.w*(i===rows-1?.4:.64),Math.max(1,r.h*.045))};
 const draw=()=>{const cv=$('#fld');if(!cv||!items)return;const W=cv.clientWidth,H=cv.clientHeight,k=Math.min(2,devicePixelRatio||1);if(!W)return;if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){cv.width=Math.round(W*k);cv.height=Math.round(H*k)}
  const m=lay(W,H),c=cv.getContext('2d'),lt=document.documentElement.dataset.th==='l',tx=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim();c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
- const dim=lt?'#b9cbe0':'#2a3f58',ln=lt?'#8fa8c4':'#48627f';
+ const dim=lt?'#cdbb97':'#2a3f58',ln=lt?'#a8967a':'#48627f';
  for(const o of items){if(o.p<=0)continue;const a=o.a;c.globalAlpha=Math.min(1,o.p*1.6);if(o.k<1)sheet(c,{...a,y:a.y-(1-o.p)*(60+a.y*.35)},dim,ln,3)}
  c.globalAlpha=1;for(const o of items){if(o.k<=0||!o.b&&!o.c)continue;const a=o.a,b=o.b||o.c;o.c=b;const e=o.k,r={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e};o.r=r;
-  c.save();c.shadowColor=lt?'#0f1c2e40':'#0009';c.shadowBlur=12*e;c.shadowOffsetY=5*e;sheet(c,r,lt?'#1257b0':'#fdfdfb',null);c.restore();sheet(c,r,lt?'#1257b0':'#fdfdfb',lt?'#8fb8ee':'#a9b9cc',3);
+  c.save();c.shadowColor=lt?'#2a1a0c40':'#0009';c.shadowBlur=12*e;c.shadowOffsetY=5*e;sheet(c,r,lt?'#8a3f1d':'#fdfdfb',null);c.restore();sheet(c,r,lt?'#8a3f1d':'#fdfdfb',lt?'#d9a486':'#a9b9cc',3);
   if(b.w>40&&e>.7){c.globalAlpha=(e-.7)/.3;c.fillStyle=lt?'#fff':'#1257b0';c.font='600 12px "Google Sans",system-ui,sans-serif';c.textAlign='left';c.fillText(o.x[0].slice(0,5),r.x+5,r.y+17);c.globalAlpha=1}}
  c.fillStyle=tx;c.font=`${m.phone?11:13}px "Google Sans",system-ui,sans-serif`;c.textAlign='center';m.days.forEach((d,i)=>{if(m.phone&&i%2&&m.days.length>6)return;const[y,mo,a]=d.split('-');c.fillText(L(`${+a}.${+mo}`,new Date(y,mo-1,a).toLocaleDateString('en-US',{month:'short',day:'numeric'})),m.pad+(i+.5)*m.cw,H-6)})};
 const tick=()=>{if(dirty){dirty=false;draw()}};
