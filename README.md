@@ -21,6 +21,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `help.js` | explanations of terms and sections |
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, brief, news and calendar |
 | `content.js` | investor portfolios, lessons, the site helper (fixed rules, not AI) |
+| `plans.js` | the plans page: planned prices, examples of what Premium sends, the list to join |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 
 Run it locally:
