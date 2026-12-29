@@ -44,6 +44,17 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
           if [ -n "$SEC_USER_AGENT" ]; then python3 tools/investors.py; fi
+      - name: Read the companies they hold that have a short page
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ -n "$SEC_USER_AGENT" ]; then python3 tools/more.py; fi
+      - name: Save logos that are still missing
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 tools/logos.py
       - name: Read economic news and dates
         continue-on-error: true
         run: python3 tools/news.py
@@ -62,7 +73,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 tools/changed.py || exit 0
-          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/d tools/state.json
+          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/more.js alphalens/logos alphalens/d tools/state.json
           git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
       - uses: actions/upload-pages-artifact@v3
         with: { path: alphalens }
