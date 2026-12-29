@@ -163,7 +163,7 @@ const GIANT=['NVDA','AAPL','MSFT','AMZN','GOOGL','*SAMSUNG','AVGO','*TSM','META'
 /* companies without full pages here: name and TradingView symbol. Samsung trades in Seoul, which the free widget does not carry, so its certificate in Germany is shown, in euros */
 const WORLD={SAMSUNG:['Samsung (EUR)','GETTEX:SSU'],TENCENT:['Tencent','OTC:TCEHY'],LVMH:['LVMH','OTC:LVMUY'],TSM:['TSMC','NYSE:TSM'],ASML:['ASML','NASDAQ:ASML'],NVO:['Novo Nordisk','NYSE:NVO'],TM:['Toyota','NYSE:TM']};
 const cameFrom=()=>{const q=new URLSearchParams(location.search).get('tvwidgetsymbol');if(!q||!/^[A-Z0-9_]+:[A-Z0-9.]+$/i.test(q))return;const w=Object.keys(WORLD).find(k=>WORLD[k][1]===q.toUpperCase()),t=q.split(':')[1].replace('.','-'),s=by(t);
- history.replaceState(history.state,'',w?`${ADDR?'/':location.pathname}#${/^(SAMSUNG|TENCENT|LVMH)$/.test(w)?'world-'+w.toLowerCase():w}`:s?(ADDR?'/stocks/'+encodeURIComponent(s.t):location.pathname+'#'+s.t):location.pathname)};cameFrom();
+ history.replaceState(history.state,'',w?`${ADDR?'/':location.pathname}#${/^(SAMSUNG|TENCENT|LVMH)$/.test(w)?'world-'+w.toLowerCase():w}`:s?(ADDR?'/stocks/'+encodeURIComponent(s.t):location.pathname+'#'+s.t):location.pathname)};
 const tape=()=>{const b=$('#tape'),on=EXT.signed?.();if(!b||on===null)return;
  const one=t=>t.replace(/^GOOG$/,'GOOGL'),own=on?[...new Set(store.get('wl',[]).flatMap(l=>l.t))].map(by).filter(s=>s&&tvSym(s)).slice(0,30):[],had=new Set(own.map(s=>one(s.t))),R=[...own.map(s=>[s.n,tvSym(s)]),...GIANT.filter(t=>!had.has(t)).map(t=>t[0]==='*'?WORLD[t.slice(1)]:by(t)&&tvSym(by(t))?[by(t).n,tvSym(by(t))]:null).filter(Boolean)].slice(0,34),key=R.map(x=>x[1])+TH()+lang;if(b.dataset.k===key)return;b.dataset.k=key;
  b.setAttribute('aria-label',L('מחירי מניות. לחיצה פותחת את עמוד החברה','Share prices. A click opens the company page'));
@@ -352,7 +352,8 @@ let seen=null;const go=()=>{if(location.href===seen)return;const oldURL=seen||lo
 /* Google marks the page when the chosen language reads right to left */
 new MutationObserver(()=>{const c=document.documentElement;if(c.classList.contains('translated-rtl')&&c.dir!=='rtl')c.dir='rtl'}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.SS={accounts:ACC,BASE,ADDR,here,L,esc,dlg,ic,route,pages:PAGES,ext:EXT,$,$$,store,by,lookup,DB,SEC,sec,COUNT,SNAPSHOT,stamp,B,NA,bad,usd,px,pc,pcc,mx,dt,k,lnk,cols,bars,tog,price,askD,toPx,tape,tvSide,asm,defs,dcf,gs,sliders,P,MET,CMP,MC,mini,tvLoad,SRC,CALC,peers,edgar,repU,qlab,FY,AB,one,frame,openP,cl,WORLD,THEMED:TH,setCur:()=>{cur=null},page:(v,h,html,after)=>{cur=null;frame(v,`<div class="wrap page"><h1>${h}</h1>${html}</div>`);after?.()}};
-addEventListener('hashchange',go);addEventListener('popstate',go);document.addEventListener('DOMContentLoaded',()=>{shell();route()});
+addEventListener('hashchange',go);addEventListener('popstate',go);/* the address changes only after every file has loaded, because the files are named relative to it */
+document.addEventListener('DOMContentLoaded',()=>{shell();cameFrom();route()});
 /* a page left open picks up new data: check every 10 minutes and on return, reload only when out of sight or on the home page with nothing typed */
 if(AUTO){let fresh=false;const idle=()=>!song&&!EXT.busy?.()&&!dlg.open&&(document.hidden||view==='home'&&!$('#q').value),
  poll=async()=>{try{if(!fresh){const r=await fetch(BASE+'meta.json',{cache:'no-store'});if(r.ok&&(await r.json()).updated>READ_AT){const d=await fetch(BASE+'data.js',{cache:'reload'});fresh=d.ok&&!(await d.text()).includes(`UPDATED = '${READ_AT}'`)}}}catch{}if(fresh&&idle())location.reload()};
