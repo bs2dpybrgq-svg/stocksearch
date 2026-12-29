@@ -203,3 +203,9 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;padding-inline-en
 .tabs+.fl>li:first-child,.tabs+*>.fl:first-child>li:first-child{border-top:0}
 .strip dd,.kp .v,.ct b,.sc b,.tg3 b,.fl time,.nb time{font-variant-numeric:tabular-nums}
 @media(min-width:1000px){.opts.big button:last-child:nth-child(3n+1){grid-column:1/-1;min-height:88px}}
+/* Premium list, company buttons and the prepared company pages */
+#cobar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#cobar .sb1{margin-top:0}.plans li+li{margin-top:6px}.prem{display:none}.is-prem .prem{display:inline-flex}
+.wait{display:grid;justify-items:start;gap:12px;width:100%}.wait:focus{outline:0}.wait p:empty{display:none}
+.pay{display:grid;gap:4px;margin:0;padding:0;border:0}.pay legend{padding:0;font-weight:600}.pay label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.pay input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.pre p{max-width:78ch}.pre ul{display:grid;gap:0;max-width:78ch}.pre li{padding-block:8px;border-top:1px solid var(--ln)}.pre th[scope=row]{text-align:start;font-weight:500}
+.pre ul.all{max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));column-gap:24px}.pre .all li{padding:0}.pre .all a{display:block;padding-block:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

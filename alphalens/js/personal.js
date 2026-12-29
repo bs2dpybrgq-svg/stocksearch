@@ -2,7 +2,7 @@
 (() => {
 const S=window.SS,{L,$,$$,esc,store,by,lookup,DB,SEC,sec,B,NA,bad,usd,px,pc,pcc,dt,lnk,price,MET,ic,dlg,pages,ext,k}=S;
 const DAY=864e5,iso=d=>new Date(d).toISOString().slice(0,10),today=()=>iso(Date.now()),ago=n=>iso(Date.now()-n*DAY);
-const J=(f,c={})=>()=>c.p||(c.p=fetch(f+'?v='+encodeURIComponent(UPDATED)).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{c.p=null;throw e}));
+const J=(f,c={})=>()=>c.p||(c.p=fetch(S.BASE+f+'?v='+encodeURIComponent(UPDATED)).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{c.p=null;throw e}));
 const feed=S.feed=J('feed.json'),news=S.news=J('news.json');
 const pf=()=>store.get('pf',[]),wl=()=>store.get('wl',[]),rules=()=>store.get('ar',[]),pr=()=>store.get('pr',null);
 const mineT=S.mineT=()=>[...new Set([...pf().map(x=>x.t),...wl().flatMap(l=>l.t)])].filter(by);

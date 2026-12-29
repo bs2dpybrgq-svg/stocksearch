@@ -4,6 +4,8 @@ A stock research site in English, with Hebrew and machine translation to other l
 General information only, not investment advice. Not affiliated with or endorsed by the SEC.
 
 - `alphalens/` is the site: static files, no build step.
+- `worker/index.mjs` gives every company its own address (`/stocks/AAPL`) with its figures written into the page, so search engines and link previews can read it. It also writes `/stocks`, `/sitemap.xml` and `/robots.txt`. It runs on Cloudflare only; other hosts keep `#AAPL`.
+- `tools/pages.py` writes `alphalens/companies.json`, the list the worker reads. Run it after `tools/update.py`.
 - `tools/update.py` reads new filings and rebuilds `alphalens/data.js` and `alphalens/feed.json` (filings of the last two weeks and expected report dates).
 - `tools/detail.py` writes `alphalens/d/TICKER.json`: the full history of a company, its revenue breakdown and what it says about its business.
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
@@ -27,12 +29,21 @@ Run it locally:
 python3 -m http.server 4173 --directory alphalens
 ```
 
+With the company addresses, as on Cloudflare (Node 20 or newer), then open <http://stocksearch.localhost:4180>:
+
+```bash
+node tools/serve.mjs
+```
+
 The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSES.txt`).
 
 ## Accounts and hosting
 
-- `wrangler.jsonc` deploys `alphalens/` to Cloudflare Workers as static files (Workers Builds, on every push to `main`).
+- `wrangler.jsonc` deploys `alphalens/` and `worker/index.mjs` to Cloudflare Workers (Workers Builds, on every push to `main`).
+- The public address of the site is written in `alphalens/index.html` (canonical, `og:url`, `og:image`). The worker reads it from there. Change it there when the site gets its own domain.
+- `PARTNERS` in `alphalens/config.js` holds affiliate links. An empty value shows nothing.
 - `alphalens/js/account.js` adds sign-in and saved work, using Supabase. Public settings are in `alphalens/config.js`; empty values turn accounts off.
 - `supabase/migrations/` holds the database tables and access rules.
 - Accounts stay off on the GitHub Pages address.
+- The Premium list (`premium_waitlist`) counts accounts that asked to hear when Premium opens. The admin page shows the totals.
 - The admin page (`#admin`) is open to users listed in the `admins` table. Add one in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '...';`

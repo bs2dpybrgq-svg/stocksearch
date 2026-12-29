@@ -50,12 +50,15 @@ jobs:
       - name: Read the exchange of each company
         continue-on-error: true
         run: python3 tools/exchanges.py
+      - name: List the companies for their own pages
+        continue-on-error: true
+        run: python3 tools/pages.py
       - name: Save the data when something a visitor sees has changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 tools/changed.py || exit 0
-          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/d tools/state.json
+          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/d tools/state.json
           git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
       - uses: actions/upload-pages-artifact@v3
         with: { path: alphalens }

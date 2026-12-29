@@ -1,6 +1,8 @@
 {
-  // Cloudflare Workers, static files only. Files are served free of charge and there is no server code.
+  // Cloudflare Workers. Files in alphalens/ are served as they are, free of charge.
+  // worker/index.mjs answers only addresses that are not files: /stocks, /stocks/AAPL, /sitemap.xml and /robots.txt.
   "name": "stocksearch",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./alphalens" }
+  "assets": { "directory": "./alphalens", "binding": "ASSETS" }
 }
