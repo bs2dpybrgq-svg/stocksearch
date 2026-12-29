@@ -1,0 +1,59 @@
+// How the site looks on this device: dark or light, the colour of the paper, movement, and the engraved lines behind every page. Loaded before everything else.
+(() => {
+const root=document.documentElement,get=(k,d)=>{try{return JSON.parse(localStorage.getItem('al_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v))}catch{}};
+/* the colours of the lines: [shade, light, line], and of the globe. The colour of the page itself is --bg in site.css */
+/* the light mode is the paper of the book pages, whatever the colour chosen for the dark one */
+const LIGHT={d:[[.865,.805,.695],[.965,.93,.86],[.60,.38,.22]],globe:['#fffaf0','#d6c39d']};
+const PAPER={
+ blue:{d:[[.030,.055,.125],[.055,.215,.520],[.30,.60,.98]],globe:['#1c3f86','#070f26']},
+ green:{d:[[.018,.085,.078],[.030,.300,.250],[.28,.76,.62]],globe:['#12564b','#041512']},
+ plum:{d:[[.085,.045,.150],[.310,.140,.480],[.72,.52,.96]],globe:['#4d2c7c','#130a22']},
+ graphite:{d:[[.045,.050,.058],[.190,.205,.225],[.56,.60,.66]],globe:['#3a4149','#0c0e10']}};
+const paper=()=>PAPER[get('lk','blue')]?get('lk','blue'):'blue',still=()=>get('mo',1)===0;
+const mark=()=>{root.dataset.lk=paper();root.classList.toggle('still',still())};mark();
+/* before the first picture is drawn; app.js keeps it up to date afterwards */
+{const t=get('th0','d');root.dataset.th=t==='l'||t==='s'&&matchMedia('(prefers-color-scheme:light)').matches?'l':'d'}
+/* "no movement" in the settings answers like the same choice in the visitor's system, so every part of the site follows it */
+const mm=window.matchMedia.bind(window);
+window.matchMedia=q=>{const m=mm(q);if(!/prefers-reduced-motion/.test(q))return m;const no=/no-preference/.test(q);return new Proxy(m,{get:(t,k)=>{if(k==='matches')return still()?!no:t.matches;const v=t[k];return typeof v==='function'?v.bind(t):v},set:(t,k,v)=>{t[k]=v;return true}})};
+
+/* ---------- waves of fine engraved lines, as on banknotes and old share certificates. The surface is lit from one side: the lines swell and brighten where the light falls ---------- */
+const FRAG=`#version 300 es
+precision highp float;uniform vec2 R;uniform float T,Y,D,K,S,N;uniform vec2 M;uniform vec4 C;uniform vec3 Z,A,B,L;out vec4 o;
+float field(vec2 p){for(int i=0;i<3;i++){float k=float(i);p+=.42*vec2(sin(p.y*(1.35+k*.4)+T*.11+k*1.7),cos(p.x*(1.1+k*.35)-T*.09+k*2.3));}return .5+.25*sin(p.x*1.25+p.y*.7)+.25*sin(p.y*1.1-p.x*.45+1.3);}
+void main(){vec2 f=gl_FragCoord.xy/D,p=(f-.5*R)/max(620.,min(R.x,R.y));p.y-=Y;p+=M*.05;p*=1.55;
+float h=field(p),e=.004;vec2 g=vec2(field(p+vec2(e,0.))-h,field(p+vec2(0.,e))-h)/e;float lit=clamp(.5+.36*dot(normalize(vec3(-g*1.15,1.)),normalize(vec3(-.6,.75,.35)))*1.6-.18,0.,1.);
+float v=h*66.,w=fwidth(v),d=abs(fract(v)-.5)/max(w,1e-4),fat=mix(.7,2.2,lit)*D*.5,line=(1.-smoothstep(fat-.55,fat+.65,d))*(1.-smoothstep(.32,.6,w));
+float calm;if(N>.5){float y=R.y-f.y+S;calm=mix(.62,.0,smoothstep(40.,560.,y))+.09;calm*=mix(1.,.55,1.-smoothstep(.30,.56,abs(f.x/R.x-.5)));}else{vec2 u=(f-C.xy)/C.zw;calm=mix(.30,1.,smoothstep(.45,1.05,length(u)));}
+vec3 base=mix(A,B,smoothstep(.25,1.,lit));float s=K<.5?mix(.22,1.,lit*lit):mix(.75,.12,lit);
+vec3 k=mix(Z,base,N>.5?calm:mix(.45,1.,calm));k=mix(k,L,line*s*calm);
+float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);o=vec4(k+(n-.5)*.012,1.);}`;
+const backdrop=()=>{const cv=document.createElement('canvas');cv.id='bgl';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+ let g,u,W=0,H=0,d=1,raf=0,last=0,time=210,mx=0,my=0,tx=0,ty=0,slow=0,home=null,sum=0,cnt=0;
+ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,wide=()=>innerWidth>900;
+ const start=()=>{g=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return false;
+  const sh=(t,x)=>{const q=g.createShader(t);g.shaderSource(q,x);g.compileShader(q);return q},pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(pr);
+  if(!g.getProgramParameter(pr,g.LINK_STATUS))return false;g.useProgram(pr);u=Object.fromEntries([...'RTYDKSNMCZABL'].map(k=>[k,g.getUniformLocation(pr,k)]));return true};
+ let ok=false;try{ok=start()}catch{}if(!ok){cv.remove();return{home:()=>()=>{},paint(){}}}
+ const size=()=>{d=Math.min(devicePixelRatio||1,wide()?1.5:2)*(slow?.66:1);W=cv.clientWidth;H=cv.clientHeight;const w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h)};
+ const paint=()=>{if(!ok||!W||cv.offsetParent===null&&getComputedStyle(cv).display==='none')return;const lt=root.dataset.th==='l',c=(lt?LIGHT:PAPER[paper()]).d,z=getComputedStyle(root).getPropertyValue('--bg').trim().match(/^#(..)(..)(..)$/),at=home?.isConnected?home:null;
+  g.uniform2f(u.R,W,H);g.uniform1f(u.T,time);g.uniform1f(u.Y,scrollY/H*(at?.32:.18));g.uniform1f(u.D,d);g.uniform1f(u.K,lt?1:0);g.uniform1f(u.S,scrollY);g.uniform1f(u.N,at?0:1);g.uniform2f(u.M,mx,my);g.uniform3fv(u.Z,z?z.slice(1).map(x=>parseInt(x,16)/255):c[0]);g.uniform3fv(u.A,c[0]);g.uniform3fv(u.B,c[1]);g.uniform3fv(u.L,c[2]);
+  if(at){const w=wide(),rtl=document.dir==='rtl',b=at.getBoundingClientRect(),cx=parseFloat(at.style.getPropertyValue('--cx'))||24,cw=parseFloat(at.style.getPropertyValue('--cw'))||440;
+   if(b.bottom>H*.3)g.uniform4f(u.C,w?(rtl?W-cx-cw/2:cx+cw/2):W/2,w?H*.5:H*.72,w?cw*.78:W*.8,w?H*.36:H*.24);else g.uniform4f(u.C,W/2,H/2,W*.62,H*.8)}
+  g.drawArrays(g.TRIANGLES,0,3)};
+ /* the lines move on the home page only, and only while they can be seen. On every other page they are one still picture */
+ const seen=()=>[home,document.querySelector('#hn'),document.querySelector('#hw')].some(e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ const loop=now=>{raf=0;if(!ok||!home?.isConnected||calm())return paint();const dt=now-last;if(dt>=31){last=now;if(dt<200){time+=dt/1000;sum+=dt;if(++cnt===45){if(sum/cnt>52&&!slow){slow=1;size()}sum=cnt=0}}mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(seen())paint()}raf=requestAnimationFrame(loop)};
+ const wake=()=>{if(!ok)return;size();paint();if(home&&!calm()&&!raf&&!document.hidden)raf=requestAnimationFrame(loop)};
+ let sc=0;addEventListener('scroll',()=>{if(!raf&&!sc)sc=requestAnimationFrame(()=>{sc=0;paint()})},{passive:true});
+ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&home){tx=e.clientX/W-.5;ty=.5-e.clientY/H}},{passive:true});
+ addEventListener('resize',wake);addEventListener('ss-theme',wake);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else wake()});
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);raf=0;ok=false;cv.hidden=true});
+ cv.addEventListener('webglcontextrestored',()=>{ok=start();cv.hidden=!ok;wake()});
+ wake();cv.classList.add('on');
+ return{paint:wake,home:e=>{home=e;wake();return()=>{home=null;cancelAnimationFrame(raf);raf=0;mx=my=tx=ty=0;requestAnimationFrame(wake)}}}};
+const B=backdrop();
+const seam=()=>dispatchEvent(new Event('ss-theme'));
+window.LOOK={papers:Object.keys(PAPER),paper,globe:()=>(root.dataset.th==='l'?LIGHT:PAPER[paper()]).globe,still,home:B.home,paint:B.paint,setPaper:v=>{set('lk',v);mark();seam()},setStill:v=>{set('mo',v?0:1);mark();seam()}};
+})();
