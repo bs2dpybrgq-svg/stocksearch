@@ -28,29 +28,44 @@ float calm;if(N>.5){float y=R.y-f.y+S;calm=mix(.62,.0,smoothstep(40.,560.,y))+.0
 vec3 base=mix(A,B,smoothstep(.25,1.,lit));float s=K<.5?mix(.22,1.,lit*lit):mix(.75,.12,lit);
 vec3 k=mix(Z,base,N>.5?calm:mix(.45,1.,calm));k=mix(k,L,line*s*calm);
 float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);o=vec4(k+(n-.5)*.012,1.);}`;
-const backdrop=()=>{const cv=document.createElement('canvas');cv.id='bgl';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+/* the same picture without the graphics card, for browsers where WebGL is off: the surface is read on a coarse grid, the shade is stretched over the page, and the lines are drawn between the points */
+const plain=(x,{W,H,d,T,Y,S,N,K,M,C,Z,A,B,L,cell})=>{const nx=Math.ceil(W/cell)+1,ny=Math.ceil(H/cell)+1,n=nx*ny,v=new Float32Array(n),lit=new Float32Array(n),q=new Float32Array(n),R=Math.max(620,Math.min(W,H)),mix=(a,b,t)=>a+(b-a)*t,cl=t=>t<0?0:t>1?1:t,sm=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
+ const im=new ImageData(nx,ny),step=cell/R*1.55;
+ for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){let a=((i*cell-.5*W)/R+M[0]*.05)*1.55,b=((.5*H-j*cell)/R-Y+M[1]*.05)*1.55;for(let t=0;t<3;t++){const u=a+.42*Math.sin(b*(1.35+t*.4)+T*.11+t*1.7),w=b+.42*Math.cos(a*(1.1+t*.35)-T*.09+t*2.3);a=u;b=w}v[k]=.5+.25*Math.sin(a*1.25+b*.7)+.25*Math.sin(b*1.1-a*.45+1.3)}
+ const l3=Math.hypot(.6,.75,.35);
+ for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){const i0=i?k-1:k,i1=i<nx-1?k+1:k,j0=j?k-nx:k,j1=j<ny-1?k+nx:k,gx=(v[i1]-v[i0])/((i1-i0)*step),gy=(v[j0]-v[j1])/((j1-j0)/nx*step),a=-gx*1.15,b=-gy*1.15,m=cl(.5+.576*(-.6*a+.75*b+.35)/(Math.hypot(a,b,1)*l3)-.18);lit[k]=m;let c;const X=i*cell,y=j*cell;
+  if(N){c=mix(.62,0,sm(40,560,y+S))+.09;c*=mix(1,.55,1-sm(.30,.56,Math.abs(X/W-.5)))}else c=mix(.30,1,sm(.45,1.05,Math.hypot((X-C[0])/C[2],(H-y-C[1])/C[3])));
+  const e=sm(.25,1,m),f=N?c:mix(.45,1,c),w=Math.hypot(gx,gy)*66*1.55/R/d;for(let z=0;z<3;z++)im.data[k*4+z]=255*mix(Z[z],mix(A[z],B[z],e),f);im.data[k*4+3]=255;q[k]=(K?mix(.75,.12,m):mix(.22,1,m*m))*c*(1-sm(.32,.6,w))}
+ const o=plain.o||(plain.o=document.createElement('canvas'));if(o.width!==nx||o.height!==ny){o.width=nx;o.height=ny}o.getContext('2d').putImageData(im,0,0);x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(o,.5,.5,nx-1,ny-1,0,0,(nx-1)*cell,(ny-1)*cell);
+ const P=new Map;for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i,s=q[k];if(s<.02)continue;const a=v[k]*66-.5,b=v[k+1]*66-.5,c=v[k+nx+1]*66-.5,e=v[k+nx]*66-.5,hi=Math.max(a,b,c,e);let g=Math.ceil(Math.min(a,b,c,e));if(g>hi)continue;const id=Math.min(11,Math.round(s*12))*8+Math.round(lit[k]*7);let w=P.get(id);if(!w)P.set(id,w=new Path2D);const X=i*cell,y=j*cell;
+  for(;g<=hi;g++){let c0=0;const pt=(px,py)=>{c0++%2?w.lineTo(px,py):w.moveTo(px,py)};if(a<g!==b<g)pt(X+cell*(g-a)/(b-a),y);if(b<g!==c<g)pt(X+cell,y+cell*(g-b)/(c-b));if(e<g!==c<g)pt(X+cell*(g-e)/(c-e),y+cell);if(a<g!==e<g)pt(X,y+cell*(g-a)/(e-a))}}
+ x.lineCap='round';const ink=L.map(t=>Math.round(t*255)).join();for(const[id,w]of P){x.strokeStyle=`rgba(${ink},${(id>>3)/12})`;x.lineWidth=mix(.7,2.2,(id&7)/7)+.4;x.stroke(w)}};
+const backdrop=()=>{let cv,F=null,pace=31;const fresh=()=>{const e=document.createElement('canvas');e.id='bgl';e.setAttribute('aria-hidden','true');cv?cv.replaceWith(e):document.body.prepend(e);cv=e};fresh();
  let g,u,W=0,H=0,d=1,raf=0,last=0,time=210,mx=0,my=0,tx=0,ty=0,slow=0,home=null,sum=0,cnt=0;
  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,wide=()=>innerWidth>900;
  const start=()=>{g=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return false;
   const sh=(t,x)=>{const q=g.createShader(t);g.shaderSource(q,x);g.compileShader(q);return q},pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(pr);
   if(!g.getProgramParameter(pr,g.LINK_STATUS))return false;g.useProgram(pr);u=Object.fromEntries([...'RTYDKSNMCZABL'].map(k=>[k,g.getUniformLocation(pr,k)]));return true};
- let ok=false;try{ok=start()}catch{}if(!ok){cv.remove();return{home:()=>()=>{},paint(){}}}
- const size=()=>{d=Math.min(devicePixelRatio||1,wide()?1.5:2)*(slow?.66:1);W=cv.clientWidth;H=cv.clientHeight;const w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h)};
+ const flat=()=>{fresh();F=cv.getContext('2d',{alpha:false});pace=50;cv.classList.add('on');return !!F};
+ let ok=false;try{ok=start()}catch{}if(!ok)ok=flat();if(!ok){cv.remove();return{home:()=>()=>{},paint(){}}}
+ const size=()=>{d=Math.min(devicePixelRatio||1,wide()?1.5:2)*(slow&&!F?.66:1);if(F)d=Math.min(d,1.5);W=cv.clientWidth;H=cv.clientHeight;const w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(!F)g.viewport(0,0,w,h)};
+ /* where the words of the first screen stand; the lines are fainter there */
+ const box=at=>{const w=wide(),rtl=document.dir==='rtl',b=at.getBoundingClientRect(),cx=parseFloat(at.style.getPropertyValue('--cx'))||24,cw=parseFloat(at.style.getPropertyValue('--cw'))||440;return b.bottom>H*.3?[w?(rtl?W-cx-cw/2:cx+cw/2):W/2,w?H*.5:H*.72,w?cw*.78:W*.8,w?H*.36:H*.24]:[W/2,H/2,W*.62,H*.8]};
  const paint=()=>{if(!ok||!W||cv.offsetParent===null&&getComputedStyle(cv).display==='none')return;const lt=root.dataset.th==='l',c=(lt?LIGHT:PAPER[paper()]).d,z=getComputedStyle(root).getPropertyValue('--bg').trim().match(/^#(..)(..)(..)$/),at=home?.isConnected?home:null;
+  if(F){const t=performance.now(),q=v=>v.map(x=>parseInt(x,16)/255);plain(F,{W,H,d,T:time,Y:at?0:scrollY/H*.18,S:scrollY,N:!at,K:lt,M:[mx,my],C:at?box(at):null,Z:z?q(z.slice(1)):c[0],A:c[0],B:c[1],L:c[2],cell:slow?18:12});const ms=performance.now()-t;pace=Math.min(160,Math.max(50,ms*3));if(ms>40)slow=1;return}
   g.uniform2f(u.R,W,H);g.uniform1f(u.T,time);g.uniform1f(u.Y,scrollY/H*(at?.32:.18));g.uniform1f(u.D,d);g.uniform1f(u.K,lt?1:0);g.uniform1f(u.S,scrollY);g.uniform1f(u.N,at?0:1);g.uniform2f(u.M,mx,my);g.uniform3fv(u.Z,z?z.slice(1).map(x=>parseInt(x,16)/255):c[0]);g.uniform3fv(u.A,c[0]);g.uniform3fv(u.B,c[1]);g.uniform3fv(u.L,c[2]);
-  if(at){const w=wide(),rtl=document.dir==='rtl',b=at.getBoundingClientRect(),cx=parseFloat(at.style.getPropertyValue('--cx'))||24,cw=parseFloat(at.style.getPropertyValue('--cw'))||440;
-   if(b.bottom>H*.3)g.uniform4f(u.C,w?(rtl?W-cx-cw/2:cx+cw/2):W/2,w?H*.5:H*.72,w?cw*.78:W*.8,w?H*.36:H*.24);else g.uniform4f(u.C,W/2,H/2,W*.62,H*.8)}
+  if(at)g.uniform4f(u.C,...box(at));
   g.drawArrays(g.TRIANGLES,0,3)};
  /* the lines move on the home page only, and only while they can be seen. On every other page they are one still picture */
  const seen=()=>[home,document.querySelector('#hn'),document.querySelector('#hw')].some(e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
- const loop=now=>{raf=0;if(!ok||!home?.isConnected||calm())return paint();const dt=now-last;if(dt>=31){last=now;if(dt<200){time+=dt/1000;sum+=dt;if(++cnt===45){if(sum/cnt>52&&!slow){slow=1;size()}sum=cnt=0}}mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(seen())paint()}raf=requestAnimationFrame(loop)};
+ const loop=now=>{raf=0;if(!ok||!home?.isConnected||calm())return paint();const dt=now-last;if(dt>=pace){last=now;if(dt<400){time+=dt/1000;sum+=dt;if(!F&&++cnt===45){if(sum/cnt>52&&!slow){slow=1;size()}sum=cnt=0}}mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(seen())paint()}raf=requestAnimationFrame(loop)};
  const wake=()=>{if(!ok)return;size();paint();if(home&&!calm()&&!raf&&!document.hidden)raf=requestAnimationFrame(loop)};
  let sc=0;addEventListener('scroll',()=>{if(!raf&&!sc)sc=requestAnimationFrame(()=>{sc=0;paint()})},{passive:true});
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&home){tx=e.clientX/W-.5;ty=.5-e.clientY/H}},{passive:true});
  addEventListener('resize',wake);addEventListener('ss-theme',wake);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else wake()});
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);raf=0;ok=false;cv.hidden=true});
- cv.addEventListener('webglcontextrestored',()=>{ok=start();cv.hidden=!ok;wake()});
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);raf=0;ok=false;cv.hidden=true;/* the graphics card did not come back: draw without it */setTimeout(()=>{if(!ok){ok=flat();wake()}},2500)});
+ cv.addEventListener('webglcontextrestored',()=>{if(F)return;ok=start();cv.hidden=!ok;wake()});
  wake();cv.classList.add('on');
  return{paint:wake,home:e=>{home=e;wake();return()=>{home=null;cancelAnimationFrame(raf);raf=0;mx=my=tx=ty=0;requestAnimationFrame(wake)}}}};
 const B=backdrop();
