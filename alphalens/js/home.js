@@ -105,8 +105,8 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
   for(const q of L0){const on=find?.has(q.s),z=clamp(q.r*.46,9,26);c.font=`600 ${z}px "Google Sans",sans-serif`;const w=c.measureText(q.s.t).width;if(w<q.r*1.8){const la=(find&&!on?.2:1)*(q.good||on?1:lab);if(la<.02)continue;c.globalAlpha=la;c.fillStyle=I[q.k];if(q.t<1){/* the name lies on the ball and stays upright */const v=q.g,h=Math.hypot(v[0],v[2])||1,m=(a,b)=>a+(b-a)*q.t;c.save();c.transform(m(v[2]/h,1),0,m(v[0]*v[1]/h,0),m(h,1),q.x,q.y);c.fillText(q.s.t,0,z*.04);c.restore()}else c.fillText(q.s.t,q.x,q.y+z*.04)}
    else if(on&&out<8){out++;c.globalAlpha=1;c.font='600 13px "Google Sans",sans-serif';c.lineWidth=5;c.lineJoin='round';c.strokeStyle=lt?'#e9dfcc':LOOK.globe()[1];c.strokeText(q.s.t,q.x,q.y-q.r-13);c.fillStyle=lt?'#2f281e':'#fff';c.fillText(q.s.t,q.x,q.y-q.r-13)}}
   c.globalAlpha=1;if(age<1.6||moving)ask()};
- /* the ball itself: the body under the caps, and the light and shade over them */
- const globe=(al,over)=>{if(al<=0)return;const lt=S.THEMED()==='l',B=LOOK.globe();c.globalAlpha=al;c.beginPath();c.arc(gx,gy,gR+(over?.5:0),0,6.2832);const g=c.createRadialGradient(gx-gR*.38,gy-gR*.46,gR*.04,gx-gR*.1,gy-gR*.12,gR*1.14);
+ /* the ball itself: a thin body under the caps, clear enough for the lines behind the page to show through it, and soft light and shade over them */
+ const globe=(al,over)=>{if(al<=0)return;const lt=S.THEMED()==='l',B=LOOK.globe();c.globalAlpha=al*(over?.5:.25);c.beginPath();c.arc(gx,gy,gR+(over?.5:0),0,6.2832);const g=c.createRadialGradient(gx-gR*.38,gy-gR*.46,gR*.04,gx-gR*.1,gy-gR*.12,gR*1.14);
   if(over){g.addColorStop(0,lt?'#ffffff55':'#ffffff2e');g.addColorStop(.38,'#ffffff00');g.addColorStop(.7,lt?'#4a2a0f14':'#02061240');g.addColorStop(1,lt?'#4a2a0f8c':'#020612e0')}else{g.addColorStop(0,B[0]);g.addColorStop(1,B[1])}c.fillStyle=g;c.fill();c.globalAlpha=1};
  /* it turns slowly by itself, stops for a hand or a company under the pointer, and keeps some of the swing it was given */
  const onBall=()=>p<.14,move=dt=>{if(!onBall()){vx=vy=0;return false}
