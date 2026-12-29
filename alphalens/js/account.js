@@ -4,13 +4,15 @@ const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
 const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset)$/,DIRTY='al__dirty';
-let ready,sb=null,user=null,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
+let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
 const WAYS=[['google','Google'],['apple','Apple'],['discord','Discord'],['facebook','Facebook']];
 const keys=()=>Object.keys(localStorage).filter(k=>SYNC.test(k));
 const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
 const back=()=>location.origin+location.pathname;
-const redraw=()=>{if(/^#(account|plans)$/.test(location.hash)&&!dlg.open)S.route()};
+/* null: not known yet. The home page strip waits for this before choosing what to show */
+S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
+const redraw=()=>{S.tape();if(/^#(account|plans)$/.test(location.hash)&&!dlg.open)S.route()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -28,8 +30,8 @@ const clear=()=>{keys().forEach(k=>localStorage.removeItem(k));localStorage.remo
 addEventListener('ss-save',e=>{if(!SYNC.test('al_'+e.detail))return;try{localStorage.setItem(DIRTY,'1')}catch{}if(user){clearTimeout(timer);timer=setTimeout(push,1500)}});
 addEventListener('ss-wipe',()=>{localStorage.removeItem(DIRTY);if(user)push()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)push()});
-const signedIn=async u=>{if(user?.id===u.id)return;user=u;
- const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull()]);plan=p.data?.plan||'free';redraw();if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
+const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;
+ const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull()]);plan=p.data?.plan||'free';pulled=true;redraw();if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
 
 /* ---------- pages ---------- */
 const G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M24 20v8h11.3C33.7 32.7 29.300 36 24 36a12 12 0 1 1 7.900-21l5.700-5.700A20 20 0 1 0 44 24c0-1.300-.1-2.700-.4-4z"/></svg>';
