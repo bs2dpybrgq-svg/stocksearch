@@ -22,6 +22,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, brief, news and calendar |
 | `content.js` | investor portfolios, lessons, the site helper (fixed rules, not AI) |
 | `plans.js` | the plans page: two weeks of real filings, both plans in detail, examples of what Premium sends, the list to join. It loads GSAP from `vendor/` for motion and works without it |
+| `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
+| `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 
 Run it locally:

@@ -6,7 +6,7 @@ const V=typeof UPDATED!=='undefined'?UPDATED:SNAPSHOT,CA=new Map();
 const file=t=>encodeURIComponent(t.replace(/^(CON|PRN|AUX|NUL|COM\d|LPT\d)$/,'$1_'));
 const detail=S.detail=t=>{if(!CA.has(t))CA.set(t,fetch(`${S.BASE}d/${file(t)}.json?v=${encodeURIComponent(V)}`).then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{CA.delete(t);throw e}));return CA.get(t)};
 const wait=()=>`<div id="dd" aria-live="polite"><p class="mut">${L('טוען נתונים…','Loading figures…')}</p></div>`;
-const fill=(s,id,f)=>detail(s.t).then(d=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id)f(d,e)}).catch(()=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id)e.innerHTML=`<p class="note">${L('הנתונים המפורטים של החברה הזאת לא נטענו. בדוק את החיבור ונסה שוב. אם זה חוזר, הם עוד לא נאספו.','The detailed figures for this company did not load. Check your connection and try again. If it keeps happening, they have not been collected yet.')}</p>`});
+const fill=(s,id,f)=>detail(s.t).then(d=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id){f(d,e);S.grow?.(e)}}).catch(()=>{const e=$('#dd');if(e&&$('#side [aria-current]')?.dataset.i===id)e.innerHTML=`<p class="note">${L('הנתונים המפורטים של החברה הזאת לא נטענו. בדוק את החיבור ונסה שוב. אם זה חוזר, הם עוד לא נאספו.','The detailed figures for this company did not load. Check your connection and try again. If it keeps happening, they have not been collected yet.')}</p>`});
 const doc=(cik,a,d)=>`https://www.sec.gov/Archives/edgar/data/${cik}/${a}/${d}`;
 /* ---------- business model ---------- */
 const quote=(t,w)=>t?`<blockquote class="qt" dir="ltr" lang="en">${esc(t)}</blockquote>`:`<p class="mut">${w}</p>`;

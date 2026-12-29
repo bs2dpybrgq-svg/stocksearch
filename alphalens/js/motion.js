@@ -1,0 +1,33 @@
+// Small movements across the site: a page settles in, bars grow once, sheets land when they come into view.
+// Figures never move while someone is changing them, and nothing moves for people who asked their device for less motion.
+// The plans page has its own motion in plans.js.
+(() => {
+const S=window.SS;if(!S)return;
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.36,1)',$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const move=(e,from,o)=>e.animate([from,{opacity:1,transform:'none'}],{duration:500,easing:EASE,fill:'backwards',...o});
+const seenIt=k=>{try{const v=sessionStorage.getItem(k);sessionStorage.setItem(k,'1');return !!v}catch{return true}};
+
+/* bars grow from their zero line. Those further down wait until they are on the screen */
+const BARS=[['.plot','.col i b',e=>['scaleY(0)',e.classList.contains('neg')?'50% 0':'50% 100%']],['.hb','.ht b',e=>['scaleX(0)',e.classList.contains('neg')?'100% 50%':'0 50%']],['.shr','.sb b',()=>['scaleX(0)',document.dir==='rtl'?'100% 50%':'0 50%']]];
+let all=[];
+const bars=root=>{if(calm.matches)return;const wait=new Map,io=new IntersectionObserver(E=>E.forEach(x=>{if(!x.isIntersecting)return;io.unobserve(x.target);wait.get(x.target)?.forEach(a=>a.play())}),{rootMargin:'0px 0px -12% 0px'});all.push(io);
+ for(const [box,bar,from] of BARS)$$(box,root).forEach(p=>{const B=$$(bar,p),r=p.getBoundingClientRect(),now=r.height>0&&r.top<innerHeight*.88;
+  const A=B.slice(0,box==='.plot'?240:40).map((e,i,L)=>{const [t,o]=from(e);e.style.transformOrigin=o;const a=e.animate([{transform:t},{transform:'none'}],{duration:480,delay:i/L.length*Math.min(260,L.length*24),easing:EASE,fill:'backwards'});if(!now)a.pause();return a});
+  if(!now&&A.length){wait.set(p,A);io.observe(p)}})};
+
+/* anything marked data-in gets the class "in" once it is on the screen; the styles do the rest */
+const land=()=>$$('[data-in]:not(.in)').forEach(e=>{const o=new IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting)){o.disconnect();e.classList.add('in')}},{threshold:.3});o.observe(e)});
+
+let was='';
+const opened=()=>{if(calm.matches)return;const key=S.here(),co=key.split('-')[0],same=was&&co===was.split('-')[0]&&S.by(co);was=key||'home';
+ const home=!!document.querySelector('.sky');
+ if(home){if(!seenIt('ss-in'))$$('.sky h1,.sky .find,.sky-a').forEach((e,i)=>move(e,{opacity:0,transform:`translateY(${[22,14,10][i]}px)`},{duration:[700,560,480][i],delay:[0,110,190][i]}))}
+ else if(key!=='plans'){const e=document.querySelector(same?'#panel':'#main');e?.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'})}
+ if(!seenIt('ss-pgo')){const p=document.querySelector('.pgo');if(p)move(p,{opacity:0,transform:'translateY(-18px) rotate(-7deg)'},{duration:620,delay:650})}
+ all.forEach(o=>o.disconnect());all=[];bars(document.querySelector('#main'))};
+/* the same sections drawn again, or filled in after their figures have loaded */
+S.grow=bars;document.documentElement.classList.add('mo');const fr=S.ext.framed;S.ext.framed=v=>{fr?.(v);land()};
+addEventListener('ss-page',opened);document.addEventListener('DOMContentLoaded',opened);
+/* confirmation that a company was added to a list */
+S.pop=e=>{if(e&&!calm.matches)e.animate([{transform:'scale(.7)'},{transform:'scale(1.22)',offset:.55},{transform:'none'}],{duration:380,easing:'ease-out'})};
+})();

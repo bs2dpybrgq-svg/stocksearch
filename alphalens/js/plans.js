@@ -4,10 +4,11 @@
 const S=window.SS;if(!S||!S.prem)return;
 const YEAR=59,MONTH=7.99,DAY=864e5;
 const {L,esc,ic,usd,pcc,dt,B,by,bad}=S,$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
-let bill='year',many=20,feed=null,inv=null,picks=null,mineSet=false,ctx=null;
+let bill='year',many=20,feed=null,inv=null,picks=null,mineSet=false,ctx=null,lead=null;
 const money=v=>B('$'+(v%1?v.toFixed(2):v)),less=Math.floor((1-YEAR/(MONTH*12))*100);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nm=s=>`<span translate="no">${esc(s.n)}</span>`;
+S.premYear=money(YEAR);
 const iso=x=>new Date(x).toISOString().slice(0,10);
 const main=x=>/^10-/.test(x[1])||/2\.02/.test(x[5]);
 const big=(n,f=0)=>B(n.toLocaleString('en-US',{maximumFractionDigits:f}));
@@ -19,7 +20,8 @@ const fresh=()=>S.DB.filter(s=>feed.f.some(x=>x[0]===s.t&&main(x))).map(s=>s.t);
 const start=()=>{const m=S.mineT();return new Set(m.length?m.slice(0,20):fresh().slice(0,4))};
 const list=()=>[...picks].map(by).filter(Boolean);
 const theirs=()=>feed.f.filter(x=>picks.has(x[0]));
-const co=()=>list().sort((a,b)=>b.rep[1].localeCompare(a.rep[1]))[0]||by('NVDA')||S.DB[0];
+/* the company the visitor came from is the example */
+const co=()=>lead&&picks.has(lead)?by(lead):list().sort((a,b)=>b.rep[1].localeCompare(a.rep[1]))[0]||by('NVDA')||S.DB[0];
 const span=()=>{const d=feed.f.map(x=>x[2]).sort(),n=Math.round((Date.parse(d.at(-1))-Date.parse(d[0]))/DAY)+1;return n>11&&n<17?L('בשבועיים','in two weeks'):L(`ב־${n} ימים`,`in ${n} days`)};
 
 /* ---------- examples of what Premium sends, always with real figures ---------- */
@@ -159,7 +161,7 @@ const ready=()=>{S.setCur();S.frame('plans',html());price();buttons();adder();fi
  const p=Promise.all(['report','investor','week','excel'].map(show));Promise.race([lib(),new Promise(y=>setTimeout(y,1500))]).then(()=>{if(!$('#fld'))return;intro();return p.then(()=>lib()).then(scroll)});
  if(S.prem.state().user)S.prem.load().then(()=>{const w=S.prem.state().want;if(w&&w!==bill){bill=w;const r=$(`input[name=wb][value=${w}]`);if(r)r.checked=true;price()}buttons()})};
 addEventListener('hashchange',()=>{if(!/^#plans/.test(location.hash))document.body.classList.remove('barred')});
-S.pages.plans=()=>{const go=()=>{items||=feed.f.map((x,j)=>({x,j,p:0,k:0}));if(!mineSet){picks=start();if(seen)items.forEach(o=>o.k=picks.has(o.x[0])?1:0)}ready()};if(feed)return go();
+S.pages.plans=()=>{const go=()=>{items||=feed.f.map((x,j)=>({x,j,p:0,k:0}));const t=S.planFor;S.planFor=null;if(t&&by(t)){lead=t;picks=new Set([t,...(mineSet?picks:start())].slice(0,mineSet?20:4));mineSet=true;if(seen)items.forEach(o=>o.k=picks.has(o.x[0])?1:0)}else if(!mineSet){picks=start();if(seen)items.forEach(o=>o.k=picks.has(o.x[0])?1:0)}ready()};if(feed)return go();
  S.page('plans',L('תוכניות','Plans'),`<p class="mut" role="status">${L('טוען…','Loading…')}</p>`);
  Promise.all([S.feed(),S.investors().catch(()=>null)]).then(([f,i])=>{feed=f;inv=i;if(location.hash==='#plans')go()}).catch(()=>{const e=$('.page [role=status]');if(e)e.textContent=L('העמוד לא נטען. רענן ונסה שוב.','The page did not load. Refresh and try again.')})};
 })();

@@ -12,7 +12,7 @@ const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(l
 const back=()=>location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');if(/^#(account|plans)$/.test(location.hash)&&!dlg.open)S.route()};
+const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if(/^#(account|plans)$/.test(location.hash)&&!dlg.open)S.route()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -31,7 +31,7 @@ addEventListener('ss-save',e=>{if(!SYNC.test('al_'+e.detail))return;try{localSto
 addEventListener('ss-wipe',()=>{localStorage.removeItem(DIRTY);if(user)push()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)push()});
 const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;
- const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull()]);plan=p.data?.plan||'free';pulled=true;redraw();
+ const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull(),wants()]);plan=p.data?.plan||'free';pulled=true;redraw();
  /* someone who pressed "Join the list" before signing in joins now and goes back to that page */
  const go=recovering?null:wanted();if(go){if(plan!=='premium')await joinL(go);location.hash='plans';return}
  if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
@@ -60,7 +60,7 @@ const account=()=>{
    if(re||up&&!data.session)say(re?L('אם יש חשבון עם המייל הזה, נשלח אליו קישור.','If there is an account with this email, a link is on its way.'):L('שלחנו מייל לאישור. פתח את הקישור שבו כדי לסיים.','We sent a confirmation email. Open its link to finish.'));else say('')}})};
 /* the list of people who want Premium; the page itself is in plans.js */
 let want=null,wantOk=false,asked=false;
-const wants=async()=>{const {data,error}=await sb.from('premium_waitlist').select('billing').maybeSingle();asked=true;wantOk=!error;want=data?.billing||null};
+const wants=async()=>{const {data,error}=await sb.from('premium_waitlist').select('billing').maybeSingle();asked=true;wantOk=!error;want=data?.billing||null;document.documentElement.classList.toggle('on-list',!!want)};
 const joinL=billing=>sb.from('premium_waitlist').insert({billing});
 /* the choice waits up to two hours, long enough to confirm an email in another tab */
 S.prem={state:()=>({user:!!user,plan,want,ok:wantOk,asked}),load:wants,join:joinL,leave:()=>sb.from('premium_waitlist').delete().eq('user_id',user.id),msg,start:b=>{mode='up';try{localStorage.setItem('ss-want',JSON.stringify([b,Date.now()]))}catch{}}};
