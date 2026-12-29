@@ -21,6 +21,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }     # the newest main: a run that waited for another one must not start from old data
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Read new filings from the SEC
