@@ -31,7 +31,7 @@ main:focus,h2:focus{outline:0}
 .hits a:hover,.hits a:focus{background:var(--ln);text-decoration:none;outline:0}.hits p{padding:14px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;margin-bottom:12px}.hd h2{font-size:19px}.page>.hd>p{margin:0}
 /* home */
-.tape{height:58px;overflow:hidden;border-bottom:1px solid var(--ln);background:var(--sf)}.tape iframe{color-scheme:light}.tape:not([hidden])+.sky{min-height:calc(100dvh - 120px)}
+.tape{height:44px;overflow:hidden;border-bottom:1px solid var(--ln);background:var(--sf)}.tape iframe{color-scheme:light}.tape>div{zoom:.75}.tape:not([hidden])+.sky{min-height:calc(100dvh - 106px)}
 .sky{display:grid;grid-template-rows:auto minmax(320px,1fr);min-height:calc(100dvh - 61px);overflow:hidden}
 .sky-t{display:grid;justify-items:center;text-align:center;padding:clamp(36px,8vh,88px) 16px 0;position:relative;z-index:2}
 .sky h1{font-family:"Newsreader","Frank Ruhl Libre",Georgia,"Times New Roman",serif;font-size:clamp(42px,9vw,118px);line-height:.96;letter-spacing:-.035em;font-weight:500;font-variant-numeric:lining-nums;overflow-wrap:break-word;max-width:100%}[dir=rtl] .sky h1{letter-spacing:-.015em;line-height:1.02}
