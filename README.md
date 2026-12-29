@@ -9,6 +9,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 - `tools/update.py` reads new filings and rebuilds `alphalens/data.js` and `alphalens/feed.json` (filings of the last two weeks and expected report dates).
 - `tools/detail.py` writes `alphalens/d/TICKER.json`: the full history of a company, its revenue breakdown and what it says about its business.
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
+- `tools/articles.py` finds articles about the companies in the open index of the [GDELT Project](https://www.gdeltproject.org/) and writes headline, site and link into `alphalens/articles.json`. It keeps two weeks, and only sites that can be read without a subscription (the list is at the top of the file).
 - `tools/exchanges.py` reads the US exchange of each company from Nasdaq's public symbol directory into `alphalens/ex.js`, so TradingView shows the right company.
 - `.github/workflows/update.yml` runs them every hour and deploys the site to GitHub Pages. It uses the repository secret `SEC_USER_AGENT` ("name contact"), which the SEC asks automated clients to send. It goes to the SEC only.
 
@@ -20,7 +21,9 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `company.js`, `about.js` | business model, history charts, cash flow, updates, two valuation methods, our short company summaries |
 | `help.js` | explanations of terms and sections |
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, brief, news and calendar |
+| `home.js` | the home page: the background of engraved lines (WebGL), the circles that rearrange while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css` |
 | `content.js` | investor portfolios, lessons, the site helper (fixed rules, not AI) |
+| `library.js`, `books.js` | the library: covers of our own design, the reader, and the text of the short books (loaded when one is opened) |
 | `plans.js` | the plans page: two weeks of real filings, both plans in detail, examples of what Premium sends, the list to join. It loads GSAP from `vendor/` for motion and works without it |
 | `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
@@ -50,3 +53,7 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 - Accounts stay off on the GitHub Pages address.
 - The Premium list (`premium_waitlist`) counts accounts that asked to hear when Premium opens. The admin page shows the totals.
 - The admin page (`#admin`) is open to users listed in the `admins` table. Add one in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '...';`
+
+### Sign-in first
+
+`SIGN_IN_FIRST` in `alphalens/config.js` puts a sign-in form in front of company pages. It is off. Before turning it on: connect an SMTP service in Supabase (the built-in one sends about 2 emails an hour), publish the Google app, set up Facebook if wanted, and update the texts that say the site works without an account (privacy page, plans page, Premium band). It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.

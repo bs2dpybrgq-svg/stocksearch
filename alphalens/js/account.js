@@ -3,16 +3,16 @@
 const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
-const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset)$/,DIRTY='al__dirty';
+const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset|bk)$/,DIRTY='al__dirty';
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
-const WAYS=[['google','Google'],['apple','Apple'],['discord','Discord'],['facebook','Facebook']];
+const WAYS=[['google','Google'],['discord','Discord'],['facebook','Facebook']];
 const keys=()=>Object.keys(localStorage).filter(k=>SYNC.test(k));
 const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
-const back=()=>location.origin+location.pathname;
+const back=()=>$('.gate')?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if(/^#(account|plans)$/.test(location.hash)&&!dlg.open)S.route()};
+const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate'))&&!dlg.open)S.route()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -34,10 +34,11 @@ const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;
  const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull(),wants()]);plan=p.data?.plan||'free';pulled=true;redraw();
  /* someone who pressed "Join the list" before signing in joins now and goes back to that page */
  const go=recovering?null:wanted();if(go){if(plan!=='premium')await joinL(go);location.hash='plans';return}
+ const co=recovering?null:goTo();if(co)location.hash=co;
  if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
 
 /* ---------- pages ---------- */
-const G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M24 20v8h11.3C33.7 32.7 29.300 36 24 36a12 12 0 1 1 7.900-21l5.700-5.700A20 20 0 1 0 44 24c0-1.300-.1-2.700-.4-4z"/></svg>';
+const G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 20v8h11.3C33.7 32.7 29.300 36 24 36a12 12 0 1 1 7.900-21l5.700-5.700A20 20 0 1 0 44 24c0-1.300-.1-2.700-.4-4z"/></svg>';
 let mode='in';
 const say=(t,bad)=>{const m=$('#am');if(m){m.textContent=t;m.className='sm '+(bad?'dn':'')}};
 const busy=(f,on)=>f.querySelectorAll('button').forEach(b=>b.disabled=on);
@@ -49,15 +50,18 @@ const account=()=>{
   $('#del').onclick=()=>{dlg.className='';dlg.innerHTML=`<h2 id="dt">${L('למחוק את החשבון?','Delete your account?')}</h2><p>${L('החשבון וכל מה ששמרת בו יימחקו לצמיתות. אי אפשר לבטל את זה.','Your account and everything saved in it will be permanently deleted. This cannot be undone.')}</p><p id="dm" role="alert" class="sm dn"></p><div class="act"><button class="btn" id="dy">${L('מחק לצמיתות','Delete permanently')}</button><button class="btn main" id="dn">${L('ביטול','Cancel')}</button></div>`;dlg.showModal();$('#dn').focus();$('#dn').onclick=()=>dlg.close();
    $('#dy').onclick=async e=>{e.target.disabled=true;const {error}=await sb.rpc('delete_my_account');if(error){e.target.disabled=false;$('#dm').textContent=msg(error);return}await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';want=null;asked=false;dlg.close();S.route()}}});
  if(loading||failed)return S.page('account',L('החשבון שלי','My account'),`<p role="status">${failed?L('שירות ההתחברות לא זמין כרגע. שאר האתר עובד כרגיל.','Sign-in is unavailable right now. The rest of the site works as usual.'):L('טוען…','Loading…')}</p>`);
- const up=mode==='up',re=mode==='re';
- S.page('account',up?L('יצירת חשבון','Create an account'):re?L('איפוס סיסמה','Reset your password'):L('כניסה','Sign in'),`<div class="acc">${re?'':`${ways.map(([w,n])=>`<button type="button" class="btn" data-w="${w}">${w==='google'?G:''}${L('המשך עם','Continue with')} ${n}</button>`).join('')}${ways.length?`<p class="sm mut or">${L('או עם מייל','or with email')}</p>`:''}`}<form id="af"><label>${L('מייל','Email')}<input class="field" id="em" type="email" dir="ltr" autocomplete="email" required></label>${re?'':`<label>${L('סיסמה','Password')}<input class="field" id="pw" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required></label>`}<p id="am" role="status" class="sm"></p><button class="btn main">${up?L('צור חשבון','Create account'):re?L('שלח קישור לאיפוס','Send reset link'):L('היכנס','Sign in')}</button></form><p class="sm mut">${L('בכניסה או בהרשמה אתה מסכים ל','By continuing you accept the ')}<a href="#terms">${L('תנאי השימוש','terms')}</a>${L(' ול',' and the ')}<a href="#privacy">${L('מדיניות הפרטיות','privacy policy')}</a>.</p><div class="act">${[['in',L('יש לי חשבון','I have an account')],['up',L('חשבון חדש','New account')],['re',L('שכחתי סיסמה','Forgot password')]].filter(x=>x[0]!==mode).map(([m,n])=>`<button type="button" class="lk" data-m="${m}">${n}</button>`).join('')}</div></div>`,()=>{
+ S.page('account',titleOf(),form(),wire)};
+const titleOf=()=>mode==='up'?L('יצירת חשבון','Create an account'):mode==='re'?L('איפוס סיסמה','Reset your password'):L('כניסה','Sign in');
+/* the same form serves the account page and the screen in front of a company */
+const form=()=>{const up=mode==='up',re=mode==='re';return `<div class="acc">${re?'':`${ways.map(([w,n])=>`<button type="button" class="btn" data-w="${w}">${w==='google'?G:''}${L('המשך עם','Continue with')} ${n}</button>`).join('')}${ways.length?`<p class="sm mut or">${L('או עם מייל','or with email')}</p>`:''}`}<form id="af"><label>${L('מייל','Email')}<input class="field" id="em" type="email" dir="ltr" autocomplete="email" required></label>${re?'':`<label>${L('סיסמה','Password')}<input class="field" id="pw" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required></label>`}${up?`<label class="ck"><input type="checkbox" id="ag" required><span>${L('אני מאשר שאני בן 13 או יותר','I confirm that I am 13 or older')}</span></label>`:''}<p id="am" role="status" class="sm"></p><button class="btn main">${up?L('צור חשבון','Create account'):re?L('שלח קישור לאיפוס','Send reset link'):L('היכנס','Sign in')}</button></form><p class="sm mut">${L('בכניסה או בהרשמה אתה מסכים ל','By continuing you accept the ')}<a href="#terms">${L('תנאי השימוש','terms')}</a>${L(' ול',' and the ')}<a href="#privacy">${L('מדיניות הפרטיות','privacy policy')}</a>.</p><div class="act">${[['in',L('יש לי חשבון','I have an account')],['up',L('חשבון חדש','New account')],['re',L('שכחתי סיסמה','Forgot password')]].filter(x=>x[0]!==mode).map(([m,n])=>`<button type="button" class="lk" data-m="${m}">${n}</button>`).join('')}</div></div>`};
+const wire=()=>{const up=mode==='up',re=mode==='re';
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.route();$('#em').focus()});
   if(note){say(note,true);note=''}
   document.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.w,options:{redirectTo:back()}});if(error)say(msg(error),true)});
   $('#af').onsubmit=async e=>{e.preventDefault();const f=e.target,email=$('#em').value.trim();busy(f,true);say(L('רגע…','One moment…'));
-   const {data,error}=re?await sb.auth.resetPasswordForEmail(email,{redirectTo:back()}):up?await sb.auth.signUp({email,password:$('#pw').value,options:{emailRedirectTo:back()}}):await sb.auth.signInWithPassword({email,password:$('#pw').value});
+   const {data,error}=re?await sb.auth.resetPasswordForEmail(email,{redirectTo:back()}):up?await sb.auth.signUp({email,password:$('#pw').value,options:{emailRedirectTo:back(),data:{age_13:true}}}):await sb.auth.signInWithPassword({email,password:$('#pw').value});
    if(!f.isConnected)return;busy(f,false);if(error)return say(msg(error),true);
-   if(re||up&&!data.session)say(re?L('אם יש חשבון עם המייל הזה, נשלח אליו קישור.','If there is an account with this email, a link is on its way.'):L('שלחנו מייל לאישור. פתח את הקישור שבו כדי לסיים.','We sent a confirmation email. Open its link to finish.'));else say('')}})};
+   if(re||up&&!data.session)say(re?L('אם יש חשבון עם המייל הזה, נשלח אליו קישור.','If there is an account with this email, a link is on its way.'):L('שלחנו מייל לאישור. פתח את הקישור שבו כדי לסיים.','We sent a confirmation email. Open its link to finish.'));else say('')}};
 /* the list of people who want Premium; the page itself is in plans.js */
 let want=null,wantOk=false,asked=false;
 const wants=async()=>{const {data,error}=await sb.from('premium_waitlist').select('billing').maybeSingle();asked=true;wantOk=!error;want=data?.billing||null;document.documentElement.classList.toggle('on-list',!!want)};
@@ -74,6 +78,13 @@ S.sheet=sheet;
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-csv]');if(!b||plan!=='premium')return;const s=S.by(b.dataset.csv),t=$('span',b);b.disabled=true;
  try{const u=URL.createObjectURL(new Blob([sheet(s,await S.detail(s.t))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=`StockSearch ${s.t}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}catch{t.textContent=L('לא נטען. נסה שוב','Did not load. Try again')}b.disabled=false});
 S.pages.account=account;
+/* ---------- sign-in first, when config.js asks for it ---------- */
+/* This is a screen, not a lock: the figures are public SEC data in public files. If sign-in is down, the pages stay open. */
+const goTo=()=>{try{const x=JSON.parse(localStorage.getItem('ss-go'));localStorage.removeItem('ss-go');return x&&S.by(x[0])&&Date.now()-x[1]<72e5?S.by(x[0]).t:null}catch{return null}};
+if(typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST)S.ext.gate=s=>user||failed?null:()=>{
+ try{localStorage.setItem('ss-go',JSON.stringify([s.t,Date.now()]))}catch{}S.setCur();
+ const wait=loading||S.ext.signed()===null;
+ S.frame('gate',`<div class="wrap gate"><h1 translate="no">${esc(s.n)} <span dir="ltr">${s.t}</span></h1><div class="gtb" aria-hidden="true"><div class="bs">${[34,42,40,55,61,58,72,80,92].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${[96,88,92,60,94,84,70].map(w=>`<p style="width:${w}%"></p>`).join('')}</div><section class="gtc" aria-labelledby="gt">${wait?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${L('כדי לראות את החברה צריך חשבון. הוא חינמי.','You need an account to see this company. It is free.')}</p>${form()}`}</section></div>`);if(!wait)wire()};
 
 /* ---------- start ---------- */
 /* a cancelled or refused outside sign-in comes back with an error in the address */

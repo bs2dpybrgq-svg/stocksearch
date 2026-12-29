@@ -9,7 +9,7 @@ if strip(old('alphalens/data.js'))!=strip(now('alphalens/data.js')): sys.exit(0)
 def body(s):
     try: d=json.loads(s); d.pop('u',None); return d
     except ValueError: return s
-if any(body(old(p))!=body(now(p)) for p in('alphalens/feed.json','alphalens/news.json','alphalens/investors.json','alphalens/ex.js')): sys.exit(0)
+if any(body(old(p))!=body(now(p)) for p in('alphalens/feed.json','alphalens/news.json','alphalens/investors.json','alphalens/ex.js','alphalens/articles.json')): sys.exit(0)
 if subprocess.run(['git','status','--porcelain','alphalens/d'],capture_output=True,text=True).stdout.strip(): sys.exit(0)
 last=int(subprocess.run(['git','log','-1','--format=%ct','--','alphalens/meta.json'],capture_output=True,text=True).stdout or 0)
 sys.exit(0 if time.time()-last>72000 else 1)

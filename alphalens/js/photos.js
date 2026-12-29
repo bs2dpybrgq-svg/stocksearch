@@ -1,6 +1,9 @@
 // Photos for the news pages, from Wikimedia Commons under free licences. [file path, author, licence, licence link]. co: by company, set: by sector or topic.
 const PHOTOS={
 co:{
+"V":["5/59/Visa_headquarters_-_August_2025_-_Sarah_Stierch.jpg", "Missvain", "CC0", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+"MU":["3/34/Ramaxel_RMT3170MN68F9F-1600_-_Micron_Technology_5AN47_D9RVX-2406.jpg", "Raimond Spekking", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+"OXY":["2/2d/Occidental_Petroleum_headquarters.jpg", "Coolcaesar at en.wikipedia", "CC BY-SA 3.0", "http://creativecommons.org/licenses/by-sa/3.0/"],
 "AAPL":["5/5a/Aerial_view_of_Apple_Park_dllu.jpg","Daniel L. Lu (user:dllu)","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
 "MSFT":["d/d6/Aerial_Microsoft_West_Campus_August_2009.jpg","Jelson25","Public domain",""],
 "NVDA":["7/75/2788-2888_San_Tomas_Expwy.jpg","Coolcaesar","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
