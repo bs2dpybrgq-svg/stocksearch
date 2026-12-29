@@ -19,7 +19,7 @@ const sheet=(s,i)=>`<article class="paper" style="--i:${i}"><header><span class=
 ext.home=()=>{const R=recent();if(!R.length)return '';const s=R[0];
  return `<section class="pmb"><div class="wrap"><div class="pmb-t"><h2>${L(`${nm(s)} דיווחה ב־${day(s.rep[1])}. ראית את זה?`,`${nm(s)} reported on ${day(s.rep[1])}. Did you see it?`)}</h2>
  <p>${L('פרימיום ישלח לך מייל עם המספרים בכל פעם שחברה מהרשימה שלך מדווחת. כל מה שיש היום באתר נשאר חינם.','Premium will email you the figures each time a company on your list reports. Everything on the site today stays free.')}</p>
- ${go(L('לתוכנית פרימיום','See Premium'))}<p class="sm">${L(`המחיר המתוכנן הוא ${S.premYear} לשנה. פרימיום עוד לא נמכר, וההצטרפות לרשימה בחינם.`,`The planned price is ${S.premYear} a year. It is not on sale yet, and joining the list is free.`)}</p></div>
+ ${go(L('לתוכנית פרימיום','See Premium'))}<p class="sm">${L(`המחיר המתוכנן הוא ${S.premMo} לחודש, ${S.premYear} לשנה בתשלום אחד. פרימיום עוד לא נמכר, וההצטרפות לרשימה בחינם.`,`The planned price is ${S.premMo}/month, paid once as ${S.premYear} a year. It is not on sale yet, and joining the list is free.`)}</p></div>
  <div class="pmp" data-in>${R.map(sheet).reverse().join('')}</div></div></section>`};
 
 /* ---------- a company page: the plans page opens with this company picked ---------- */
