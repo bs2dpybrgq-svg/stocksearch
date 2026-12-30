@@ -82,7 +82,9 @@ jobs:
         run: python3 tools/exchanges.py
       - name: List the companies for their own pages
         continue-on-error: true
-        run: python3 tools/pages.py
+        run: |
+          python3 tools/pages.py
+          python3 tools/race.py || true
       - name: Find new articles about the companies
         continue-on-error: true
         timeout-minutes: 5
@@ -92,7 +94,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 tools/changed.py || exit 0
-          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/more.js alphalens/logos alphalens/d tools/state.json tools/sites.json tools/flows.json alphalens/finder.json
+          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/more.js alphalens/logos alphalens/d tools/state.json tools/sites.json tools/flows.json alphalens/finder.json alphalens/race.json
           if [ -f alphalens/spy.json ]; then git add alphalens/spy.json; fi
           git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3.0.1

@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '22 7,9,12 * * 2-6'
   workflow_dispatch:
+    inputs:
+      again: { description: 'Read the last day once more', type: boolean, default: false }
 permissions:
   contents: write
 concurrency:
@@ -17,6 +19,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with: { ref: main }
       - name: Read the last trading day
+        env:
+          AGAIN: ${{ inputs.again && '1' || '' }}
         run: python3 tools/prices.py
       - name: Save the prices when there is a new day
         run: |

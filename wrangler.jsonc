@@ -1,8 +1,10 @@
 {
   // Cloudflare Workers. Files in alphalens/ are served as they are, free of charge.
-  // worker/index.mjs answers only addresses that are not files: /stocks, /stocks/AAPL, /sitemap.xml and /robots.txt.
+  // worker/index.mjs answers only addresses that are not files: /stocks, /stocks/AAPL, /sitemap.xml, /robots.txt and /version.
   "name": "stocksearch",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./alphalens", "binding": "ASSETS" }
+  "assets": { "directory": "./alphalens", "binding": "ASSETS" },
+  // the number of the version that is live, read at /version by pages that were left open
+  "version_metadata": { "binding": "VERSION" }
 }
