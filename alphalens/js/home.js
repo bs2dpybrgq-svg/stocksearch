@@ -146,6 +146,10 @@ const marks=el=>{const t={half:[],sec:[],map:null};
  t.draw=()=>{el.innerHTML=`<div class="uni-g" data-g="1">${t.half.map(([x,y],i)=>`<p style="left:${x}px;top:${y}px"><b>${i?nice(ALL.length-HALF):HALF}</b> ${L('חברות','companies')}</p>`).join('')}</div><div class="uni-g" data-g="2">${t.sec.map(({g,x,y,r})=>`<p style="left:${x}px;top:${y+r+4}px"><b>${L(...SEC[g.id])}</b><i> ${usd(g.rev)}</i></p>`).join('')}</div><div class="uni-g" data-g="3"><p class="lx" style="left:${t.map.zx}px;top:${t.map.y0-4}px">${L('רווח גבוה יותר ↑','More profit ↑')}</p><p class="ly" style="left:${t.map.x1}px;top:${t.map.zy+6}px">${L('צמיחה מהירה יותר','Faster growth')} →</p></div>`};
  t.at=p=>{el.closest('.uni').classList.toggle('on-map',p>.14);$$('.uni-g',el).forEach(e=>{e.style.opacity=clamp(1-(Math.abs(p-e.dataset.g)-.12)/.14)})};return t};
 
+/* a photograph, and the credits for the ones on this page */
+const shot=(p,big)=>{const u=w=>`https://thumb.wikimedia.org/wikipedia/commons/thumb/${p[0]}/${w}px-${p[0].split('/')[2]}`;return `<img src="${u(330)}" srcset="${u(330)} 330w, ${u(960)} 960w" sizes="${big}" alt="" loading="lazy" decoding="async">`};
+const credit=()=>{const e=$('#hc');if(e)e.innerHTML=S.nw.creds()};
+
 /* ---------- where $100 of sales goes, printed as a receipt ---------- */
 const TILL=['COST','AAPL','NVDA','MCD','WMT','NFLX','TSLA','KO','MSFT'].filter(by);
 const cents=v=>`${v<0?'−':''}$${Math.abs(v).toFixed(2)}`;
@@ -199,7 +203,7 @@ const wallet=()=>fetch(`${S.BASE}investors.json?v=${encodeURIComponent(typeof UP
 
 /* ---------- a map of this page at its side: every part by name, with arrows to the previous and the next one ---------- */
 const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>button',nav),uni=$('#uni'),still=()=>calm()?'auto':'smooth';let cur=-1,end=-1,raf=0,on=true;
- const P=[[L('חיפוש חברה','Find a company'),'#uni'],[L('מי עקפה את מי','Who overtook whom'),'#race'],[L('לאן הולך הכסף','Where the money goes'),'#rc'],[L('מחיר מול שווי','Price against value'),'#scale'],[L('בתוך התיקים הגדולים','Inside famous portfolios'),'#hw'],[L('מדף הספרים','The bookshelf'),'#shelf'],[L('דוחות ישר למייל','Reports by email'),'.pmb']].filter(p=>$(p[1]));
+ const P=[[L('חיפוש חברה','Find a company'),'#uni'],[L('לאן הולך הכסף','Where the money goes'),'#rc'],[L('בתוך התיקים הגדולים','Inside famous portfolios'),'#hw'],[L('מדף הספרים','The bookshelf'),'#shelf'],[L('דוחות ישר למייל','Reports by email'),'.pmb']].filter(p=>$(p[1]));
  const el=p=>{const e=$(p[1]);return e?.offsetHeight?e:null},go=i=>{const p=P[i];if(!p)return;close();if(!i)scrollTo({top:0,behavior:still()});else{const e=el(p);if(e)scrollTo({top:Math.ceil(e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight),behavior:still()})}};
  const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded',false)};
  ul.innerHTML=P.map((p,i)=>`<li><button type="button" data-p="${i}"><span>${p[0]}</span><i></i></button></li>`).join('');
@@ -219,9 +223,8 @@ ext.start=()=>{const Q=STOPS();
 <div class="uni-c sky"><h1>${L(`${COUNT} <br class="w">חברות.<br>חיפוש אחד.`,`${COUNT} <br class="w">companies.<br>One search.`)}</h1><div class="find big" role="search">${ic('search',22)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div><div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a><a class="btn" href="#screener">${L('סורק מניות','Screener')}</a></div><div class="rec" id="hpk">${ext.under?.()||''}</div></div>
 ${Q.slice(1).map((q,i)=>`<div class="uni-c"><h2>${q[1]}</h2><p>${q[2]}</p>${i===2?`<a class="btn main" href="#screener">${L('פתח בסורק','Open the screener')}</a>`:''}</div>`).join('')}
 <div class="uni-n"><span>${L('מיין לפי','Sort by')}</span><div role="group" aria-label="${L('סידור העיגולים','Arrange the circles')}">${Q.map((q,i)=>`<button type="button" aria-pressed="${!i}">${q[0]}</button>`).join('')}</div><p><b>${L('גרור כדי לסובב.','Drag to turn.')}</b> ${L(`גודל לפי הכנסות, ${TWO('כתום','טורקיז')} הוא הפסד.`,`Size is revenue, ${TWO('orange','teal')} is a loss.`)}</p></div></div></section>
-${ext.show?.race||''}
 <section class="hmr" id="rc"><div class="wrap"><div class="hmr-t"><h2 id="rch">${L('לאן הולכים $100 של מכירות?','Where does $100 of sales go?')}</h2><div class="hmr-b" role="group" aria-label="${L('חברה','Company')}">${TILL.map(t=>`<button type="button" data-rc="${t}">${nm(by(t))}</button>`).join('')}</div><a class="hmr-l" id="rcl" href="#${TILL[0]}"></a></div><div class="hmr-p"><i class="hms" aria-hidden="true"></i><div class="hmr-o"></div></div></div></section>
-${ext.show?.scale||''}<section class="hmw" id="hw"></section>${ext.show?.shelf||''}${ext.home?.()||''}
+<section class="hmw" id="hw"></section>${ext.show?.shelf||''}${ext.home?.()||''}
 <nav id="hmi" aria-label="${L('חלקי דף הבית','Parts of this page')}"><button type="button" aria-label="${L('לחלק הקודם','Previous part')}">${arrow('m6 15 6-6 6 6')}</button><button type="button" class="hmi-m" aria-expanded="false" aria-label="${L('כל חלקי דף הבית','All parts of this page')}">${arrow('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</button><ul></ul><button type="button" aria-label="${L('לחלק הבא','Next part')}">${arrow('m6 9 6 6 6-6')}</button></nav>`);
  const U=universe($('#uni'),$('#sky'),$('#skt'),marks($('#um')));const off=LOOK.home($('#uni')),quit=guide();ext.show?.start();till();wallet();return{find:U.find,stop:()=>{U.stop();off();quit()}}};
 })();
