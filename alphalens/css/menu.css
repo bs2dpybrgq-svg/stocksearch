@@ -1,30 +1,41 @@
-/* The side menu of phones (js/menu.js). It takes the place of the row of links in the top bar, which did not fit. */
+/* The side menu (js/menu.js). It takes the place of the top bar on phones and tablets, and on wide screens for someone who chose it in the settings: class .mm on the page, set in look.js before anything is drawn. */
 #mnu{display:none}
-@media(max-width:900px){
-/* rows that moved into the menu. The part that is open stays, as a plain title */
-.cp .side,.sc-h>.seg,.tabs a:not([aria-current]),.tabs a[href="#learn"]{display:none}.tabs{border:0}.tabs a[aria-current]{min-height:0;padding:0;box-shadow:none;pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);white-space:normal}
-.my .sc-h>.seg{display:block;padding:0;border:0;background:none}.my .sc-h>.seg a:not([aria-current]),.my .sc-h>.seg i{display:none}.my .sc-h>.seg a[aria-current]{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--tx);pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);text-align:start}
-.top nav{display:none}.top .wrap{padding-inline-start:46px}.top .find{margin-inline-start:-30px;flex-basis:calc(100% + 30px)}html{scroll-padding-top:120px}
-#mnu{--w:min(300px,calc(100vw - 72px));--d:-1;display:block}[dir=rtl] #mnu{--d:1}
-.mn-b{position:fixed;inset:0;z-index:47;background:#0009;opacity:0;visibility:hidden;touch-action:none}
+/* rows that moved into the menu on narrow screens. The part that is open stays, as a plain title */
+@media(max-width:900px){.cp .side,.sc-h>.seg,.tabs a:not([aria-current]),.tabs a[href="#learn"]{display:none}.tabs{border:0}.tabs a[aria-current]{min-height:0;padding:0;box-shadow:none;pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);white-space:normal}
+.my .sc-h>.seg{display:block;padding:0;border:0;background:none}.my .sc-h>.seg a:not([aria-current]),.my .sc-h>.seg i{display:none}.my .sc-h>.seg a[aria-current]{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--tx);pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);text-align:start}}
+/* without a top bar: the search stays at the head of the page and moves away with it */
+html.mm{scroll-padding-top:20px}
+.mm .top{position:relative;z-index:30;border:0;background:none}.mm .top::after,.mm .top :is(.logo,.tl,nav:not(.gw-m)){display:none}
+.mm .top .wrap{flex-wrap:nowrap;min-height:60px;padding-block:8px;padding-inline-start:max(24px,min(48px,calc(48px - (100vw - 1240px)/2)))}.mm .top .find{order:0;flex:1 1 auto;max-width:620px;margin:0}
+.mm .top:not(:has(.find)){position:absolute;height:0;overflow:hidden;visibility:hidden}
+.mm .tape{margin-left:38px}[dir=rtl].mm .tape{margin:0 38px 0 0}
+.mm .side{top:24px}
+/* the panel: a little of the page shows through it, and the words stay clear */
+.mm #mnu{--w:min(306px,calc(100vw - 64px));--d:-1;display:block}[dir=rtl].mm #mnu{--d:1}
+.mn-b{position:fixed;inset:0;z-index:47;background:#0007;opacity:0;visibility:hidden;touch-action:none}
 .mn-p{position:fixed;inset-block:0;inset-inline-start:0;z-index:48;width:var(--w);transform:translateX(calc(var(--d)*100%))}
-#mnn{display:flex;flex-direction:column;height:100%;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-inline-end:1px solid var(--ln);background:var(--sf);visibility:hidden}
-.mn-t{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:8px;padding-inline:12px;font-size:17px}[dir=rtl] .mn-t{justify-content:flex-end}.mn-t svg{color:var(--cy)}
-#mnn ul{display:grid;gap:2px}#mnn>ul{margin-bottom:16px}
-#mnn :is(a,button){display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding-inline:12px;border-radius:10px;color:var(--tx);font-size:16px;font-weight:500;text-align:start}
-#mnn :is(a,button) svg{flex:none;color:var(--mu)}#mnn a:hover{text-decoration:none}#mnn :is(a,button):active{background:var(--up2)}
-#mnn a[aria-current]{background:var(--up2);box-shadow:inset 3px 0 var(--ac)}[dir=rtl] #mnn a[aria-current]{box-shadow:inset -3px 0 var(--ac)}#mnn a[aria-current] svg{color:var(--ac)}
+#mnn{display:flex;flex-direction:column;height:100%;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-inline-end:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 79%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);visibility:hidden}
+.mn-t{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:6px;padding-inline:12px;font-size:17px}[dir=rtl] .mn-t{justify-content:flex-end}.mn-t svg{color:var(--cy)}
+#mnn ul{display:grid;gap:2px}#mnn>ul{margin-block:8px 14px}
+#mnn :is(a,button){display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding-inline:12px;border-radius:10px;color:var(--tx);font-size:16px;font-weight:500;text-align:start}
+#mnn :is(a,button) svg{flex:none;color:var(--mu)}#mnn a:hover{text-decoration:none}#mnn :is(a,button):active{background:color-mix(in srgb,var(--tx) 10%,transparent)}
+#mnn a[aria-current]{background:color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:inset 3px 0 var(--ac)}[dir=rtl] #mnn a[aria-current]{box-shadow:inset -3px 0 var(--ac)}#mnn a[aria-current] svg{color:var(--ac)}
+#mnn #mnq{min-height:46px;border:1px solid var(--ln2);border-radius:23px;padding-inline:16px;color:var(--mu);font-weight:400;background:color-mix(in srgb,var(--bg) 50%,transparent)}
 /* the parts of a section */
 #mnn .mn-g>button svg:last-child{margin-inline-start:auto;transition:transform .2s var(--ez)}#mnn .mn-g>button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}#mnn .mn-g.at>button svg:first-child{color:var(--ac)}
 #mnn .mn-g>div{margin-inline-start:22px;padding-block:2px 10px;padding-inline-start:10px;border-inline-start:1px solid var(--ln2)}#mnn .mn-g>div p{padding:12px 12px 2px;font-size:13px;color:var(--mu)}#mnn .mn-g>div a{min-height:44px;font-size:15px}#mnn .mn-g>div i{margin-inline-start:auto;font-style:normal;font-size:13px;color:var(--mu)}
-#mnl{margin-top:auto;border-top:1px solid var(--ln);border-radius:0!important}
-/* the arrow sits in the top bar, so it never covers the page */
+/* the four small keys at the foot: theme, alerts, language, tour */
+.mn-x{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)}
+#mnn .mn-x button{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;min-height:62px;padding:6px 2px;font-size:13px;text-align:center}.mn-x button span,.mn-x .vh{position:static;width:auto;height:auto;max-width:100%;overflow:hidden;clip-path:none;text-overflow:ellipsis}.mn-x i{position:absolute;top:5px;inset-inline-start:calc(50% + 5px);min-width:17px;padding-inline:4px;border-radius:9px;background:var(--rd);color:#fff;font:600 11px/17px var(--font)}
+/* the arrow. It draws back to a thin tab while the page is read, so it never lies on the text */
 #mnb{position:absolute;top:9px;inset-inline-start:100%;display:grid;place-items:center;width:34px;height:42px;border-start-end-radius:12px;border-end-end-radius:12px;background:var(--ac);color:var(--bg);touch-action:manipulation}
-html:has(.top .find) #mnb{top:4px}#mnb::after{content:"";position:absolute;inset-block:-6px;inset-inline:0 -8px}#mnb:focus-visible{outline-offset:-4px;outline-color:var(--bg)}
+#mnb::after{content:"";position:absolute;inset-block:-6px;inset-inline:0 -10px}#mnb:focus-visible{outline-offset:-4px;outline-color:var(--bg)}
+#mnb.dot::before{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:12px;height:12px;border:2px solid var(--bg);border-radius:50%;background:var(--rd)}
 #mnb svg{transform:scaleX(calc(var(--d)*-1))}#mnu.on #mnb svg{transform:scaleX(var(--d))}
-#mnu.on .mn-p{transform:none;box-shadow:0 0 50px #0009}#mnu.on .mn-b{opacity:1;visibility:visible}#mnu.on #mnn{visibility:visible}
+#mnu:not(.on) #mnb.in{width:11px;border-start-end-radius:7px;border-end-end-radius:7px;opacity:.75}#mnu:not(.on) #mnb.in svg{opacity:0}
+#mnu.on .mn-p{transform:none;box-shadow:0 0 50px #0008}#mnu.on .mn-b{opacity:1;visibility:visible}#mnu.on #mnn{visibility:visible}
 html.mn-on{overflow:hidden}
-:is(.reading,.watching,.walled) #mnu{display:none}}
-@media(max-width:900px) and (prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb svg{transition:transform .28s var(--ez)}}
-@media(max-width:900px) and (max-height:560px){#mnn :is(a,button){min-height:44px}}
-@media print{#mnu{display:none}}
+:is(.reading,.watching,.walled) #mnu{display:none!important}
+@media(prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb{transition:width .22s var(--ez),opacity .22s}#mnb svg{transition:transform .28s var(--ez),opacity .15s}}
+@media(max-height:620px){#mnn :is(a,button){min-height:44px}#mnn .mn-x button{min-height:54px}}
+@media print{#mnu{display:none!important}}

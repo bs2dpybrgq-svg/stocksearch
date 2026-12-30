@@ -3,18 +3,19 @@
 const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
-const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|ph|wl|ar|pr|ln|np|bs|vm|cset|bk|vd|cmp|dy)$/,DIRTY='al__dirty';
-/* 'site': the home page and its search are always open, and every other page needs an account after a short look. 'company': only company pages do. false: never */
+const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|ph|wl|ar|pr|ln|np|bs|vm|cset|bk|vd|cmp|dy|ts)$/,DIRTY='al__dirty';
+/* 'tour': every page needs an account once the guided tour has ended or was turned down (tour.js offers it to a new visitor before anything else). 'site': the home page and its search are always open, and every other page needs an account after a short look. 'company': only company pages do. false: never */
 const FIRST=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST;let down=false;
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
 const WAYS=[['google','Google'],['discord','Discord'],['facebook','Facebook']];
 const keys=()=>Object.keys(localStorage).filter(k=>SYNC.test(k));
 const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
+const TOUR=FIRST==='tour',toured=()=>{try{return !!localStorage.getItem('ss-tour')}catch{return true}};
 const back=()=>walled?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);S.settings.who(user?user.email||'':null);if((/^#(account|plans)$/.test(location.hash)||location.hash==='#settings'&&drawn!==!!user||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))showWall()};
+const redraw=()=>{dispatchEvent(new Event('ss-mine'));document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);S.settings.who(user?user.email||'':null);if((/^#(account|plans)$/.test(location.hash)||location.hash==='#settings'&&drawn!==!!user||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))showWall()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -103,16 +104,18 @@ let had={s:0,p:[]},at=null,walled=false,wall=null;
 const read=()=>{try{const x=JSON.parse(localStorage.getItem('ss-look'));if(x)had={s:Math.max(had.s,+x.s||0),p:[...new Set([...had.p,...(Array.isArray(x.p)?x.p:[])])].slice(0,CAP.pages+1)}}catch{}return had};
 const count=(s,p)=>{read();had.s+=s;if(p&&!had.p.includes(p)&&had.p.length<=CAP.pages)had.p.push(p);try{localStorage.setItem('ss-look',JSON.stringify(had))}catch{}return had.s>=CAP.minutes*60||had.p.length>CAP.pages};
 const asks=()=>!user&&!failed&&!down&&!(loading&&S.ext.signed()===null);
-const letIn=()=>{if(!walled)return;walled=false;document.documentElement.classList.remove('walled');wall.close()};
-const drawWall=()=>{wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${mode==='in'?L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh"><a href="#">${L('חזרה לדף הבית','Back to the home page')}</a></p>`;if(!loading)wire()};
+const letIn=()=>{if(!walled)return;walled=false;if(user)dispatchEvent(new CustomEvent('ss-count',{detail:'signin'}));const c=$('#cons');if(c)document.body.append(c);document.documentElement.classList.remove('walled');wall.close()};
+const drawWall=()=>{{const c=$('#cons');if(c)document.body.append(c)}wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${mode==='in'?TOUR?L('נכנסים לחשבון וממשיכים','Sign in and carry on'):L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh">${TOUR?`<button type="button" class="lk" data-tour>${L('לסיור באתר, באנגלית','Take the tour first')}</button>`:`<a href="#">${L('חזרה לדף הבית','Back to the home page')}</a>`}</p>`;if(!loading)wire();const c=$('#cons');if(c)wall.append(c)};
 /* the page stays where it is, blurred, with the form in the middle. Escape does not close it; the home page and the legal pages do */
 const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringify([at[0],Date.now()]))}catch{}if(dlg.open)dlg.close();
  if(!wall){wall=document.createElement('dialog');wall.id='wall';wall.setAttribute('aria-labelledby','gt');wall.oncancel=e=>e.preventDefault();wall.onclose=()=>{if(walled)wall.showModal()};document.body.append(wall)}
- drawWall();document.documentElement.classList.add('walled');if(!walled){walled=true;wall.showModal()}};
+ drawWall();document.documentElement.classList.add('walled');if(!walled){walled=true;wall.showModal();dispatchEvent(new CustomEvent('ss-count',{detail:'wall'}))}};
 if(FIRST){
  /* asked by every move: true when the page about to be drawn needs an account */
- S.ext.look=(s,h,open)=>{/* the guided tour (tour.js) shows pages by itself, so they are not counted */if(S.ext.touring){at=null;S.ext.shut=false;return false}at=open||FIRST!=='site'&&!s?null:[h,s];const shut=!!at&&asks()&&count(0,s?s.t:h.replace(/-.*/,''));S.ext.shut=shut;if(!shut)letIn();return shut};
- S.ext.wall=showWall;
+ S.ext.look=(s,h,open)=>{/* the guided tour (tour.js) shows pages by itself, so they are not counted */if(S.ext.touring||S.tour?.on()){at=null;S.ext.shut=false;return false}if(TOUR)open=open&&h!=='';at=open||FIRST==='company'&&!s?null:[h,s];const shut=!!at&&asks()&&(TOUR?toured():count(0,s?s.t:h.replace(/-.*/,'')));S.ext.shut=shut;if(!shut)letIn();return shut};
+ S.ext.wall=showWall;S.ext.gated=()=>TOUR&&asks();
+ if(TOUR){/* the tour has ended, or was turned down */addEventListener('ss-toured',()=>{const h=S.here(),s=S.by(h.replace(/-[a-z]+$/,''))||S.by(h);if(S.ext.look(s||null,h,/^(account|settings|terms|data|privacy|access|operator)$/.test(h)))setTimeout(()=>{if(at&&!user&&!walled&&!S.tour.on())showWall()},420)});
+  document.addEventListener('click',e=>{if(walled&&e.target.closest?.('#wall [data-tour]'))letIn()},true)}else
  setInterval(()=>{if(!at||walled||document.hidden||!asks())return;if(count(1)&&!dlg.open)S.ext.busy?.()?S.route():showWall()},1000)}
 
 /* ---------- start ---------- */

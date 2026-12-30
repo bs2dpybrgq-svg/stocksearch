@@ -62,7 +62,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  settle(P);let M=toward([1,0,0,0,1,0,0,0,1],P[0].u,-.3,.16,1)[0],gx=0,gy=0,gR=1,vx=0,vy=0,go=null,grab=null,moved=false,last=0,rest=0,easy=0;
  let W=0,H=0,ext0=0,raf=0,p=-1,hot=null,find=null,born=0,seenAt=0,alive=true;
  /* one layout for each stop: [x, y, radius] of every circle */
- let capH=0;const layout=()=>{const top0=$('.top').offsetHeight,vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
+ let capH=0;const layout=()=>{const top0=$('.top').offsetHeight+($('#tape')?.offsetHeight||0),vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
   const wide=W>900,rtl=document.dir==='rtl',nav=wide?76:bar.offsetHeight+6;
   /* the free part of the screen, beside the text on a wide screen and under it on a narrow one */
   const off=cx+cw+28,free=i=>{const y=caps[i].offsetHeight+14;return wide?{x:rtl?0:off,y:16,w:W-off,h:H-nav-24}:{x:0,y,w:W,h:H-nav-y}};let a=free(1);
@@ -85,7 +85,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  
  /* between two stops the circles rest first, then leave one after another */
  const pos=(q,p)=>{const i=Math.min(2,Math.floor(p));if(!i){const v=q.g=spin(M,q.u),n=Math.cos(q.a);q.q[0]=[gx+gR*v[0]*n,gy-gR*v[1]*n,gR*Math.sin(q.a)]}const t=smooth(clamp(((p-i)-.18-q.h*.14)/.5)),a=q.q[i],b=q.q[i+1];q.t=i?1:t;if(t<=0)return a;if(t>=1)return b;const bend=Math.sin(t*Math.PI)*(q.h-.5)*.22,dx=b[0]-a[0],dy=b[1]-a[1];return[a[0]+dx*t-dy*bend,a[1]+dy*t+dx*bend,a[2]+(b[2]-a[2])*t]};
- const draw=now=>{raf=0;if(!alive||!W)return;const dt=clamp((now-last)/1000,0,.05),ball=1-clamp((p-.16)/.2),moving=move(dt);last=now;const lt=S.THEMED()==='l',th=lt?'l':'d',T=TONE[th],I=INK[th],age=born?(now-born)/1500:9,mapT=clamp((p-2.4)/.5),goodT=clamp((p-2.75)/.2);
+ const draw=now=>{raf=0;if(!alive||!W)return;const dt=clamp((now-last)/1000,0,.05),ball=1-clamp((p-.16)/.2),moving=move(dt);last=now;const lt=S.THEMED()==='l',th=lt?'l':'d',T=TONE[th],I=INK[th],age=born?(now-born)/1500:9,mapT=clamp((p-2.4)/.5);
   c.clearRect(0,0,W,H+ext0);
   if(mapT>0){const m=tags.map;c.globalAlpha=mapT;c.fillStyle=lt?'#f1e2c8':'#ffffff0d';c.fillRect(m.gx,m.y0-12,W-m.gx,m.gy-m.y0+12);c.fillStyle=lt?'#c7b592':'#2c3948';c.fillRect(m.x0,Math.round(m.zy),m.x1-m.x0,1);c.fillRect(Math.round(m.zx),m.y0,1,m.y1-m.y0);c.globalAlpha=1}
   const L0=[],all=[];
@@ -96,7 +96,6 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
    if(mapT>0&&q.out)al*=1-mapT;if(al<.01){q.x=null;continue}
    if(x+r<0||x-r>W||y+r<0||y-r>H+ext0)continue;
    const on=find&&find.has(q.s),dim=find?!on:hot&&hot!==q;if(find)al*=on?1:.16;else if(dim)al*=.72;
-   if(goodT>0&&!find)al*=1-goodT*(q.s.gy>=.15&&q.s.nm>=.15?0:.62);
    q.x=x;q.y=y;q.r=r;c.globalAlpha=mapT>0&&r>4?al*(1-mapT*.28):al;c.beginPath();const rr=on?Math.max(r,5):r;if(q.t<1){const v=q.g,flat=Math.abs(v[2]);if(v[2]<=0)c.globalAlpha*=q.t;c.ellipse(x,y,Math.max(.3,rr*(flat+(1-flat)*q.t)),rr,Math.atan2(-v[1],v[0]),0,6.2832)}else c.arc(x,y,rr,0,6.2832);c.fillStyle=T[q.k];c.fill();if(on||hot===q){c.globalAlpha=1;c.lineWidth=2;c.strokeStyle=lt?'#2f281e':'#fff';c.stroke()}
    if((r>13&&al>.5||on)&&(q.t>=.5||q.g[2]>(on?.05:.3))){q.good=q.s.gy>=.15&&q.s.nm>=.15;L0.push(q)}}
   if(ball>0&&p<1)globe(ball*clamp(age*2.2),1);
@@ -222,9 +221,9 @@ const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>bu
 
 /* ---------- the page ---------- */
 const arrow=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-ext.start=()=>{const mine=store.get('rec',[]).map(by).filter(Boolean).slice(0,5),Q=STOPS();
+ext.start=()=>{const Q=STOPS();
  S.frame('home',`<div class="tape" id="tape" role="region" dir="ltr" translate="no"></div><section class="uni" id="uni"><div class="uni-s"><canvas id="sky" role="img" tabindex="0" aria-label="${L('כל החברות באתר על כדור, לפי הכנסות. מקשי החצים מסובבים אותו. אותם נתונים נמצאים בסורק המניות.','Every company on the site on a globe, sized by revenue. The arrow keys turn it. The same figures are in the screener.')}"></canvas><div class="uni-m" id="um" aria-hidden="true"></div><div class="sky-tip" id="skt" hidden></div>
-<div class="uni-c sky"><h1>${L(`${COUNT} <br class="w">חברות.<br>חיפוש אחד.`,`${COUNT} <br class="w">companies.<br>One search.`)}</h1><div class="find big" role="search">${ic('search',22)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div><div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a>${mine.length?`<span class="rec">${mine.map(s=>`<a href="#${s.t}" title="${esc(s.n)}">${B(s.t)}</a>`).join('')}</span>`:`<a class="btn" href="#screener">${L('סורק מניות','Screener')}</a>`}</div></div>
+<div class="uni-c sky"><h1>${L(`${COUNT} <br class="w">חברות.<br>חיפוש אחד.`,`${COUNT} <br class="w">companies.<br>One search.`)}</h1><div class="find big" role="search">${ic('search',22)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div><div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a><a class="btn" href="#screener">${L('סורק מניות','Screener')}</a></div><div class="rec" id="hpk">${ext.under?.()||''}</div></div>
 ${Q.slice(1).map((q,i)=>`<div class="uni-c"><h2>${q[1]}</h2><p>${q[2]}</p>${i===2?`<a class="btn main" href="#screener">${L('פתח בסורק','Open the screener')}</a>`:''}</div>`).join('')}
 <div class="uni-n"><span>${L('מיין לפי','Sort by')}</span><div role="group" aria-label="${L('סידור העיגולים','Arrange the circles')}">${Q.map((q,i)=>`<button type="button" aria-pressed="${!i}">${q[0]}</button>`).join('')}</div><p><b>${L('גרור כדי לסובב.','Drag to turn.')}</b> ${L(`גודל לפי הכנסות, ${TWO('כתום','טורקיז')} הוא הפסד.`,`Size is revenue, ${TWO('orange','teal')} is a loss.`)}</p></div></div></section>
 <section class="hmn" id="hn"></section>
