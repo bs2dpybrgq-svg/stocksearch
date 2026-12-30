@@ -1,17 +1,18 @@
 """Companies held by the well-known investors that the main data cannot hold: foreign companies that report once a year, and US companies whose figures do not pass its checks.
 Each gets a shorter page from its own reports: yearly revenue and net income in its own currency, and links to the filings. Writes alphalens/more.js. Nothing is filled in: a year without a figure stays empty.
+The SEC's data service leaves out the newest annual report of some foreign companies. Their figures are then read from the report itself, which needs a contact in SEC_USER_AGENT.
 Runs once a day, or at once when a company is missing. The list is in tools/held.json, and tools/investors.py adds newly held companies through the "need" field of investors.json."""
-import datetime as D,gzip,http.client,json,os,re,sys,time
+import datetime as D,gzip,http.client,json,os,re,sys,time,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__)); SITE=os.path.join(HERE,'..','alphalens'); OUT=os.path.join(SITE,'more.js'); UA=os.environ.get('SEC_USER_AGENT') or 'public-filings-client/1.0'
 sys.path.insert(0,HERE); import extract as X
 REV={'us-gaap':['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','RevenuesNetOfInterestExpense','RevenueFromContractWithCustomerIncludingAssessedTax','SalesRevenueNet','GrossInvestmentIncomeOperating'],'ifrs-full':['Revenue','RevenueFromContractsWithCustomers','RevenueFromSaleOfGoods']}
 NI={'us-gaap':['NetIncomeLoss','ProfitLoss','NetIncomeLossAvailableToCommonStockholdersBasic'],'ifrs-full':['ProfitLossAttributableToOwnersOfParent','ProfitLoss']}
-def get(q):
+def get(q,host='data.sec.gov',js=True):
     for i in range(3):
         time.sleep(.13)
         try:
-            c=http.client.HTTPSConnection('data.sec.gov',timeout=40); c.request('GET',q,headers={'User-Agent':UA,'Accept-Encoding':'gzip'}); r=c.getresponse(); b=r.read()
-            if r.status==200: return json.loads(gzip.decompress(b) if r.getheader('Content-Encoding')=='gzip' else b)
+            c=http.client.HTTPSConnection(host,timeout=40); c.request('GET',q,headers={'User-Agent':UA,'Accept-Encoding':'gzip'}); r=c.getresponse(); b=r.read()
+            if r.status==200: b=gzip.decompress(b) if r.getheader('Content-Encoding')=='gzip' else b; return json.loads(b) if js else b
             if r.status==404: return None
         except (OSError,http.client.HTTPException): pass
         time.sleep(2+i*4)
@@ -38,6 +39,35 @@ def figures(facts,today):
     if not best: return None
     _,rules,cur,E,R,N=best; num=lambda v:None if v is None else float('%.5g'%(v/1e6))
     return [rules,cur,E,[num(R.get(e)) for e in E],[num(N.get(e)) for e in E]]
+def facts_in(xml,form,filed):
+    """Full-year company totals in one report, in the same shape as the SEC's data service. Figures for a part of the company carry a dimension and are left out."""
+    ns='{http://www.xbrl.org/2003/instance}'; di='{http://xbrl.org/2006/xbrldi}'; root=ET.fromstring(xml); ctx,unit,o={},{},{}
+    for c in root.iter(ns+'context'):
+        s,e=c.find(f'.//{ns}startDate'),c.find(f'.//{ns}endDate')
+        if s is not None and e is not None and c.find(f'.//{di}explicitMember') is None and c.find(f'.//{di}typedMember') is None: ctx[c.get('id')]=(s.text.strip()[:10],e.text.strip()[:10])
+    for u in root.iter(ns+'unit'):
+        m=[x.text.strip() for x in u.iter(ns+'measure')]
+        if len(m)==1 and m[0].lower().startswith('iso4217:'): unit[u.get('id')]=m[0].split(':')[1].upper()
+    for x in root:
+        k=re.fullmatch(r'\{https?://(?:[^}]*/)?(us-gaap|ifrs-full)(?:/[^}]*)?\}(\w+)',x.tag)
+        if not k or k[2] not in REV[k[1]]+NI[k[1]] or x.get('contextRef') not in ctx or x.get('unitRef') not in unit: continue
+        try: v=float(x.text)
+        except (TypeError,ValueError): continue
+        s,e=ctx[x.get('contextRef')]; o.setdefault(k[1],{}).setdefault(k[2],{'units':{}})['units'].setdefault(unit[x.get('unitRef')],[]).append({'start':s,'end':e,'val':v,'filed':filed,'form':form})
+    return o
+def newest(cik,facts,y):
+    """Adds the figures of the latest annual report when the data service does not have them. y is [form, filed, accession, document]."""
+    base=f'/Archives/edgar/data/{int(cik)}/{y[2]}/'; b=get(base+re.sub(r'\.html?$','_htm.xml',y[3]),'www.sec.gov',False)
+    if not b:
+        i=get(base+'index.json','www.sec.gov') or {}; n=next((x['name'] for x in i.get('directory',{}).get('item',[]) if x['name'].endswith('_htm.xml')),None)
+        b=n and get(base+n,'www.sec.gov',False)
+    if not b: return facts
+    facts=facts or {'facts':{}}
+    for rules,T in facts_in(b,y[0],y[1]).items():
+        g=facts['facts'].setdefault(rules,{})
+        for t,v in T.items():
+            for cur,xs in v['units'].items(): g.setdefault(t,{}).setdefault('units',{}).setdefault(cur,[]).extend(xs)
+    return facts
 def tidy(n): return n if re.search('[a-z]',n) else ' '.join(w if len(w)<4 else w.capitalize() for w in re.sub(r'/.*?/|\s+/\w+$','',n).split())
 def company(cik,name,today):
     s=get(f'/submissions/CIK{int(cik):010d}.json')
@@ -45,12 +75,18 @@ def company(cik,name,today):
     w=re.sub(r'[^A-Z]','',name.upper())[:5]
     if w and not any(w in re.sub(r'[^A-Z]','',x.upper()) for x in [s['name'],*[f['name'] for f in s.get('formerNames',[])]]) and name not in('SpaceX','TSMC (Taiwan Semiconductor)','JBS','XP','YPF'): print('another company?',cik,name,'|',s['name']); return None
     r=s['filings']['recent']; doc=lambda F:next(([f,r['filingDate'][i],r['accessionNumber'][i].replace('-',''),r['primaryDocument'][i]] for i,f in enumerate(r['form']) if f in F),None)
-    a=(s.get('addresses') or {}).get('business') or {}; f=figures(get(f'/api/xbrl/companyfacts/CIK{int(cik):010d}.json'),today); YR=('10-K','20-F','40-F','10-KT')
+    a=(s.get('addresses') or {}).get('business') or {}; facts=get(f'/api/xbrl/companyfacts/CIK{int(cik):010d}.json'); f=figures(facts,today); YR=('10-K','20-F','40-F','10-KT')
+    i=next((i for i,x in enumerate(r['form']) if x in YR),None); end=i is not None and r['reportDate'][i]      # the year the latest annual report covers
+    if end and os.environ.get('SEC_USER_AGENT') and (not f or X.days(f[2][-1],end)>300):
+        try:
+            n=figures(newest(cik,facts,doc(YR)),today); print('more: from the report itself',name,'|',f and f[2][-1],'->',n and [n[1],n[2][-2:],n[3][-2:],n[4][-2:]]); f=n or f
+        except (RuntimeError,ET.ParseError,ValueError) as e: print('more: report not read',name,type(e).__name__,str(e)[:80])
     o={'n':name,'c':int(cik),'s':X.sector(s.get('sic'),s['name']) if s.get('sic') else 'finance','w':a.get('country') or a.get('stateOrCountryDescription') or ''}
     if f: o.update(g=f[0],u=f[1],e=f[2],r=f[3],p=f[4])
     for k,F in(('y',YR),('l',YR+('10-Q','6-K'))):
         if d:=doc(F): o[k]=d
     return o
+HEAD='// Companies held by the investors on the site that have a short page. Money in millions of the currency named in u. Source: SEC EDGAR, its data service or the report itself. Written by tools/more.py.'      # after a change here every company is read again
 def main():
     now=D.datetime.now(D.timezone.utc); today=now.date().isoformat(); held=json.load(open(os.path.join(HERE,'held.json'),encoding='utf8'))['more']
     try: need=json.load(open(os.path.join(SITE,'investors.json'),encoding='utf8')).get('need',{})
@@ -59,7 +95,7 @@ def main():
     if os.path.exists(OUT):
         t=open(OUT,encoding='utf8').read(); at=re.search(r"MORE_AT = '([^']*)'",t)[1]; old=json.loads(t[t.index('const MORE = ')+13:t.rindex(';')])
     ours={l.split('|')[0] for l in open(os.path.join(SITE,'data.js'),encoding='utf8').read().split('`')[1].strip().split('\n')}      # a company with full figures needs no short page
-    want={t:v for t,v in want.items() if t not in ours}; full=all(t in old and 'c' in old[t] and 'l' in old[t] for t in want if t!='INDV')
+    want={t:v for t,v in want.items() if t not in ours}; full=os.path.exists(OUT) and HEAD in t and all(t in old and 'c' in old[t] and 'l' in old[t] for t in want if t!='INDV')
     if full and at[:10]==today: return print('more: up to date')
     out={}; bad=0
     for t,(c,n) in want.items():
@@ -68,5 +104,5 @@ def main():
         if x: out[t]=x
     print('more:',len(out),'of',len(want),'| not read:',bad,'| with revenue:',sum(any(v for v in x.get('r',[])) for x in out.values()))
     if bad>len(want)*.3 or len(out)<len(want)*.8: sys.exit('Too few companies could be read; keeping the previous file.')
-    with open(OUT,'w',encoding='utf8') as f: f.write(f"// Companies held by the investors on the site that have a short page. Money in millions of the currency named in u. Source: SEC EDGAR. Written by tools/more.py.\n// n name, c CIK, s sector, w where, g accounting rules, u currency, e year ends, r revenue, p net income, y latest annual report, l latest report\nconst MORE_AT = '{today}';\nconst MORE = {{\n"+',\n'.join(json.dumps(t)+':'+json.dumps(x,ensure_ascii=False,separators=(',',':')) for t,x in sorted(out.items()))+'\n};\n')
+    with open(OUT,'w',encoding='utf8') as f: f.write(f"{HEAD}\n// n name, c CIK, s sector, w where, g accounting rules, u currency, e year ends, r revenue, p net income, y latest annual report, l latest report\nconst MORE_AT = '{today}';\nconst MORE = {{\n"+',\n'.join(json.dumps(t)+':'+json.dumps(x,ensure_ascii=False,separators=(',',':')) for t,x in sorted(out.items()))+'\n};\n')
 if __name__=='__main__': main()
