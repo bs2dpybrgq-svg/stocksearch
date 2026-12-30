@@ -88,3 +88,5 @@
 /* a table of years on a narrow screen: the names stay in place while the years move */
 @media(max-width:700px){.cp .yrs table{font-size:14px}.yrs :is(th,td){padding-inline:6px}.yrs tr>:first-child{position:sticky;inset-inline-start:0;z-index:1;width:106px;min-width:106px;max-width:106px;white-space:normal;padding-inline:0 8px;background:var(--bg);box-shadow:1px 0 var(--ln)}[dir=rtl] .yrs tr>:first-child{box-shadow:-1px 0 var(--ln)}
 .yrs tbody tr:hover>:first-child{background:var(--sf)}.yrs .q{position:absolute;margin-inline-start:4px}.yrs .cn{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.yrs .cn>*{justify-self:start}.yrs .cn span{white-space:normal;font-size:13px;line-height:1.3}}
+
+.rvt .vw{margin:4px 0 10px;max-width:100%;overflow-x:auto;scrollbar-width:none}.rvt .vw button{flex:none;white-space:nowrap}.rvp[hidden]{display:none}@media(min-width:1101px){.rvt .shr{min-height:280px}}

@@ -36,19 +36,21 @@ const sw=(k,n,on)=>`<button type="button" class="st-s" role="switch" data-sw="${
 const sec=(t,d,h)=>`<section class="st-g"><header><h2>${t}</h2>${d?`<p>${d}</p>`:''}</header><div>${h}</div></section>`;
 /* a small window of the site itself, in the colours it will have */
 const win=m=>`<span class="st-v" data-m="${m}" aria-hidden="true"><i class="v1"></i><b>${L('חיפוש אחד.','One search.')}</b><i class="v2"></i><i class="v3"></i></span>`;
-const page=me=>{const t0=store.get('th0','l'),C=S.consent,rec=store.get('rec',[]).length,on=!LOOK.still();
+const page=me=>{const t0=store.get('th0','l'),C=S.consent,rec=store.get('rec',[]).length+store.get('ts',[]).length,on=!LOOK.still();
  return `<div class="wrap page setp"><h1>${L('הגדרות','Settings')}</h1>
 ${sec(L('מראה','Look'),L('נשמר במכשיר הזה בלבד.','Kept on this device only.'),
  `<div class="st-t" role="group" aria-label="${L('מצב תצוגה','Theme')}">${[['l',L('בהיר','Light'),win('l')],['d',L('כהה','Dark'),win('d')],['s',L('כמו במכשיר','Match device'),win('d')+win('l')]].map(([v,n,w])=>`<button type="button" data-ac="th0" data-v="${v}" aria-pressed="${t0===v}"><span class="st-f">${w}</span><span class="st-n">${n}${ic('check',17)}</span></button>`).join('')}</div>
 <div class="st-cw"><h3 id="pcl">${L('צבע הרקע במצב כהה','Background colour in the dark theme')}</h3><div class="st-p" role="group" aria-labelledby="pcl">${LOOK.papers.map(p=>`<button type="button" data-ac="lk" data-v="${p}" data-pp="${p}" aria-pressed="${LOOK.paper()===p}">${rosette(p,{rings:2})}<span>${PN()[p]}</span></button>`).join('')}</div></div>`
- +row(L('תנועה','Movement'),L('הרקע והכדור בדף הבית זזים. כשזה כבוי הם עומדים, ועדיין אפשר לסובב את הכדור.','The background and the globe on the home page move. When this is off they stand still, and you can still turn the globe.'),`<span class="st-m" aria-hidden="true"><svg viewBox="0 0 96 28">${[8,14,20].map(y=>`<path d="M-48 ${y}q12-9 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/>`).join('')}</svg></span>`+sw('mo',L('תנועה','Movement'),on)))}
+ +row(L('תנועה','Movement'),L('הרקע והכדור בדף הבית זזים. כשזה כבוי הם עומדים, ועדיין אפשר לסובב את הכדור.','The background and the globe on the home page move. When this is off they stand still, and you can still turn the globe.'),`<span class="st-m" aria-hidden="true"><svg viewBox="0 0 96 28">${[8,14,20].map(y=>`<path d="M-48 ${y}q12-9 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/>`).join('')}</svg></span>`+sw('mo',L('תנועה','Movement'),on))
+ +row(L('הקווים מגיבים לעכבר','Lines follow the mouse'),L('בדף הבית הקווים ברקע נוטים בעדינות סביב העכבר.','On the home page the lines behind lean gently around the pointer.'),`<span class="st-m st-mm" aria-hidden="true"><svg viewBox="0 0 96 28"><path d="M0 9c30 0 36-7 48-7s18 7 48 7M0 17c30 0 36-8 48-8s18 8 48 8M0 25c30 0 36-6 48-6s18 6 48 6"/></svg></span>`+sw('ml',L('הקווים מגיבים לעכבר','Lines follow the mouse'),LOOK.mouse()),'pc')
+ +`<div class="st-cv pc"><h3 id="nvl">${L('ניווט במחשב','Getting around on a computer')}</h3><p>${L('סרגל קבוע למעלה, או תפריט שנפתח מהצד כמו בטלפון ומשאיר את כל המסך לתוכן.','A bar that stays at the top, or a menu that opens from the side as on a phone and leaves the whole screen to the page.')}</p><div class="st-nv" role="group" aria-labelledby="nvl">${[['b',L('סרגל עליון','Top bar')],['m',L('תפריט צד','Side menu')]].map(([v,n])=>`<button type="button" data-ac="nv" data-v="${v}" aria-pressed="${(LOOK.menu()?'m':'b')===v}"><span class="nv-${v}" aria-hidden="true"><i></i><i></i><i></i><i></i><u></u></span><b>${n}${ic('check',17)}</b></button>`).join('')}</div></div>`)}
 ${sec(L('שימוש באתר','Using the site'),'',
  row(L('שפה','Language'),'',`<button type="button" class="btn" data-go="lang">${ic('globe',18)}<span translate="no">${esc($('#lang span')?.textContent||L('עברית','English'))}</span></button>`)
  +row(L('רשימות של חברות','Lists of companies'),L('כך ייפתחו הדוחות האחרונים ורשימות נוספות.','How the latest reports and similar lists open.'),S.tog())
  +row(L('תחומי העניין שלך','Your interests'),L('לפיהם נבחרות החדשות בעמוד החדשות.','They decide which news you see first.'),`<button type="button" class="btn" id="oq">${store.get('pr',null)?L('שנה תשובות','Change answers'):L('ענה על 4 שאלות','Answer 4 questions')}</button>`))}
 ${sec(L('פרטיות','Privacy'),`<a href="#privacy">${L('מה האתר שומר','What the site keeps')}</a>`,
  (C?row(L('סטטיסטיקת ביקורים','Visit statistics'),L('ספירת עמודים וזמן, עם מספר אקראי במקום שם.','Pages and time, with a random number instead of a name.'),sw('cs',L('סטטיסטיקת ביקורים','Visit statistics'),C.get())):'')
- +row(L('חברות שראית לאחרונה','Recently viewed companies'),'',`<button type="button" class="btn" id="cr" ${rec?'':'disabled'}>${rec?L('נקה','Clear'):L('הרשימה ריקה','The list is empty')}</button>`))}
+ +row(L('חברות שראית לאחרונה','Recently viewed companies'),L('לפיהן נבחרות ההצעות בחיפוש.','They decide what the search suggests.'),`<button type="button" class="btn" id="cr" ${rec?'':'disabled'}>${rec?L('נקה','Clear'):L('הרשימה ריקה','The list is empty')}</button>`))}
 <p class="st-e">${me?L('מייל, סיסמה והמידע ששמרת נמצאים ב','Your email, password and saved work are in '):L('רוצה שהרשימות שלך יעברו איתך בין מכשירים? ','Want your lists on every device? ')}<a href="#account">${me?L('חשבון','your account'):L('פתח חשבון בחינם','Open a free account')}</a>.</p></div>`};
 /* the rows of the account page that deal with signing in and with the visitor's own data */
 const own=o=>{const u=o.user,P=u.app_metadata?.providers||[u.app_metadata?.provider||'email'],mail=P.includes('email'),out=P.filter(p=>p!=='email').map(p=>p[0].toUpperCase()+p.slice(1));
@@ -60,11 +62,11 @@ const mark=(k,v)=>$$(`.setp [data-ac="${k}"]`).forEach(x=>x.setAttribute('aria-p
 const wire=o=>{
  $$('.setp [data-ac]').forEach(b=>b.onclick=e=>{const k=b.dataset.ac,v=b.dataset.v;if(b.getAttribute('aria-pressed')==='true')return;const r=b.getBoundingClientRect();
   /* the new colours open from the picture that was pressed */
-  (ext.veil||((x,y,f)=>f()))(r.left+r.width/2,r.top+r.height/2,()=>{if(k==='lk')LOOK.setPaper(v);else{store.set(k,v);S.reTheme()}mark(k,v)})});
- $$('[data-sw]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);b.dataset.sw==='mo'?LOOK.setStill(!on):S.consent.set(on)});
+  (ext.veil||((x,y,f)=>f()))(r.left+r.width/2,r.top+r.height/2,()=>{if(k==='lk')LOOK.setPaper(v);else if(k==='nv')LOOK.setMenu(v==='m');else{store.set(k,v);S.reTheme()}mark(k,v)})});
+ $$('[data-sw]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);b.dataset.sw==='mo'?LOOK.setStill(!on):b.dataset.sw==='ml'?LOOK.setMouse(on):S.consent.set(on)});
  $$('[data-go=lang]').forEach(b=>b.onclick=()=>$('#lang').click());
  if($('#oq'))$('#oq').onclick=()=>ext.onboard();
- if($('#cr'))$('#cr').onclick=e=>{store.set('rec',[]);e.target.disabled=true;e.target.textContent=L('נוקה','Cleared')};
+ if($('#cr'))$('#cr').onclick=e=>{store.set('rec',[]);store.set('ts',[]);e.target.disabled=true;e.target.textContent=L('נוקה','Cleared')};
  if(!o)return;const say=(q,t,bad)=>{const m=$(q);if(m){m.textContent=t;m.className='sm '+(bad?'dn':'up')}};
  const cp=$('#cp');if(cp){const f=$('#cpf');cp.onclick=()=>{f.hidden=!f.hidden;cp.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('#cp1').focus()};
   f.onsubmit=async e=>{e.preventDefault();const b=$('button',f);b.disabled=true;const {error}=await o.sb.auth.updateUser({password:$('#cp1').value});b.disabled=false;if(!error)f.reset();say('#cpm',error?o.msg(error):L('הסיסמה הוחלפה.','Your password was changed.'),error)}}

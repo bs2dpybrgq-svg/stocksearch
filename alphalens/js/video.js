@@ -50,9 +50,9 @@ const card=i=>{const v=V[i],x=at(i);return `<li><a href="#video-${i}" data-v="${
 let pick='';
 pages['learn-videos']=()=>{const going=ids.filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2]),f=going[0]||ids.find(i=>!at(i))||'1',v=V[f],x=at(f);
  S.lp('learn-videos',`<section class="vhero k-${v[3]}"><a href="#video-${f}" data-v="${f}" aria-label="${esc(L(...v[5]))}">${cover(f,1)}</a><div><p>${x&&!x[1]?L('ממשיכים מאיפה שעצרת','Pick up where you stopped'):L('כדאי להתחיל כאן','A good place to start')}</p><h2>${L(...v[5])}</h2><p>${L(...v[6])}</p><a class="btn main" href="#video-${f}" data-v="${f}">${x&&!x[1]?`${L('המשך מ־','Continue from ')}<bdi dir="ltr">${T(x[0])}</bdi>`:L('נגן','Play')}</a></div></section>
- ${going.length>1?`<section class="vrow"><h2>${L('ממשיכים לצפות','Continue watching')}</h2><ul>${going.slice(1).map(card).join('')}</ul></section>`:''}
+ ${going.length>1?`<section class="vrow rail"><h2>${L('ממשיכים לצפות','Continue watching')}</h2><ul>${going.slice(1).map(card).join('')}</ul></section>`:''}
  <div class="vchips" role="group" aria-label="${L('קטגוריות','Categories')}">${[['',L('הכול','All')],...CAT()].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===pick}">${n}</button>`).join('')}</div>
- ${CAT().map(([k,n])=>{const I=ids.filter(i=>V[i][3]===k);return `<section class="vrow" data-c="${k}" ${pick&&pick!==k?'hidden':''}><h2>${n}</h2><ul>${I.map(card).join('')}</ul></section>`}).join('')}
+ ${CAT().map(([k,n])=>{const I=ids.filter(i=>V[i][3]===k);return `<section class="vrow rail" data-c="${k}" ${pick&&pick!==k?'hidden':''}><h2>${n}</h2><ul>${I.map(card).join('')}</ul></section>`}).join('')}
  <p class="src">${L('הסרטונים באנגלית, מהערוצים שמופיעים ליד כל אחד, ומתנגנים כאן דרך YouTube. ציירנו את הכריכות בעצמנו. הדעות הן של היוצרים, ואינן ייעוץ השקעות.','The videos are in English, from the channels named beside them, and play here through YouTube. We drew the covers ourselves. The views are those of their makers and are not investment advice.')}</p>`,
  ()=>$$('[data-k]').forEach(b=>b.onclick=()=>{pick=b.dataset.k;$$('[data-k]').forEach(o=>o.setAttribute('aria-pressed',o===b));$$('[data-c]').forEach(s=>s.hidden=!!pick&&s.dataset.c!==pick);document.querySelector('.vrow[data-c]')?.parentElement.classList.toggle('one',!!pick)}))};
 

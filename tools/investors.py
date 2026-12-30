@@ -20,16 +20,22 @@ def key(n):
 HELD=json.load(open(os.path.join(HERE,'held.json'),encoding='utf8')); ALIAS={key(n):t for n,t in HELD['names'].items()}
 # index funds and other baskets are not companies, so they are counted and left out of the list
 FUND=re.compile(r'\b(ISHARES|SPDR|VANGUARD|PROSHARES|DIREXION|WISDOMTREE|VANECK|ETFS?|INVESCO (QQQ|EXCHANGE|EXCH|DB)|SELECT SECTOR|GLOBAL X|FIRST TR(UST)? EXCH|INDEX F(UN)?DS?|S&P 500|GRAYSCALE)\b|^SPDR|GOLD TR(UST)?$')
-# shares of the investor's own firm are not an investment it chose, and would make every other holding look small
-OWN={'2026053':{'PS','PSUS'}}
+# What is an investor's own is not an investment it chose, and would make every other holding look small: its own firm, a fund it manages, and companies it controls (more than half of the shares).
+# Pershing Square: the firm and its fund. Icahn: Icahn Enterprises, and CVR Energy with CVR Partners, which it controls. Oaktree: the lender it manages. Elliott: Triple Flag, 64.8% (Form 6-K, March 2026).
+OWN={'2026053':{'PS','PSUS'},'921669':{'IEP','CVI','UAN'},'949509':{'OCSL'},'1791786':{'TFPM'}}
+OWNN={'921669':r'^ICAHN ENTERPRISES|^CVR (ENERGY|PARTNERS)','2026053':r'^PERSHING SQUARE','949509':r'^OAKTREE SPECIALTY','1791786':r'^TRIPLE FLAG','1697748':r'\bARK\b','813917':r'\bOAKMARK\b','1112520':r'^AKRE FOCUS'}
 # a warrant or a preferred share has its own price, so it is never added to the ordinary shares of the company
 def kind(d):
     c=d.get('titleOfClass','').upper()
     return d.get('putCall','') or ('Note' if d.get('sshPrnamtType')=='PRN' else 'Warrant' if re.search(r'\*W EXP|\bWTS?\b|WARRANT',c) else 'Pref' if re.search(r'\bPFD\b|\bPREF|DEP SHS RP|DEPOSITARY SH.*(PFD|PREF)|%.*(CONV|CUM)',c) else '')
 def own(i):
-    """Takes those shares out of the list and out of the total the percentages are worked out from."""
-    T=OWN.get(i['cik'],()); O=[x for x in i['h'] if x[1] in T]
-    if O: i['h']=[x for x in i['h'] if x[1] not in T]; v=round(sum(x[2] for x in O),1); i['o']=[len(O),v]; i['v']=round(i['v']-v,1); i['n']-=len(O)
+    """Takes what is the investor's own, and the options, out of the list and out of the total the percentages are worked out from.
+    An option is reported at the value of the shares behind it, which nobody paid, so it gets a list of its own (p). o: number, value and names of what is left out."""
+    T=OWN.get(i['cik'],()); O=[x for x in i['h'] if x[1] in T or i['cik'] in OWNN and re.search(OWNN[i['cik']],x[0].upper())]; P=[x for x in i['h'] if x[5] in ('Put','Call') and x not in O]
+    i['h']=[x for x in i['h'] if x not in O and x not in P]
+    if O: a=i.get('o') or [0,0,[]]; i['o']=[a[0]+len(O),round(a[1]+sum(x[2] for x in O),1),(a[2] if len(a)>2 else [])+[x[1] or x[0] for x in O]]
+    if P: i['p']=P
+    i['v']=round(i['v']-sum(x[2] for x in O+P),1); i['n']-=len(O)+len(P)
     return i
 def fund(n,cu=''): return cu=='78462F103' or bool(FUND.search(n.upper()))
 def table(cik,acc):
@@ -46,11 +52,11 @@ def table(cik,acc):
         k=(d['cusip'].upper(),kind(d));   # bonds that can become shares are listed by their face amount, so they get a row of their own
         r=o.setdefault(k,[html.unescape(d['nameOfIssuer']),0,0,d.get('titleOfClass','')]); r[1]+=float(d['value']); r[2]+=float(d['sshPrnamt'])
     return o
-def merge(L):
-    """Share classes of one company become one row."""
+def merge(L,cik=lambda t:t):
+    """Share classes of one company become one row, under the ticker of the largest one. Ownership of Berkshire's A shares was turned into B shares before this (1 to 1,500)."""
     M={}
     for x in L:
-        k=(x[1],x[5]) if x[1] else len(M); y=M.get(k)
+        k=(cik(x[1]),x[5]) if x[1] else len(M); y=M.get(k)
         if y: y[2]=round(y[2]+x[2],1); y[3]+=x[3]; y[4]+=x[4]
         else: M[k]=x
     return sorted(M.values(),key=lambda x:-x[2])
@@ -61,7 +67,8 @@ def main():
     for x in tick.values(): names.setdefault(key(x['title']),x['ticker'])
     for t,(_,n) in HELD['more'].items(): names[key(n)]=t
     for l in rows: p=l.split('|'); names[key(p[1])]=p[0]
-    names.update(ALIAS)
+    names.update(ALIAS); sec={l.split('|')[0]:l.split('|')[2].lstrip('0') for l in rows}; sec.setdefault('GOOG',sec.get('GOOGL'))
+    same=lambda t:sec.get(t) or (str(cik_of[t][0]) if t in cik_of else t)      # one company, whatever the class of its shares
     out=[]; keys=sorted(names)
     def find(n):
         k=key(n)
@@ -79,9 +86,11 @@ def main():
                 if t in known: x[1]=t; print(x[0],'->',t)
             F=[x for x in i['h'] if fund(x[0])]; i['h']=[x for x in i['h'] if not fund(x[0])]; i['x']=[x for x in i['x'] if not fund(x[0])]
             if F: i['f']=[len(F),round(sum(x[2] for x in F),1)]; i['n']-=len(F)
-            n=len(i['h']); i['h']=merge(i['h']); i['n']-=n-len(i['h']); held={x[1] for x in i['h']}; i['x']=[x for x in i['x'] if not x[1] or x[1] not in held]; own(i)
+            n=len(i['h']); i['h']=merge(i['h'],same)[:]; i['n']-=n-len(i['h']);
+            for x in i['h']: x[1]='GOOGL' if x[1]=='GOOG' else x[1]
+            held={x[1] for x in i['h']}; i['x']=[x for x in i['x'] if not x[1] or x[1] not in held]; own(i)
         json.dump(d,open(OUT,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return
-    saved=json.load(open(OUT,encoding='utf8')) if os.path.exists(OUT) else {}; fresh=saved.get('m')==6 and '--all' not in sys.argv      # m: version of the matching rules; an older file is read again in full
+    saved=json.load(open(OUT,encoding='utf8')) if os.path.exists(OUT) else {}; fresh=saved.get('m')==7 and '--all' not in sys.argv      # m: version of the matching rules; an older file is read again in full
     old={x['cik']:x for x in saved.get('i',[])}
     for cik,who,firm in WHO:
         try:
@@ -95,21 +104,24 @@ def main():
                 u=sorted(v[1]/v[2] for v in T.values() if v[2]); 
                 if u and u[len(u)//2]<1:
                     for v in T.values(): v[1]*=1000
-            tot=sum(v[1] for v in now.values()); L=[]; was={}; F=[v[1] for (cu,_),v in now.items() if fund(v[0],cu)]
+            for T in(now,prev or {}):            # one A share of Berkshire is 1,500 B shares
+                for (cu,_),v in T.items():
+                    if cu=='084670108': v[2]*=1500
+            opt=[v[1] for (cu,pc),v in now.items() if fund(v[0],cu) and pc in('Put','Call')]; tot=sum(v[1] for v in now.values())-sum(opt); L=[]; was={}; F=[v[1] for (cu,pc),v in now.items() if fund(v[0],cu) and pc not in('Put','Call')]
             for (cu,pc),v in (prev or {}).items():       # a company whose CUSIP changed was still held before
                 if (cu,pc) not in now and find(v[0]): was.setdefault((find(v[0]),pc),v)
             for (cu,pc),(n,v,s,cl) in sorted(now.items(),key=lambda x:-x[1][1]):
                 if fund(n,cu): continue
-                t='GOOGL' if cu=='02079K305' else 'GOOG' if cu=='02079K107' else 'BRK-B' if cu=='084670702' else 'GOOGL' if find(n)=='GOOG' else find(n)
+                t='BRK-B' if cu in('084670702','084670108') else 'GOOGL' if cu in('02079K305','02079K107') or find(n)=='GOOG' else find(n)
                 if t and t not in known and t in cik_of: need[t]=cik_of[t]      # tools/more.py reads these next
                 a=(prev or {}).get((cu,pc)) or was.get((t,pc)); L.append([n,t or '',round(v/1e6,1),round(s),round(a[2]) if a else 0,pc])
-            gone=[[a[0],find(a[0]) if find(a[0]) in known else ''] for k,a in (prev or {}).items() if k not in now and not fund(a[0],k[0])]; L=merge(L); held={x[1] for x in L}; gone=[x for x in gone if not x[1] or x[1] not in held]
+            gone=[[a[0],find(a[0]) if find(a[0]) in known else ''] for k,a in (prev or {}).items() if k not in now and not fund(a[0],k[0])]; L=merge(L,same); held={x[1] for x in L}; gone=[x for x in gone if not x[1] or x[1] not in held]
             other=sum(t in('13F-NT',) and d>H[0][1] for t,d in zip(f['form'],f['filingDate']))
-            out.append(own({'cik':cik,'who':who,'firm':firm,'sec':r['name'],'acc':H[0][2],'q':H[0][0],'d':H[0][1],'pq':H[1][0] if len(H)>1 else '','v':round(tot/1e6,1),'n':len(L),'h':L[:400],'x':gone[:60],'nt':bool(other),**({'f':[len(F),round(sum(F)/1e6,1)]} if F else {})}))
+            out.append(own({'cik':cik,'who':who,'firm':firm,'sec':r['name'],'acc':H[0][2],'q':H[0][0],'d':H[0][1],'pq':H[1][0] if len(H)>1 else '','v':round(tot/1e6,1),'n':len(L),'h':L[:400],'x':gone[:60],'nt':bool(other),**({'f':[len(F),round(sum(F)/1e6,1)]} if F else {}),**({'fo':[len(opt),round(sum(opt)/1e6,1)]} if opt else {})}))
             print(who,'|',r['name'],H[0],len(L),round(tot/1e9,1),'B matched',sum(bool(x[1]) for x in L[:20]),'/20',[x[0] for x in L[:5]])
         except Exception as e:
             print(who,'failed',type(e).__name__,e)
             if cik in old: out.append(old[cik])
     if len(out)<len(WHO)*.6: sys.exit('Too few investors could be read; keeping the previous file.')
-    with open(OUT,'w',encoding='utf8') as f: json.dump({'m':6,'need':need or saved.get('need',{}),'i':out},f,ensure_ascii=False,separators=(',',':'))
+    with open(OUT,'w',encoding='utf8') as f: json.dump({'m':7,'need':need or saved.get('need',{}),'i':out},f,ensure_ascii=False,separators=(',',':'))
 if __name__=='__main__': main()
