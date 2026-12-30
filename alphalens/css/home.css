@@ -1,7 +1,7 @@
 /* The home page. Colours and type come from site.css; the circles are drawn in js/home.js */
 #sky{touch-action:pan-y;user-select:none;-webkit-user-select:none}#sky:focus-visible{outline-offset:-6px}
 .uni-n p b{color:var(--ac)}.on-map .uni-n p b{display:none}
-.uni{position:relative;height:440vh}
+.uni{position:relative;height:340vh}
 .uni-s{position:sticky;top:var(--hh,61px);height:calc(100dvh - var(--hh,61px));overflow:hidden}
 .uni canvas{position:absolute;inset:0 auto auto 0;width:100%;touch-action:pan-y}
 .uni-m{position:absolute;inset:0;pointer-events:none;color:var(--mu);font-size:13px;line-height:1.35}
