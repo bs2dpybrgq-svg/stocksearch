@@ -1,16 +1,22 @@
 /* The side menu of phones (js/menu.js). It takes the place of the row of links in the top bar, which did not fit. */
 #mnu{display:none}
 @media(max-width:900px){
+/* rows that moved into the menu. The part that is open stays, as a plain title */
+.cp .side,.sc-h>.seg,.tabs a:not([aria-current]),.tabs a[href="#learn"]{display:none}.tabs{border:0}.tabs a[aria-current]{min-height:0;padding:0;box-shadow:none;pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);white-space:normal}
+.my .sc-h>.seg{display:block;padding:0;border:0;background:none}.my .sc-h>.seg a:not([aria-current]),.my .sc-h>.seg i{display:none}.my .sc-h>.seg a[aria-current]{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--tx);pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);text-align:start}
 .top nav{display:none}.top .wrap{padding-inline-start:46px}.top .find{margin-inline-start:-30px;flex-basis:calc(100% + 30px)}html{scroll-padding-top:120px}
 #mnu{--w:min(300px,calc(100vw - 72px));--d:-1;display:block}[dir=rtl] #mnu{--d:1}
 .mn-b{position:fixed;inset:0;z-index:47;background:#0009;opacity:0;visibility:hidden;touch-action:none}
 .mn-p{position:fixed;inset-block:0;inset-inline-start:0;z-index:48;width:var(--w);transform:translateX(calc(var(--d)*100%))}
 #mnn{display:flex;flex-direction:column;height:100%;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-inline-end:1px solid var(--ln);background:var(--sf);visibility:hidden}
 .mn-t{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:8px;padding-inline:12px;font-size:17px}[dir=rtl] .mn-t{justify-content:flex-end}.mn-t svg{color:var(--cy)}
-#mnn ul{display:grid;gap:2px}
-#mnn :is(a,#mnl){display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding-inline:12px;border-radius:10px;color:var(--tx);font-size:16px;font-weight:500;text-align:start}
-#mnn :is(a,#mnl) svg{flex:none;color:var(--mu)}#mnn a:hover{text-decoration:none}#mnn :is(a,#mnl):active{background:var(--up2)}
+#mnn ul{display:grid;gap:2px}#mnn>ul{margin-bottom:16px}
+#mnn :is(a,button){display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding-inline:12px;border-radius:10px;color:var(--tx);font-size:16px;font-weight:500;text-align:start}
+#mnn :is(a,button) svg{flex:none;color:var(--mu)}#mnn a:hover{text-decoration:none}#mnn :is(a,button):active{background:var(--up2)}
 #mnn a[aria-current]{background:var(--up2);box-shadow:inset 3px 0 var(--ac)}[dir=rtl] #mnn a[aria-current]{box-shadow:inset -3px 0 var(--ac)}#mnn a[aria-current] svg{color:var(--ac)}
+/* the parts of a section */
+#mnn .mn-g>button svg:last-child{margin-inline-start:auto;transition:transform .2s var(--ez)}#mnn .mn-g>button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}#mnn .mn-g.at>button svg:first-child{color:var(--ac)}
+#mnn .mn-g>div{margin-inline-start:22px;padding-block:2px 10px;padding-inline-start:10px;border-inline-start:1px solid var(--ln2)}#mnn .mn-g>div p{padding:12px 12px 2px;font-size:13px;color:var(--mu)}#mnn .mn-g>div a{min-height:44px;font-size:15px}#mnn .mn-g>div i{margin-inline-start:auto;font-style:normal;font-size:13px;color:var(--mu)}
 #mnl{margin-top:auto;border-top:1px solid var(--ln);border-radius:0!important}
 /* the arrow sits in the top bar, so it never covers the page */
 #mnb{position:absolute;top:9px;inset-inline-start:100%;display:grid;place-items:center;width:34px;height:42px;border-start-end-radius:12px;border-end-end-radius:12px;background:var(--ac);color:var(--bg);touch-action:manipulation}
@@ -20,5 +26,5 @@ html:has(.top .find) #mnb{top:4px}#mnb::after{content:"";position:absolute;inset
 html.mn-on{overflow:hidden}
 :is(.reading,.watching,.walled) #mnu{display:none}}
 @media(max-width:900px) and (prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb svg{transition:transform .28s var(--ez)}}
-@media(max-width:900px) and (max-height:560px){#mnn :is(a,#mnl){min-height:44px}}
+@media(max-width:900px) and (max-height:560px){#mnn :is(a,button){min-height:44px}}
 @media print{#mnu{display:none}}

@@ -34,7 +34,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
 | `look.js` | loaded first: dark or light, the colour of the background, movement, and the engraved lines behind every page (WebGL, one canvas for the whole site) |
-| `menu.js` | the side menu of phones and tablets (up to 900px), opened and closed by the arrow in the top bar. Wide screens keep the row of links in `app.js`; a new page goes into both lists. Its styles are in `css/menu.css` |
+| `menu.js` | the side menu of phones and tablets (up to 900px), opened and closed by the arrow in the top bar. Sections with parts (`S.parts`, and the list of a company page) open inside it, and their rows are hidden on phones. Wide screens keep the row of links in `app.js`; a new page goes into both lists. Its styles are in `css/menu.css` |
 | `settings.js` | the settings, first on `#settings` and after the account on `#account` (one page, two orders). Its styles are in `css/account.css` |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 

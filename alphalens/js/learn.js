@@ -55,6 +55,7 @@ const MIX=[[1,0,2],[0,2,1],[2,1,0],[1,2,0],[0,1,2],[2,0,1],[1,0,2],[0,2,1],[2,0,
 /* ---------- the frame of the learning area ---------- */
 const done=()=>store.get('ln',[]);
 const TABS=[['learn',()=>L('ראשי','Overview')],['learn-books',()=>L('ספרים','Books')],['learn-videos',()=>L('סרטונים','Videos')],['learn-tips',()=>L('כללי אצבע','Rules of thumb')],['learn-terms',()=>L('מילון','Glossary')]];
+S.parts={...S.parts,learn:()=>TABS.map(([h,n])=>[h,n()])};
 const nav=id=>`<nav class="tabs" aria-label="${L('חלקים','Sections')}">${TABS.map(([h,n])=>`<a href="#${h}" ${h===id?'aria-current="page"':''}>${n()}</a>`).join('')}</nav>`;
 S.lp=(id,html,on)=>S.page('learn',L('לימוד','Learn'),`${nav(id)}${html}`,on); /* also used by library.js and video.js */
 const frame=(id,html)=>{S.setCur();S.frame('learn',`<div class="wrap page ln"><h1 class="${id==='learn'?'vh':''}">${L('לימוד','Learn')}</h1>${nav(id)}${html}</div>`)};
