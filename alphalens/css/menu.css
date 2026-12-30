@@ -1,0 +1,24 @@
+/* The side menu of phones (js/menu.js). It takes the place of the row of links in the top bar, which did not fit. */
+#mnu{display:none}
+@media(max-width:900px){
+.top nav{display:none}.top .wrap{padding-inline-start:46px}.top .find{margin-inline-start:-30px;flex-basis:calc(100% + 30px)}html{scroll-padding-top:120px}
+#mnu{--w:min(300px,calc(100vw - 72px));--d:-1;display:block}[dir=rtl] #mnu{--d:1}
+.mn-b{position:fixed;inset:0;z-index:47;background:#0009;opacity:0;visibility:hidden;touch-action:none}
+.mn-p{position:fixed;inset-block:0;inset-inline-start:0;z-index:48;width:var(--w);transform:translateX(calc(var(--d)*100%))}
+#mnn{display:flex;flex-direction:column;height:100%;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-inline-end:1px solid var(--ln);background:var(--sf);visibility:hidden}
+.mn-t{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:8px;padding-inline:12px;font-size:17px}[dir=rtl] .mn-t{justify-content:flex-end}.mn-t svg{color:var(--cy)}
+#mnn ul{display:grid;gap:2px}
+#mnn :is(a,#mnl){display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding-inline:12px;border-radius:10px;color:var(--tx);font-size:16px;font-weight:500;text-align:start}
+#mnn :is(a,#mnl) svg{flex:none;color:var(--mu)}#mnn a:hover{text-decoration:none}#mnn :is(a,#mnl):active{background:var(--up2)}
+#mnn a[aria-current]{background:var(--up2);box-shadow:inset 3px 0 var(--ac)}[dir=rtl] #mnn a[aria-current]{box-shadow:inset -3px 0 var(--ac)}#mnn a[aria-current] svg{color:var(--ac)}
+#mnl{margin-top:auto;border-top:1px solid var(--ln);border-radius:0!important}
+/* the arrow sits in the top bar, so it never covers the page */
+#mnb{position:absolute;top:9px;inset-inline-start:100%;display:grid;place-items:center;width:34px;height:42px;border-start-end-radius:12px;border-end-end-radius:12px;background:var(--ac);color:var(--bg);touch-action:manipulation}
+html:has(.top .find) #mnb{top:4px}#mnb::after{content:"";position:absolute;inset-block:-6px;inset-inline:0 -8px}#mnb:focus-visible{outline-offset:-4px;outline-color:var(--bg)}
+#mnb svg{transform:scaleX(calc(var(--d)*-1))}#mnu.on #mnb svg{transform:scaleX(var(--d))}
+#mnu.on .mn-p{transform:none;box-shadow:0 0 50px #0009}#mnu.on .mn-b{opacity:1;visibility:visible}#mnu.on #mnn{visibility:visible}
+html.mn-on{overflow:hidden}
+:is(.reading,.watching,.walled) #mnu{display:none}}
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb svg{transition:transform .28s var(--ez)}}
+@media(max-width:900px) and (max-height:560px){#mnn :is(a,#mnl){min-height:44px}}
+@media print{#mnu{display:none}}

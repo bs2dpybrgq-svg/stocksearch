@@ -1,4 +1,4 @@
-// The settings on the account page. account.js decides who is signed in; this file draws the page and saves the choices.
+// The settings, at the top of #settings and further down on #account. account.js decides who is signed in; this file draws the page and saves the choices.
 (() => {
 const S=window.SS;if(!S||!S.accounts)return;
 const {L,$,$$,esc,store,ic}=S;
