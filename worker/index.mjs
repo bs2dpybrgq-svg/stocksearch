@@ -2,7 +2,10 @@
 // The answer is the normal site with the company's figures already written into it; the site's own code then takes over.
 // Also writes /stocks (all companies), /sitemap.xml and /robots.txt. Every other address is a static file and does not reach this code.
 const SECTORS = { tech: 'Technology and software', semi: 'Semiconductors', comm: 'Media and telecom', health: 'Healthcare', finance: 'Finance', consumer: 'Consumer and retail', industry: 'Industrials', energy: 'Energy and utilities', materials: 'Materials', real: 'Real estate' };
-const TEXT = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY' };
+const TEXT = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
+  /* the same three lines as in alphalens/_headers, which does not reach the pages made here */
+  'strict-transport-security': 'max-age=31536000', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=()',
+  'content-security-policy': "default-src 'self'; script-src 'self' https://s3.tradingview.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://thumb.wikimedia.org; font-src 'self'; connect-src 'self' https://wsbpbmfxcisquweithyn.supabase.co https://api.twelvedata.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = m => m == null ? '–' : (m < 0 ? '-' : '') + '$' + (a => a >= 1e6 ? (a / 1e6).toFixed(2) + 'T' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'B' : a.toFixed(a && a < 10 ? 1 : 0) + 'M')(Math.abs(m));
 const words = m => usd(m).replace(/T$/, ' trillion').replace(/B$/, ' billion').replace(/M$/, ' million');

@@ -57,6 +57,8 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 - `PARTNERS` in `alphalens/config.js` holds affiliate links. An empty value shows nothing.
 - `alphalens/js/account.js` adds sign-in and saved work, using Supabase. Public settings are in `alphalens/config.js`; empty values turn accounts off.
 - `supabase/migrations/` holds the database tables and access rules.
+- `alphalens/_headers` lists the only outside addresses the browser may load scripts, frames, pictures and data from (`Content-Security-Policy`). A new outside service has to be added there and in `worker/index.mjs`, or the browser blocks it. Code inside HTML attributes, such as `onclick="…"`, is blocked too.
+- New database tables and functions start closed. A migration has to grant access to each one.
 - Accounts stay off on the GitHub Pages address.
 - The Premium list (`premium_waitlist`) counts accounts that asked to hear when Premium opens. The admin page shows the totals.
 - The admin page (`#admin`) is open to users listed in the `admins` table. Add one in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '...';`
