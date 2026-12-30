@@ -11,6 +11,9 @@ General information only, not investment advice. Not affiliated with or endorsed
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
 - `tools/articles.py` finds articles about the companies in the open index of the [GDELT Project](https://www.gdeltproject.org/) and writes headline, site and link into `alphalens/articles.json`. It keeps two weeks, and only sites that can be read without a subscription (the list is at the top of the file).
 - `tools/more.py` writes `alphalens/more.js`: held companies that report once a year, by foreign rules, or without comparable quarters. `tools/logos.py` saves the icon of every company to `alphalens/logos/`. The web address comes from the company's own report (`tools/sites.json`) or from `tools/held.json`, which wins; to replace a wrong logo, write a better address there and delete the file.
+- `tools/flows.py` reads what every company spent on acquisitions and research, and its goodwill, from the SEC's public frames into `tools/flows.json`. `tools/finder.py` turns that and `alphalens/d/` into ten-year measures for the stock finder, `alphalens/finder.json`.
+- `tools/spy.py` works out the price of the SPY fund at the end of each quarter from Form 13F reports, `alphalens/spy.json`.
+- `tools/prices.py` and `tools/prices.c` read the last price of each company on the IEX exchange, once a trading day, into `alphalens/px.json` (its own run, `.github/workflows/prices.yml`, commit "Update share prices"). It fills in the price window of Valuation. The [terms of IEX](https://www.iex.io/legal/hist-data-terms) ask for their credit wherever these prices are shown: `iexBy()` in `app.js`.
 - `tools/exchanges.py` reads the US exchange of each company from Nasdaq's public symbol directory into `alphalens/ex.js`, so TradingView shows the right company.
 - `.github/workflows/update.yml` runs them every hour and deploys the site to GitHub Pages. It uses the repository secret `SEC_USER_AGENT` ("name contact"), which the SEC asks automated clients to send. It goes to the SEC only.
 
@@ -19,21 +22,29 @@ General information only, not investment advice. Not affiliated with or endorsed
 | File in `alphalens/js` | What it holds |
 |---|---|
 | `app.js` | layout, search, screener, company sections, charts, theme |
-| `company.js`, `about.js` | business model, history charts, cash flow, updates, two valuation methods, our short company summaries |
+| `company.js`, `about.js` | business model, history charts, cash flow, balance, ratios, updates, two valuation methods, our short company summaries. Analyst estimates (`P.estimates`) have a page too, hidden until `ESTIMATES[ticker]` holds data from a source that allows showing it |
+| `moat.js` | our own view of 53 large companies: four risks, the competitive advantage out of 10 and a few lines about the chief executive (Business model section). Other companies show nothing there. Update it when a chief executive changes |
+| `thesis.js` | the guide to writing an investment thesis, and the check of a written thesis against the figures of the site (fixed rules, not AI). The answer opens in the site helper |
 | `help.js` | explanations of terms and sections |
+| `portfolio.js` | the portfolio on My stocks: purchases, sales, dividends, average price, returns, and the same money in the S&P 500 (`spy.json`) |
+| `finder.js` | the stock finder: eight questions and a match score, from `finder.json` |
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
 | `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
+| `portrait.js` | the top of a company page: the skyline of every year (revenue, with the profit inside it), the plain questions, and the money flow of the Business model section. The styles of the whole company page are in `css/company.css` |
 | `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
 | `content.js` | the site helper (fixed rules, not AI) |
+| `who.js` | who each investor is and how they invest, shown when their name is clicked |
 | `invest.js` | the investor portfolios, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |
 | `library.js`, `books.js`, `quiz.js` | the library: covers of our own design, the reader, the text of the short books and their quizzes (loaded when opened) |
 | `video.js` | the videos: covers of our own design and a player page. YouTube is loaded only when a video is opened |
 | `plans.js` | the plans page: two weeks of real filings, both plans in detail, examples of what Premium sends, the list to join. It loads GSAP from `vendor/` for motion and works without it |
 | `premium.js` | the ways to the plans page: the sheet in the top bar, the band on the home page, a button on company pages and one line where filings are the subject |
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
-| `look.js` | loaded first: dark or light, the colour of the background, movement, and the engraved lines behind every page (WebGL, one canvas for the whole site) |
-| `settings.js` | the settings on the account page. Its styles are in `css/account.css` |
+| `look.js` | loaded first: light (the default) or dark, the colour of the background, movement, and the engraved lines behind every page (WebGL, one canvas for the whole site) |
+| `menu.js` | the side menu of phones and tablets (up to 900px), opened and closed by the arrow in the top bar. Sections with parts (`S.parts`, and the list of a company page) open inside it, and their rows are hidden on phones. Wide screens keep the row of links in `app.js`; a new page goes into both lists. Its styles are in `css/menu.css` |
+| `settings.js` | the gear in the top bar and its menu (`S.ext.gear`: Settings, Account, Take the tour), the page `#settings`, and the parts it shares with `#account`: the certificate, whose pattern is drawn from the account id, and the rows for email, password and download. Its styles are in `css/account.css` |
+| `tour.js` | the guided tour, always in English. Between two stops it walks through the site: a pencil presses the real link (`knob()` finds it, `walk()` goes there), the page opens and moves, and then the lights go down. Back, a second press of Next, and reduced motion change the page in the dark instead. `STOPS()` lists 38 stops in six chapters (Find, Understand, Value, Keep up, Learn, Premium): `c` chapter, `h` address, `q` what is lit (`+` means together, `\|` means the first one found), `m` what the pencil marks (`~` in front draws a line under it), `t` title, `p` text, `e:1` when the stop is also in the short tour, `at` the side of the words on a wide screen, `go` what the tour does there by itself. It is offered once on the home page (`ss-tour`), and starts again from the gear or the footer. While it runs `S.ext.touring` is on: nothing counts towards the sign-in window, and nothing is saved for the visitor. When a page changes, check its stop with `SS.tour.at(n)` in the console. Its styles are in `css/tour.css` |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 
 Run it locally:
@@ -57,12 +68,14 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 - `PARTNERS` in `alphalens/config.js` holds affiliate links. An empty value shows nothing.
 - `alphalens/js/account.js` adds sign-in and saved work, using Supabase. Public settings are in `alphalens/config.js`; empty values turn accounts off.
 - `supabase/migrations/` holds the database tables and access rules.
+- `alphalens/_headers` lists the only outside addresses the browser may load scripts, frames, pictures and data from (`Content-Security-Policy`). A new outside service has to be added there and in `worker/index.mjs`, or the browser blocks it. Code inside HTML attributes, such as `onclick="…"`, is blocked too.
+- New database tables and functions start closed. A migration has to grant access to each one.
 - Accounts stay off on the GitHub Pages address.
 - The Premium list (`premium_waitlist`) counts accounts that asked to hear when Premium opens. The admin page shows the totals.
-- The admin page (`#admin`) is open to users listed in the `admins` table. Add one in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '...';`
+- The admin page (`#admin`, `js/dash.js`) opens only for the confirmed email addresses in the `admin_emails` table (`supabase/migrations/20261230200000_admin_dashboard.sql`). The first ones are added in the Supabase SQL editor: `insert into public.admin_emails (email) values ('...');`. After that, admins add and remove people on the page itself. Never write the addresses in this repository, which is public.
 
 ### Sign-in first
 
-`SIGN_IN_FIRST` in `alphalens/config.js` decides who needs an account: `'site'` for every page except the home page and its search, `'company'` for company pages only, `false` for nobody. The home page, the account page and the legal pages are always open, and if the sign-in service does not answer, the site stays open. It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
+`SIGN_IN_FIRST` in `alphalens/config.js` decides who needs an account: `'site'` for every page except the home page and its search, `'company'` for company pages only, `false` for nobody. `FREE_LOOK` says how much a visitor sees first: 3 minutes or 5 pages, whichever ends first. Then the page blurs and the sign-in window opens over it. The count is kept in the visitor's browser only (`ss-look`). The home page, the account page and the legal pages are always open, and if the sign-in service does not answer, the site stays open. It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
 
 Sign-up by email needs an outside SMTP service in Supabase: the built-in one writes only to members of the Supabase team. Facebook appears by itself once it is switched on in Supabase.

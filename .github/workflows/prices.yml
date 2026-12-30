@@ -1,0 +1,26 @@
+name: Update share prices
+# Once a trading day: the last prices on the IEX exchange, which fill in the share price in Valuation (tools/prices.py). IEX publishes the file at about 06:30 UTC. A run that finds nothing new ends at once.
+on:
+  schedule:
+    - cron: '22 7,9,12 * * 2-6'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prices
+  cancel-in-progress: false
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with: { ref: main }
+      - name: Read the last trading day
+        run: python3 tools/prices.py
+      - name: Save the prices when there is a new day
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alphalens/px.json
+          git diff --cached --quiet || { git commit -m "Update share prices"; git pull --rebase; git push; }

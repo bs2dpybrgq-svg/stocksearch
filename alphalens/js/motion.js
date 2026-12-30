@@ -5,6 +5,9 @@
 const S=window.SS;if(!S)return;
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.36,1)',$$=(q,e=document)=>[...e.querySelectorAll(q)];
 const move=(e,from,o)=>e.animate([from,{opacity:1,transform:'none'}],{duration:500,easing:EASE,fill:'backwards',...o});
+/* new colours open as a circle from the point that was pressed */
+S.ext.veil=(x,y,f)=>{if(calm.matches||!document.startViewTransition)return f();const r=document.documentElement,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));r.classList.add('veil');
+ const t=document.startViewTransition(f);t.ready.then(()=>r.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:560,easing:'cubic-bezier(.77,0,.175,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});t.finished.finally(()=>r.classList.remove('veil'))};
 const seenIt=k=>{try{const v=sessionStorage.getItem(k);sessionStorage.setItem(k,'1');return !!v}catch{return true}};
 
 /* bars grow from their zero line. Those further down wait until they are on the screen */

@@ -1,8 +1,8 @@
 /* The home page. Colours and type come from site.css; the circles are drawn in js/home.js */
 #sky{touch-action:pan-y;user-select:none;-webkit-user-select:none}#sky:focus-visible{outline-offset:-6px}
 .uni-n p b{color:var(--ac)}.on-map .uni-n p b{display:none}
-.uni{position:relative;height:440vh}
-.uni-s{position:sticky;top:var(--hh,61px);height:calc(100dvh - var(--hh,61px));overflow:hidden}
+.uni{position:relative}
+.uni-s{position:relative;height:calc(100dvh - var(--hh,61px));overflow:hidden}
 .uni canvas{position:absolute;inset:0 auto auto 0;width:100%;touch-action:pan-y}
 .uni-m{position:absolute;inset:0;pointer-events:none;color:var(--mu);font-size:13px;line-height:1.35}
 .uni-g{position:absolute;inset:0;opacity:0}.uni-g p{text-shadow:0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg);position:absolute;translate:-50% 0;text-align:center;white-space:nowrap}.uni-g b{color:var(--tx);font-weight:600}.uni-g[data-g="1"] p{font-size:16px}.uni-g[data-g="2"] b{display:block;font-size:14px}.uni-g i{font-style:normal}
@@ -79,7 +79,7 @@ button.hmt{padding:0;font:inherit;text-align:start;cursor:pointer}button.hmt:hov
 @media(max-width:900px){#hmi{top:auto;bottom:76px;inset-inline-end:16px;translate:none}#hmi>button:first-child,#hmi ul{display:none}#hmi .hmi-m{display:grid}#hmi.open ul{display:block;padding-top:8px}#hmi.open li button{min-height:44px}#hmi:not(.open) li span{display:none}.hmg{margin-inline:-16px;border-inline:0;border-radius:0;padding-inline:16px}}
 
 @media(max-width:900px){
-.uni{height:400vh}.uni-c{inset:0 16px auto;width:auto;padding-top:20px;gap:12px;align-content:start}.uni h1{font-size:clamp(34px,10.8vw,56px);line-height:1}.uni h1 .w{display:none}.uni h2{font-size:clamp(28px,8vw,40px)}.uni-c>p{font-size:16px;line-height:1.5}
+.uni-c{inset:0 16px auto;width:auto;padding-top:20px;gap:12px;align-content:start}.uni h1{font-size:clamp(34px,10.8vw,56px);line-height:1}.uni h1 .w{display:none}.uni h2{font-size:clamp(28px,8vw,40px)}.uni-c>p{font-size:16px;line-height:1.5}
 .uni .find{margin:4px 0 0;order:0;flex-basis:auto}.uni .find input{height:56px;font-size:17px;padding-inline-start:50px}.uni .find>svg{inset-inline-start:18px}.uni .btn{padding-inline:18px}
 .uni-n{inset-inline:12px 76px;flex-direction:column;align-items:start;justify-content:end;gap:6px;padding-bottom:20px}.uni-n i,.uni-g[data-g="2"] i{display:none}.uni-n p{width:max-content;margin:0;white-space:nowrap;padding:2px 10px;border-radius:6px;background:var(--bg);font-size:12px}.uni-n>span{display:none}.uni-n button{padding-inline:12px;font-size:13px}
 .uni-g[data-g="1"] p{font-size:14px}.uni-g[data-g="2"]{font-size:11px}.uni-g[data-g="2"] b{font-size:11px;line-height:1.2}

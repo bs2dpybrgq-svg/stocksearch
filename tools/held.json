@@ -138,7 +138,7 @@
   "PERSHING SQUARE INC": "PS"
  },
  "logos": {
-  "F-949509": "oaktreecapital.com", "F-2026053": "pershingsquareholdings.com", "F-1709323": "himcap.com", "F-1569205": "fundsmith.co.uk", "F-1040273": "thirdpointlimited.com", "F-1656456": "amlp.com", "F-1167483": "tigerglobal.com", "F-1112520": "akrecapital.com", "N-REDFIN-CORP": "redfin.com", "N-MGP-INGREDIENTS-INC": "mgpingredients.com", "N-BIOXCEL-THERAPEUTICS-INC": "bioxceltherapeutics.com", "N-SUNOPTA-INC": "sunopta.com", "N-DBV-TECHNOLOGIES-S-A": "dbv-technologies.com",
+  "F-949509": "oaktreecapital.com", "F-2026053": "pershingsquareholdings.com", "F-1709323": "himcap.com", "F-1569205": "fundsmith.co.uk", "F-1040273": "thirdpointlimited.com", "F-1656456": "amlp.com", "F-1167483": "tigerglobal.com", "F-1112520": "akrecapital.com","F-921669": "ielp.com","F-1549575": "pabraifunds.com","F-1096343": "mklgroup.com","F-860643": "gardnerrusso.com","F-813917": "harrisassoc.com","F-936753": "arielinvestments.com","F-1056831": "fairholmefunds.com","F-1345471": "trianpartners.com","F-1791786": "elliottmgmt.com","F-915191": "fairfax.ca","F-1697748": "ark-invest.com","F-1103804": "vikingglobal.com","F-1135730": "coatue.com","F-1035674": "paulsonco.com", "N-REDFIN-CORP": "redfin.com", "N-MGP-INGREDIENTS-INC": "mgpingredients.com", "N-BIOXCEL-THERAPEUTICS-INC": "bioxceltherapeutics.com", "N-SUNOPTA-INC": "sunopta.com", "N-DBV-TECHNOLOGIES-S-A": "dbv-technologies.com",
   "NVO": "novonordisk.com", "TM": "toyota.com", "AZN": "astrazeneca.com", "HSBC": "hsbc.com", "SAP": "sap.com", "SHEL": "shell.com", "NVS": "novartis.com", "W-SAMSUNG": "samsung.com", "W-TENCENT": "tencent.com", "W-LVMH": "lvmh.com",
   "WGO": "winnebagoind.com", "ZD": "ziffdavis.com", "SGRY": "surgerypartners.com", "BXMT": "blackstonemortgagetrust.com", "UPWK": "upwork.com", "STWD": "starwoodpropertytrust.com", "SNOW": "snowflake.com", "NBR": "nabors.com", "AVAV": "avinc.com", "ITRI": "itron.com", "MINE": "mayfairgold.ca", "ARWR": "arrowheadpharma.com", "BMM": "bluemoonmetals.com", "NVST": "envistaco.com", "NET": "cloudflare.com", "RPD": "rapid7.com", "FRPT": "freshpet.com", "ATEC": "atecspine.com", "SMRT": "smartrent.com", "UPST": "upstart.com", "SITM": "sitime.com", "RWT": "redwoodtrust.com", "ALRM": "alarm.com", "PMT": "pennymac.com", "CRNC": "cerence.com", "CELC": "celcuity.com", "MX": "magnachip.com", "CBRL": "crackerbarrel.com", "PD": "pagerduty.com", "SRPT": "sarepta.com", "LCII": "lci1.com", "BILL": "bill.com", "GPRE": "gpreinc.com", "GLAD": "gladstonecapital.com", "MSTR": "strategy.com", "FE": "firstenergycorp.com", "RBRK": "rubrik.com", "NOG": "noginc.com", "BATL": "battalionoil.com", "RIVN": "rivian.com", "TMDX": "transmedics.com", "SVC": "svcreit.com", "WEC": "wecenergygroup.com", "AKAM": "akamai.com", "NCLH": "nclhltd.com", "HAE": "haemonetics.com", "DDOG": "datadoghq.com", "NNBR": "nninc.com", "GRPN": "groupon.com", "ON": "onsemi.com", "TEO": "telecom.com.ar", "ALVO": "alvotech.com", "CX": "cemex.com", "NEO": "neogenomics.com", "IMCR": "immunocore.com", "SHAK": "shakeshack.com", "OPI": "opireit.com", "LLY": "lilly.com", "WVE": "wavelifesciences.com", "GOOG": "google.com",
   "AAL": "aa.com",
@@ -376,7 +376,7 @@
   "PS": "pershingsquareholdings.com",
   "PSUS": "pershingsquareholdings.com",
   "CP": "cpkcr.com",
-  "TSM": "tsmc.com",
+  "TSM": "careers.tsmc.com",
   "BN": "brookfield.com",
   "FER": "ferrovial.com",
   "CNI": "cn.ca",

@@ -5,7 +5,8 @@ A 13F lists US-listed long positions at the end of a quarter and may be filed up
 import collections,gzip,html,http.client,json,os,re,sys,time,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','alphalens','investors.json'); UA=os.environ.get('SEC_USER_AGENT') or 'public-filings-client/1.0'
 WHO=[('1067983','Greg Abel','Berkshire Hathaway'),('1061768','Seth Klarman','Baupost Group'),('949509','Howard Marks','Oaktree Capital'),('2026053','Bill Ackman','Pershing Square'),('1709323','Li Lu','Himalaya Capital'),('1569205','Terry Smith','Fundsmith'),
- ('1040273','Daniel Loeb','Third Point'),('1656456','David Tepper','Appaloosa'),('1536411','Stanley Druckenmiller','Duquesne Family Office'),('1167483','Chase Coleman','Tiger Global'),('1489933','David Einhorn','DME Capital (Greenlight)'),('1647251','Chris Hohn','TCI Fund Management'),('1112520','Chuck Akre','Akre Capital')]
+ ('1040273','Daniel Loeb','Third Point'),('1656456','David Tepper','Appaloosa'),('1536411','Stanley Druckenmiller','Duquesne Family Office'),('1167483','Chase Coleman','Tiger Global'),('1489933','David Einhorn','DME Capital (Greenlight)'),('1647251','Chris Hohn','TCI Fund Management'),('1112520','Chuck Akre','Akre Capital'),
+ ('921669','Carl Icahn','Icahn Enterprises'),('1549575','Mohnish Pabrai','Dalal Street'),('1096343','Tom Gayner','Markel Group'),('860643','Thomas Russo','Gardner Russo & Quinn'),('813917','Bill Nygren','Harris Associates (Oakmark)'),('936753','John Rogers','Ariel Investments'),('1056831','Bruce Berkowitz','Fairholme Capital'),('1345471','Nelson Peltz','Trian Partners'),('1791786','Paul Singer','Elliott Management'),('915191','Prem Watsa','Fairfax Financial'),('1697748','Cathie Wood','ARK Invest'),('1103804','Andreas Halvorsen','Viking Global'),('1135730','Philippe Laffont','Coatue Management'),('1035674','John Paulson','Paulson & Co.')]
 def get(host,q):
     for i in range(3):
         time.sleep(.13); c=http.client.HTTPSConnection(host,timeout=40); c.request('GET',q,headers={'User-Agent':UA,'Accept-Encoding':'gzip'}); r=c.getresponse(); b=r.read()
@@ -111,4 +112,4 @@ def main():
             if cik in old: out.append(old[cik])
     if len(out)<len(WHO)*.6: sys.exit('Too few investors could be read; keeping the previous file.')
     with open(OUT,'w',encoding='utf8') as f: json.dump({'m':6,'need':need or saved.get('need',{}),'i':out},f,ensure_ascii=False,separators=(',',':'))
-main()
+if __name__=='__main__': main()

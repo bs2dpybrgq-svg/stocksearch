@@ -28,7 +28,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('[data-for]');i
 
 /* ---------- one line where filings are the subject ---------- */
 const line=(t,co)=>`<aside class="pmt"><p>${t}</p><a class="btn" href="#plans" ${co?`data-for="${co}"`:''}>${L('לתוכנית פרימיום','See Premium')}</a></aside>`;
-for(const id of ['earnings','updates']){const h=S.P[id].h;S.P[id].h=s=>h(s)+line(L(`פרימיום ישלח לך את המספרים במייל כש־${nm(s)} תדווח.`,`Premium will email you the figures when ${nm(s)} reports.`),s.t)}
+for(const id of ['updates']){const h=S.P[id].h;S.P[id].h=s=>h(s)+line(L(`פרימיום ישלח לך את המספרים במייל כש־${nm(s)} תדווח.`,`Premium will email you the figures when ${nm(s)} reports.`),s.t)}
 const T={
  mine:()=>{const M=(S.mineT?.()||[]).map(by),n=M.filter(s=>Date.now()-Date.parse(s.rep[1])<30*864e5).length;return n?L(`${n===1?'חברה אחת':`${n} חברות`} מתוך ${M.length} החברות שלך ${n===1?'דיווחה':'דיווחו'} ב־30 הימים האחרונים. פרימיום ישלח לך מייל בכל דיווח.`,`${n} of your ${M.length} ${M.length===1?'company':'companies'} reported in the last 30 days. Premium will email you each time.`):L('פרימיום ישלח לך מייל בכל פעם שחברה מהרשימה שלך מדווחת.','Premium will email you each time a company on your list reports.')},
  reports:()=>L('פרימיום ישלח לך מייל כשהחברות שלך יופיעו כאן.','Premium will email you when your own companies appear here.'),

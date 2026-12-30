@@ -1,4 +1,4 @@
-// The home page: every company as a circle on a globe that can be turned, sized by revenue. Scrolling sorts the same circles in three more ways.
+// The home page: every company as a circle on a globe that can be turned, sized by revenue. Each scroll sorts the same circles in one more way, and always plays to the end.
 // Below it: today's articles, a receipt for $100 of sales, and what large investors hold. Premium's band is in premium.js.
 (() => {
 const S=window.SS;if(!S)return;
@@ -62,14 +62,14 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  settle(P);let M=toward([1,0,0,0,1,0,0,0,1],P[0].u,-.3,.16,1)[0],gx=0,gy=0,gR=1,vx=0,vy=0,go=null,grab=null,moved=false,last=0,rest=0,easy=0;
  let W=0,H=0,ext0=0,raf=0,p=-1,hot=null,find=null,born=0,seenAt=0,alive=true;
  /* one layout for each stop: [x, y, radius] of every circle */
- let capH=0;const layout=()=>{const top0=$('.top').offsetHeight,vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;stick=parseFloat(getComputedStyle(st).top)||0;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
+ let capH=0;const layout=()=>{const top0=$('.top').offsetHeight,vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
   const wide=W>900,rtl=document.dir==='rtl',nav=wide?76:bar.offsetHeight+6;
   /* the free part of the screen, beside the text on a wide screen and under it on a narrow one */
   const off=cx+cw+28,free=i=>{const y=caps[i].offsetHeight+14;return wide?{x:rtl?0:off,y:16,w:W-off,h:H-nav-24}:{x:0,y,w:W,h:H-nav-y}};let a=free(1);
   const pk=(R,rad)=>{const C=R.map(q=>({r:rad(q.s),p:q}));return{C,R:pack(C)}},put=(k,o,x,y,z)=>{for(const e of o.C)e.p.q[k]=[x+e.x*z,y+e.y*z,Math.max(.6,(e.r-e.g)*z)]};
   const rad=(m,g=0)=>s=>Math.max(1,m*Math.sqrt(s.T.rev/big))+g,gap=(o,g)=>{for(const e of o.C)e.g=g;return o};
   /* 0: the globe */
-  {const y0=caps[0].offsetHeight+18,w=a.w-(wide?92:0),D=wide?Math.min(H-nav-64,w-32,780):Math.min(W-24,Math.max(H-nav-y0-34,300));gR=D/2;gx=wide?a.x+(rtl?92:0)+w/2:W/2;gy=wide?(H-nav+4)/2:y0+gR}
+  {const y0=caps[0].offsetHeight+18,w=a.w-(wide?92:0),D=wide?Math.min(H-nav-64,w-32,780):Math.min(W-24,Math.max(H-nav-y0-34,300));gR=D/2;gx=wide?a.x+(rtl?92:0)+w/2:W/2;gy=wide?(H-nav+4)/2:y0+gR;cv.dataset.g=[gx,gy,gR].map(Math.round)}
   /* 1: half of all sales against the other half, as two equal circles */
   const A=gap(pk(P.slice(0,HALF),rad(60,.6)),.6),Z=gap(pk(P.slice(HALF),rad(60,.35)),.35),r1=Math.min((a.w-(wide?136:28))/4,a.h/2-26),m=wide?24:6,mid=a.x+a.w/2,cy=a.y+a.h/2-(wide?0:10),dir=rtl?-1:1;put(1,A,mid-dir*(r1+m),cy,r1/A.R);put(1,Z,mid+dir*(r1+m),cy,r1/Z.R);
   tags.half=[[mid-dir*(r1+m),cy+r1+10],[mid+dir*(r1+m),cy+r1+10]];
@@ -82,7 +82,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
   for(const q of P)q.out=!(q.s.gy>=.15&&q.s.nm>=.15)&&(bad(q.s.gy)||bad(q.s.nm)||q.s.gy<X[0]||q.s.gy>X[1]||q.s.nm<Y[0]||q.s.nm>Y[1]),q.q[3]=[mx+N(q.s.gy,X)*mw,my+(1-N(q.s.nm,Y))*mh,Math.max(1.1,60*k*Math.sqrt(q.s.T.rev/big))];
   tags.map={x0:mx,y0:my,x1:mx+mw,y1:my+mh,zx:mx+N(0,X)*mw,zy:my+(1-N(0,Y))*mh,gx:mx+N(.15,X)*mw,gy:my+(1-N(.15,Y))*mh};
   tags.draw()};
- let stick=0;const prog=()=>{const h=box.offsetHeight-st.offsetHeight;return h>0?clamp((stick-box.getBoundingClientRect().top)/h)*3:0};
+ 
  /* between two stops the circles rest first, then leave one after another */
  const pos=(q,p)=>{const i=Math.min(2,Math.floor(p));if(!i){const v=q.g=spin(M,q.u),n=Math.cos(q.a);q.q[0]=[gx+gR*v[0]*n,gy-gR*v[1]*n,gR*Math.sin(q.a)]}const t=smooth(clamp(((p-i)-.18-q.h*.14)/.5)),a=q.q[i],b=q.q[i+1];q.t=i?1:t;if(t<=0)return a;if(t>=1)return b;const bend=Math.sin(t*Math.PI)*(q.h-.5)*.22,dx=b[0]-a[0],dy=b[1]-a[1];return[a[0]+dx*t-dy*bend,a[1]+dy*t+dx*bend,a[2]+(b[2]-a[2])*t]};
  const draw=now=>{raf=0;if(!alive||!W)return;const dt=clamp((now-last)/1000,0,.05),ball=1-clamp((p-.16)/.2),moving=move(dt);last=now;const lt=S.THEMED()==='l',th=lt?'l':'d',T=TONE[th],I=INK[th],age=born?(now-born)/1500:9,mapT=clamp((p-2.4)/.5),goodT=clamp((p-2.75)/.2);
@@ -117,8 +117,13 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  const give=(dx,dy)=>{const l=Math.hypot(dx,dy);if(l)M=turn(M,dy/l,dx/l,0,l/gR)},point=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-gx)/gR,y=-(e.clientY-r.top-gy)/gR,d=x*x+y*y;return d<1?[x,y,Math.sqrt(1-d)]:null};
  let lock=false;const ask=()=>{if(raf)return;if(document.hidden){/* one picture, without a loop */if(!lock){lock=true;born=0;draw(last);lock=false}return}raf=requestAnimationFrame(draw)};
  /* text and marks follow the same position as the circles */
- const show=()=>{bar.style.transform=`translateY(${-clamp(box.getBoundingClientRect().top-stick,0,60)}px)`;const n=calm()?Math.round(prog()):prog();if(n===p)return;p=n;const at=Math.round(p);caps.forEach((e,i)=>{const o=clamp(1-(Math.abs(p-i)-.16)/.2);e.style.opacity=o;e.style.visibility=o?'visible':'hidden';e.style.transform=calm()?'':`translateY(${(i-p)*56}px)`});
+ const set=n=>{if(n===p)return;p=n;const at=Math.round(p);caps.forEach((e,i)=>{const o=clamp(1-(Math.abs(p-i)-.16)/.2);e.style.opacity=o;e.style.visibility=o?'visible':'hidden';e.style.transform=calm()?'':`translateY(${(i-p)*56}px)`});
   btn.forEach((b,i)=>b.setAttribute('aria-pressed',i===at));tags.at(p);if(hot)over(null);ask()};
+ /* The buttons choose the arrangement. Scrolling only moves the page, so a turn of the wheel never changes the circles.
+    goal: the arrangement being played; the way there runs on its own clock */
+ let goal=0,run=0,runAt=0;
+ const step=now=>{run=0;if(!alive)return;const dt=clamp((now-runAt)/1000,0,.05),d=goal-p;runAt=now;if(!d)return;const v=dt*Math.max(1,Math.abs(d))/.95;set(Math.abs(d)<=v?goal:p+Math.sign(d)*v);if(p!==goal)run=requestAnimationFrame(step)};
+ const play=n=>{goal=n;if(p===n)return;if(calm()||document.hidden)return set(n);if(!run){runAt=performance.now();run=requestAnimationFrame(step)}};
  const near=e=>{if(onBall()){const v=point(e);if(!v)return null;let b=null,bd=(e.pointerType==='touch'?14:5)/gR;for(const q of P){if(q.x==null)continue;const g=q.g,d=Math.acos(clamp(g[0]*v[0]+g[1]*v[1]+g[2]*v[2],-1,1))-q.a;if(d<bd){b=q;bd=d}}return b}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=e.pointerType==='touch'?22:7;for(const q of P){if(q.x==null)continue;const d=Math.hypot(q.x-x,q.y-y)-q.r;if(d<0?(!b||bd>0||q.r<b.r):d<bd){b=q;bd=Math.min(d,bd)}}return b};
  const over=q=>{if(q===hot)return;hot=q;cv.style.cursor=q?'pointer':'';tip.hidden=!q;if(q){const s=q.s;tip.innerHTML=`<b translate="no">${esc(s.n)}</b><span>${L('הכנסות','Revenue')} ${usd(s.T.rev)}</span><span>${L('שולי רווח','Margin')} ${pc(s.nm)}</span><span>${L('צמיחה','Growth')} ${pcc(s.gy)}</span>`;const w=tip.offsetWidth,h=tip.offsetHeight,up=q.y-q.r-h-12;tip.style.left=clamp(q.x-w/2,8,W-w-8)+'px';tip.style.top=clamp(up<8?q.y+q.r+12:up,8,H-h-8)+'px'}ask()};
  const idle=e=>{if(!grab)cv.style.cursor=hot?'pointer':onBall()&&point(e)?'grab':''};
@@ -130,12 +135,12 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  cv.onpointerup=drop;cv.onpointercancel=drop;cv.onpointerleave=e=>{if(!grab&&e.pointerType!=='touch')over(null)};
  cv.onclick=e=>{if(moved){moved=false;return}const q=near(e),was=hot;if(e.pointerType==='touch'&&q!==was){over(q);return}if(q)location.hash=q.s.t;else over(null)};
  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!onBall())return;e.preventDefault();go=null;if(calm())give(d[0]*gR*.3,d[1]*gR*.3);else{vx=d[0]*1.3;vy=d[1]*1.3}last=performance.now();ask()};
- btn.forEach((b,i)=>b.onclick=()=>{const h=box.offsetHeight-st.offsetHeight;scrollTo({top:box.getBoundingClientRect().top+scrollY-stick+h*i/3,behavior:calm()?'auto':'smooth'})});
- const wake=()=>{last=performance.now();ask()},size=()=>{layout();p=-1;show();ask()},ro=new ResizeObserver(()=>{if(W<=900&&Math.abs(caps[0].offsetHeight-capH)>2||st.clientWidth!==W||Math.abs(st.clientHeight-H)>90||W>900&&st.clientHeight!==H)size()});
+ btn.forEach((b,i)=>b.onclick=()=>play(i));
+ const wake=()=>{last=performance.now();ask()},size=()=>{const n=p;layout();p=-1;set(n);ask()},ro=new ResizeObserver(()=>{if(W<=900&&Math.abs(caps[0].offsetHeight-capH)>2||st.clientWidth!==W||Math.abs(st.clientHeight-H)>90||W>900&&st.clientHeight!==H)size()});
  let first=true;try{first=!sessionStorage.getItem('ss-uni');sessionStorage.setItem('ss-uni','1')}catch{}
  if(first&&!calm()&&!document.hidden)born=performance.now()+120;
- layout();show();ro.observe(st);ro.observe(caps[0]);addEventListener('scroll',show,{passive:true});addEventListener('ss-theme',ask);document.addEventListener('visibilitychange',wake);document.fonts?.ready.then(()=>alive&&ask());
- return{find:v=>{find=v?new Set(v):null;const f=v&&P.find(q=>q.s===v[0]);go=f?f.u:null;rest=performance.now()+900;last=performance.now();ask()},stop:()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('scroll',show);removeEventListener('ss-theme',ask);document.removeEventListener('visibilitychange',wake)}}};
+ layout();set(goal);ro.observe(st);ro.observe(caps[0]);addEventListener('ss-theme',ask);document.addEventListener('visibilitychange',wake);document.fonts?.ready.then(()=>alive&&ask());
+ return{find:v=>{find=v?new Set(v):null;const f=v&&P.find(q=>q.s===v[0]);go=f?f.u:null;rest=performance.now()+900;last=performance.now();ask()},stop:()=>{alive=false;cancelAnimationFrame(raf);cancelAnimationFrame(run);ro.disconnect();removeEventListener('ss-theme',ask);document.removeEventListener('visibilitychange',wake)}}};
 
 /* names of the groups, written over the circles */
 const marks=el=>{const t={half:[],sec:[],map:null};
@@ -144,7 +149,7 @@ const marks=el=>{const t={half:[],sec:[],map:null};
 
 /* ---------- today's articles: one large story and a short list, each opening at its publisher ---------- */
 const shot=(p,big)=>{const u=w=>`https://thumb.wikimedia.org/wikipedia/commons/thumb/${p[0]}/${w}px-${p[0].split('/')[2]}`;return `<img src="${u(330)}" srcset="${u(330)} 330w, ${u(960)} 960w" sizes="${big}" alt="" loading="lazy" decoding="async">`};
-const story=(o,big)=>`<article class="nw${big?' big':''}"><a class="ph" href="${o.u}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="nt">${o.t}</span>${o.p?shot(o.p,big?'(max-width:900px) 100vw, 760px':'160px'):''}</a><div><h3 dir="ltr" class="en"><a href="${o.u}" target="_blank" rel="noopener">${o.h}</a></h3><p class="nb"><span>${L('הכתבה ב־','Read at ')}<bdi>${o.src}</bdi></span> <time datetime="${o.d}">${dt(o.d)}</time> <a class="chip" href="#${o.t}" dir="ltr" translate="no">${o.t}</a></p></div></article>`;
+const story=(o,big)=>`<article class="nw${big?' big':''}"><a class="ph" href="${S.safeU(o.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="nt">${o.t}</span>${o.p?shot(o.p,big?'(max-width:900px) 100vw, 760px':'160px'):''}</a><div><h3 dir="ltr" class="en"><a href="${S.safeU(o.u)}" target="_blank" rel="noopener">${o.h}</a></h3><p class="nb"><span>${L('הכתבה ב־','Read at ')}<bdi>${o.src}</bdi></span> <time datetime="${o.d}">${dt(o.d)}</time> <a class="chip" href="#${o.t}" dir="ltr" translate="no">${o.t}</a></p></div></article>`;
 const press=()=>S.arts().then(Z=>{const e=$('#hn');if(!e)return;const N=S.nw,my=new Set(S.mineT?.()||[]),all=Z.a.filter(N.known),own=all.filter(x=>x[4].some(t=>my.has(t))),C=N.some([...own.slice(0,5),...all.filter(x=>!own.includes(x))],1).slice(0,16),pic=x=>!!N.PH.co[x[4].find(by)],A=N.order([...C.filter(pic),...C.filter(x=>!pic(x))].slice(0,5));if(A.length<4){e.remove();return}
  N.pics();const I=A.map(N.artA);I.forEach(o=>N.seen(o.p));e.innerHTML=`<div class="wrap"><div class="hmh"><h2>${L('מה כותבים על החברות','What is being written about them')}</h2><a class="btn" href="#news">${L('לכל החדשות','All news')}</a></div><div class="hmf">${story(I[0],1)}<div>${I.slice(1,5).map(o=>story(o)).join('')}</div></div></div>`;credit()});
 const credit=()=>{const e=$('#hc');if(e)e.innerHTML=S.nw.creds()};
