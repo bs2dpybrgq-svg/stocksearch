@@ -1,4 +1,4 @@
-/* The guided tour (js/tour.js): the site goes dark, one part is lit, and a pencil marks the detail. No box around the light and none around the words. */
+/* The guided tour (js/tour.js): between two stops the site is lit and a pencil presses the way to the next page (.walk). At a stop the site goes dark, one part is lit, and the pencil marks the detail. No box around the light and none around the words. */
 #tour{--tn:color-mix(in srgb,var(--bg) 42%,#000);--tw:#f3efe6;--tm:#b9b6b4;--tp:#ffb765;--tk:#ffb765;position:fixed;inset:0;z-index:70;overflow:hidden;color:var(--tw);font-family:var(--font);touch-action:none}
 html[data-th=l] #tour{--tn:#150e07;--tm:#c2b8a8;--tk:#c0431b}
 .touring #cons,.touring body>#fab,.touring #music,.touring .tip{visibility:hidden}
@@ -8,6 +8,11 @@ html[data-th=l] #tour{--tn:#150e07;--tm:#c2b8a8;--tk:#c0431b}
 .tu-o.cut::after{content:"";position:absolute;inset:auto 0 -2px;height:min(84px,30%);background:linear-gradient(transparent,var(--tn))}
 .tu-k{position:absolute;inset:0;background:var(--tn);opacity:0;pointer-events:none}.dark .tu-k{opacity:1}
 .tu-p{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--tk);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.tu-p .b{stroke-width:1.1;opacity:.65;transform:translate(1.6px,1.9px)}.dark .tu-p{visibility:hidden}
+/* the pencil that walks through the site; its tip is the point it presses */
+.tu-m{position:absolute;inset:0 auto auto 0;z-index:2;width:0;height:0;opacity:0;pointer-events:none}.tu-m.on{opacity:1}.tu-m svg{position:absolute;inset:-3px auto auto -3px;overflow:visible;filter:drop-shadow(0 3px 5px #0006)}.tu-m path{stroke:#1d140b;stroke-width:1.6;stroke-linejoin:round}.tu-m .w{fill:#ffb03a}.tu-m .t{fill:#f7e3c4}.tu-m .n{fill:#1d140b}.tu-m .l{fill:none}
+.tu-m i{position:absolute;inset:-22px auto auto -22px;width:44px;height:44px;border:2.5px solid var(--tk);border-radius:50%;opacity:0}
+/* on the way the whole site is lit, and only the pencil is above it */
+.walk .tu-o,.walk .tu-c,.walk .tu-h{opacity:0}.walk .tu-c,.walk .tu-h{visibility:hidden}.walk .tu-p{visibility:hidden}
 /* the chapters, above */
 .tu-h{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;height:62px;padding-inline:max(24px,calc((100vw - 1192px)/2))}.tu-h nav{display:flex;gap:6px;margin-inline-start:-12px}
 .tu-h nav button{display:grid;gap:7px;min-height:44px;padding:6px 12px;color:var(--tm);font-size:15px;text-align:start}.tu-h nav [aria-current]{color:var(--tw)}.tu-h nav i{display:flex;gap:3px}.tu-h nav u{flex:1;min-width:7px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--tw) 22%,transparent)}.tu-h nav u.on{background:var(--tp)}
@@ -33,6 +38,6 @@ html[data-th=l] #tour{--tn:#150e07;--tm:#c2b8a8;--tk:#c0431b}
 /* on a narrow screen the globe stands between the words and the buttons, and goes down behind the buttons */
 [data-m=t] .tu-c{inset:54px 0 0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;padding:10px 0 0}[data-m=t] .tu-w{grid-template-columns:minmax(0,1fr);align-self:start;align-content:start;gap:8px;padding-inline:18px}[data-m=t] .tu-a{align-self:end;padding:0 18px calc(16px + env(safe-area-inset-bottom));background:var(--tn);box-shadow:0 -8px 28px 14px var(--tn)}
 @media(min-width:760px){[data-m=t] .tu-w{padding-inline:24px}[data-m=t] .tu-a{padding-inline:calc((100vw - 400px)/2)}[data-m=t] .tu-w h2{font-size:44px}}
-@media(prefers-reduced-motion:no-preference){#tour{animation:tu-in .5s ease}.tu-k{transition:opacity .55s cubic-bezier(.22,1,.36,1)}.dark .tu-k{transition-duration:.19s}.tu-p.draw path{stroke-dasharray:1;animation:tu-draw .85s cubic-bezier(.65,0,.35,1) backwards}.tu-p.draw .b{animation-delay:.07s}.tu-h nav u{transition:background-color .3s ease}.tu-n{transition:background-color .15s ease,transform .16s cubic-bezier(.22,1,.36,1)}#tour.out{opacity:0;pointer-events:none;transition:opacity .4s ease}}
-@keyframes tu-in{from{opacity:0}}@keyframes tu-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.tu-o{transition:opacity .5s ease}.tu-c,.tu-h{transition:opacity .4s ease .12s,visibility 0s}.walk .tu-o{transition-duration:.32s}.walk .tu-c,.walk .tu-h{transition:opacity .2s ease,visibility 0s .2s}.tu-m{transition:opacity .2s ease}.tu-m.tap svg{animation:tu-tap .26s ease}.tu-m.tap i{animation:tu-ring .5s cubic-bezier(.22,1,.36,1)}#tour{animation:tu-in .5s ease}.tu-k{transition:opacity .55s cubic-bezier(.22,1,.36,1)}.dark .tu-k{transition-duration:.19s}.tu-p.draw path{stroke-dasharray:1;animation:tu-draw .85s cubic-bezier(.65,0,.35,1) backwards}.tu-p.draw .b{animation-delay:.07s}.tu-h nav u{transition:background-color .3s ease}.tu-n{transition:background-color .15s ease,transform .16s cubic-bezier(.22,1,.36,1)}#tour.out{opacity:0;pointer-events:none;transition:opacity .4s ease}}
+@keyframes tu-tap{45%{transform:translate(-2px,-1px) rotate(-7deg) scale(.93)}}@keyframes tu-ring{from{opacity:.95;transform:scale(.25)}to{opacity:0;transform:scale(1)}}@keyframes tu-in{from{opacity:0}}@keyframes tu-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media print{#tour{display:none}}
