@@ -6,6 +6,8 @@ html[data-lk=plum]:not([data-th=l]){--bg:#1a1030;--sf:#251841;--up2:#342355;--ln
 html[data-lk=graphite]:not([data-th=l]){--bg:#121417;--sf:#1a1d21;--up2:#24282d;--ln:#31363d;--ln2:#4a525c;--tx:#eceef1;--mu:#aab1ba}
 html[data-lk=green]:not([data-th=l]){--desk2:#12453c}html[data-lk=plum]:not([data-th=l]){--desk2:#3b2563}html[data-lk=graphite]:not([data-th=l]){--desk2:#2c3238}
 #bgl{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:0}#bgl.on{opacity:1}
+/* on every page but the home page the lines belong to the top of the page and scroll away with it */
+.inner #bgl{position:absolute}
 @media(prefers-reduced-motion:no-preference){#bgl{transition:opacity .9s ease-out}}
 :is(.reading,.watching) #bgl{display:none}
 html.still *{transition:none!important;animation:none!important}
@@ -24,6 +26,9 @@ main:focus,h2:focus{outline:0}
 .mut{color:var(--mu)}.up{color:var(--gr)}.dn{color:var(--rd)}.sm{font-size:13px}.src{font-size:13px;color:var(--mu);max-width:78ch}
 /* top bar */
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--ln)}
+/* once the page moves, what goes under the bar fades into its colour instead of being cut by a line */
+.inner .top{transition:border-color .2s linear}.inner.past .top{border-color:#0000}
+.inner .top::after{content:"";position:absolute;inset-inline:0;top:100%;height:28px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 62%,#0000) 45%,#0000);opacity:0;transition:opacity .2s linear;pointer-events:none}.inner.past .top::after{opacity:1}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;color:var(--tx);min-height:44px}.logo:hover{text-decoration:none}.logo svg{color:var(--cy)}
 .top nav{display:flex;gap:4px;margin-inline-start:auto}
