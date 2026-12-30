@@ -35,7 +35,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `motion.js` | small movements: bars that grow once, sheets that land, a page that settles in. Off for people who asked for less motion |
 | `look.js` | loaded first: dark or light, the colour of the background, movement, and the engraved lines behind every page (WebGL, one canvas for the whole site) |
 | `menu.js` | the side menu of phones and tablets (up to 900px), opened and closed by the arrow in the top bar. Sections with parts (`S.parts`, and the list of a company page) open inside it, and their rows are hidden on phones. Wide screens keep the row of links in `app.js`; a new page goes into both lists. Its styles are in `css/menu.css` |
-| `settings.js` | the settings, first on `#settings` and after the account on `#account` (one page, two orders). Its styles are in `css/account.css` |
+| `settings.js` | the gear in the top bar and its menu (`S.ext.gear`: Settings, Account, Take the tour), the page `#settings`, and the parts it shares with `#account`: the certificate, whose pattern is drawn from the account id, and the rows for email, password and download. Its styles are in `css/account.css` |
+| `tour.js` | the guided tour, always in English. `STOPS()` lists ten stops: an address, what to light up (`+` means together, `\|` means the first one found), a title and a line. It is offered once on the home page (`ss-tour`), and starts again from the gear or the footer. While it runs `S.ext.touring` is on, and nothing counts towards the sign-in window. When a page changes, check that its stop still finds its part. Its styles are in `css/tour.css` |
 | `account.js`, `admin.js` | sign-in and saved work; visit statistics after consent and the admin page |
 
 Run it locally:
