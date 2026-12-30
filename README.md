@@ -11,6 +11,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 - `tools/investors.py` reads Form 13F portfolios into `alphalens/investors.json`; `tools/news.py` reads US government news and release dates into `alphalens/news.json`.
 - `tools/articles.py` finds articles about the companies in the open index of the [GDELT Project](https://www.gdeltproject.org/) and writes headline, site and link into `alphalens/articles.json`. It keeps two weeks, and only sites that can be read without a subscription (the list is at the top of the file).
 - `tools/more.py` writes `alphalens/more.js`: held companies that report once a year, by foreign rules, or without comparable quarters. `tools/logos.py` saves the icon of every company to `alphalens/logos/`. The web address comes from the company's own report (`tools/sites.json`) or from `tools/held.json`, which wins; to replace a wrong logo, write a better address there and delete the file.
+- `tools/flows.py` reads what every company spent on acquisitions and research, and its goodwill, from the SEC's public frames into `tools/flows.json`. `tools/finder.py` turns that and `alphalens/d/` into ten-year measures for the stock finder, `alphalens/finder.json`.
+- `tools/spy.py` works out the price of the SPY fund at the end of each quarter from Form 13F reports, `alphalens/spy.json`.
 - `tools/exchanges.py` reads the US exchange of each company from Nasdaq's public symbol directory into `alphalens/ex.js`, so TradingView shows the right company.
 - `.github/workflows/update.yml` runs them every hour and deploys the site to GitHub Pages. It uses the repository secret `SEC_USER_AGENT` ("name contact"), which the SEC asks automated clients to send. It goes to the SEC only.
 
@@ -23,6 +25,8 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `moat.js` | our own view of 53 large companies: four risks, the competitive advantage out of 10 and a few lines about the chief executive (Business model section). Other companies show nothing there. Update it when a chief executive changes |
 | `thesis.js` | the guide to writing an investment thesis, and the check of a written thesis against the figures of the site (fixed rules, not AI). The answer opens in the site helper |
 | `help.js` | explanations of terms and sections |
+| `portfolio.js` | the portfolio on My stocks: purchases, sales, dividends, average price, returns, and the same money in the S&P 500 (`spy.json`) |
+| `finder.js` | the stock finder: eight questions and a match score, from `finder.json` |
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
 | `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
@@ -67,7 +71,7 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 - New database tables and functions start closed. A migration has to grant access to each one.
 - Accounts stay off on the GitHub Pages address.
 - The Premium list (`premium_waitlist`) counts accounts that asked to hear when Premium opens. The admin page shows the totals.
-- The admin page (`#admin`) is open to users listed in the `admins` table. Add one in the Supabase SQL editor: `insert into public.admins (user_id) select id from auth.users where email = '...';`
+- The admin page (`#admin`, `js/dash.js`) opens only for the confirmed email addresses in the `admin_emails` table (`supabase/migrations/20261230200000_admin_dashboard.sql`). The first ones are added in the Supabase SQL editor: `insert into public.admin_emails (email) values ('...');`. After that, admins add and remove people on the page itself. Never write the addresses in this repository, which is public.
 
 ### Sign-in first
 

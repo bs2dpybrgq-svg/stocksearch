@@ -13,7 +13,7 @@ const quiz=async on=>{await wait(1300);const a=$('.qz input[value="0"]');await h
 const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>ph?`#ex-${k} .stamp`:`~#go-${k} h3`,B=Object.keys(S.lib?.BK||{}).length||23,V=S.vid?.ids.length||35;return[
  {c:'Find',e:1,h:'',q:'.find.big+#hits',m:'#hits [role=option]|#hits a|#hits button',at:'r',go:typing,t:'Start with any company',p:`Type a name or a ticker. There are ${COUNT} US-listed companies here, and the figures come from the reports they file with the SEC.`},
  {c:'Find',h:'',q:'globe',at:'l',t:'Or turn the globe',p:`Every bubble is a company, and its size is its revenue. ${root.dataset.th==='l'?'Teal':'Orange'} means it lost money. Drag to turn it.`},
- {c:'Find',e:1,h:'finder',q:'.ask+.opts.big',m:'~#gh',t:'No company in mind?',p:'Answer five short questions, and get a list of companies that fit what you are looking for.'},
+ {c:'Find',e:1,h:'finder',q:'.ask+.opts.big',m:'~#gh',t:'No company in mind?',p:'Answer eight short questions, and get a list of companies that fit what you are looking for.'},
  {c:'Find',e:1,h:'screener',q:'.sc-f+.sct-w',m:'.sc-f label',t:'Or sort through all of them',p:'Filter by sector, size, growth and margin. Press the heading of a column to change the order.'},
  {c:'Find',h:'compare',q:'.cpt+.trp',m:'.trp li',t:'Put them side by side',p:'Up to five companies, with the same figures from the same source. Start with your own, or with a familiar pair.'},
  {c:'Understand',e:1,h:CO,q:'#cp-sky',m:'~#cp-sky h2',t:'The whole story, first',p:'Every company opens with its sales and profit over the years. You can tell in seconds where it has been.'},

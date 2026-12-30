@@ -62,6 +62,21 @@ jobs:
       - name: Read economic news and dates
         continue-on-error: true
         run: python3 tools/news.py
+      - name: Read the price of the S&P 500 fund at the end of each quarter
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ -n "$SEC_USER_AGENT" ]; then python3 tools/spy.py; fi
+      - name: Work out the measures of the stock finder
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python3 tools/flows.py || true
+          python3 tools/finder.py
       - name: Read the exchange of each company
         continue-on-error: true
         run: python3 tools/exchanges.py
@@ -77,7 +92,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 tools/changed.py || exit 0
-          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/more.js alphalens/logos alphalens/d tools/state.json tools/sites.json
+          git add alphalens/data.js alphalens/ex.js alphalens/meta.json alphalens/feed.json alphalens/news.json alphalens/investors.json alphalens/companies.json alphalens/articles.json alphalens/more.js alphalens/logos alphalens/d tools/state.json tools/sites.json tools/flows.json alphalens/finder.json
+          if [ -f alphalens/spy.json ]; then git add alphalens/spy.json; fi
           git diff --cached --quiet || { git commit -m "Update SEC data"; git pull --rebase; git push; }
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3.0.1
         with: { path: alphalens }

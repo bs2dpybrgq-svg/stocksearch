@@ -1,7 +1,7 @@
-// Visit statistics, collected only after the visitor agrees, and the admin page that shows the totals.
+// Visit statistics, collected only after the visitor agrees, and the door to the admin page (dash.js).
 (() => {
 const S=window.SS;if(!S.accounts)return;
-const {L,$,$$,esc,store,B,NA,pages,ext,cols,k,pc}=S;
+const {L,$,store,pages,ext}=S;
 const get=()=>store.get('cs',null),uuid=()=>crypto.randomUUID();
 /* nothing is measured, stored or sent before "yes"; "no" is remembered and removes the visitor number */
 let on=null,t0=0,acc=0,ses=uuid(),cc=null;
@@ -19,18 +19,15 @@ const ask=()=>{if(get()||$('#cons')||navigator.globalPrivacyControl)return;const
 addEventListener('DOMContentLoaded',()=>{if(get()?.v)start();else ask()});
 const fr=ext.framed;ext.framed=v=>{fr?.(v);const c=$('#cons');if(c){c.remove();ask()}};
 /* ---------- admin page ---------- */
-let D=30;const T=()=>({phone:L('טלפון','Phone'),tablet:L('טאבלט','Tablet'),computer:L('מחשב','Computer'),direct:L('כניסה ישירה','Direct'),'??':L('לא ידוע','Unknown')});
-const min=s=>B(s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s+'s'),n=x=>B(Number(x).toLocaleString('en-US'));
-const land=c=>{try{return /^[A-Z]{2}$/.test(c)?new Intl.DisplayNames([L('he','en')],{type:'region'}).of(c):T()[c]||c}catch{return c}};
-const tab=(h,R,f=x=>T()[x]||x)=>`<section><h2>${h}</h2>${R.length?(t=>`<ul class="shr">${R.map(([a,v])=>`<li><span class="sn" dir="auto">${esc(f(a))}</span><span class="sb" aria-hidden="true"><b style="width:${v/R[0][1]*100}%"></b></span><span class="sv"><b>${n(v)}</b><small>${pc(v/t)}</small></span></li>`).join('')}</ul>`)(R.reduce((a,x)=>a+x[1],0)):`<p class="mut">${L('אין עדיין נתונים.','No data yet.')}</p>`}</section>`;
-pages.admin=()=>S.page('admin',L('ניהול','Admin'),`<div id="ad" aria-live="polite"><p class="mut">${L('בודק הרשאה…','Checking access…')}</p></div>`,async()=>{const e=$('#ad'),no=t=>{if(e.isConnected)e.innerHTML=`<p>${t}</p>`},sb=await S.client?.catch(()=>null);
+/* The page itself is in dash.js and css/dash.css, and is loaded only here. The database checks the account on every call, so hiding the link is not what protects it */
+const got={},file=u=>got[u]??=new Promise((y,n)=>{const c=u.endsWith('.css'),e=document.createElement(c?'link':'script');if(c){e.rel='stylesheet';e.href=S.BASE+u}else e.src=S.BASE+u;e.onload=y;e.onerror=()=>{delete got[u];n()};document.head.append(e)});
+pages.admin=()=>{S.setCur();S.frame('admin',`<div class="wrap page"><div id="ad" aria-live="polite"><h1>${L('ניהול','Admin')}</h1><p class="mut">${L('בודק הרשאה…','Checking access…')}</p></div></div>`);(async()=>{const e=$('#ad'),no=t=>{if(e.isConnected)e.innerHTML=`<h1>${L('ניהול','Admin')}</h1><p>${t}</p>`},sb=await S.client?.catch(()=>null);
  if(!sb)return no(L('שירות ההתחברות לא זמין כרגע.','Sign-in is unavailable right now.'));
  const {data:{session}}=await sb.auth.getSession();if(!session)return no(`${L('העמוד פתוח למנהלי האתר בלבד.','This page is for site admins only.')} <a href="#account">${L('כניסה','Sign in')}</a>`);
- const [{data:x,error},{data:w}]=await Promise.all([sb.rpc('admin_stats',{days:D}),sb.rpc('admin_waitlist')]);if(!e.isConnected)return;if(error)return no(error.code==='42501'?L('לחשבון הזה אין הרשאת ניהול.','This account does not have admin access.'):L('הנתונים לא נטענו. נסה שוב.','This did not load. Try again.'));
- const by=Object.fromEntries(x.signups),v=Object.fromEntries(x.by_day),days=Array.from({length:Math.min(D,30)},(_,i)=>new Date(Date.now()-(Math.min(D,30)-1-i)*864e5).toISOString().slice(0,10)),lab=days.map(d=>+d.slice(8)+'/'+ +d.slice(5,7));
- e.innerHTML=`<div class="ctl"><div class="vw sg" role="group" aria-label="${L('תקופה','Period')}">${[7,30,90,365].map(d=>`<button type="button" data-d="${d}" aria-pressed="${D===d}">${L(`${d} ימים`,`${d} days`)}</button>`).join('')}</div></div><div class="kp">${k(L('משתמשים רשומים חדשים','New registered users'),n(x.new_users),L(`${x.users} בסך הכול`,`${x.users} in total`))}${k(L('מבקרים','Visitors'),n(x.visitors),L(`${x.new_visitors} חדשים`,`${x.new_visitors} new`))}${k(L('חזרו ביום נוסף','Came back another day'),x.visitors?pc(x.returning/x.visitors):NA(),L(`${x.returning} מבקרים`,`${x.returning} visitors`))}${k(L('נשארו אחרי שבוע','Still here after a week'),x.cohort?pc(x.kept/x.cohort):NA(),L(`${x.kept} מתוך ${x.cohort}`,`${x.kept} of ${x.cohort}`))}${k(L('זמן ממוצע למבקר','Average time per visitor'),min(x.avg_visitor),L('בכל התקופה','over the period'))}${k(L('זמן ממוצע לביקור','Average time per visit'),min(x.avg_session),L(`${x.sessions} ביקורים`,`${x.sessions} visits`))}${w?k(L('ברשימת הפרימיום','On the Premium list'),n(w.total),L(`${w.year} לשנה, ${w.month} לחודש`,`${w.year} yearly, ${w.month} monthly`)):''}</div>
-<section><h2>${L('מבקרים לפי יום','Visitors by day')}</h2>${cols(lab,[{n:L('מבקרים','Visitors'),c:'var(--cy)',v:days.map(d=>v[d]||0)},{n:L('הרשמות','Sign-ups'),c:'var(--s2)',v:days.map(d=>by[d]||0)}],L('מבקרים לפי יום','Visitors by day'),q=>B(String(Math.round(q*10)/10)))}</section>
-<div class="two">${tab(L('מכשיר','Device'),x.device)}${tab(L('מקור הגעה','Where they came from'),x.source)}${tab(L('מדינה','Country'),x.country,land)}${tab(L('העמוד האחרון לפני שלא חזרו','Last page before not returning'),x.left_on)}</div>
-<section><h2>${L('עמודים','Pages')}</h2><div class="scroll"><table><thead><tr><th>${L('עמוד','Page')}</th><th>${L('צפיות','Views')}</th><th>${L('זמן ממוצע','Average time')}</th></tr></thead><tbody>${x.pages.map(p=>`<tr><td><bdi dir="ltr">${esc(p[0])}</bdi></td><td>${n(p[1])}</td><td>${min(+p[2])}</td></tr>`).join('')}</tbody></table></div></section><p class="src">${L('נספרים רק מבקרים שאישרו סטטיסטיקה, ולכן המספר האמיתי גבוה יותר. "לא חזרו" פירושו שבעה ימים בלי ביקור.','Only visitors who agreed to statistics are counted, so the real number is higher. "Not returning" means seven days without a visit.')}</p>`;
- $$('[data-d]').forEach(b=>b.onclick=()=>{D=+b.dataset.d;S.route()})});
+ const {data:yes,error}=await sb.rpc('is_admin');if(error)return no(L('ההרשאה לא נבדקה. נסה שוב.','Your access could not be checked. Try again.'));if(!yes)return no(L('לחשבון הזה אין הרשאת ניהול.','This account does not have admin access.'));
+ try{await Promise.all([file('css/dash.css'),file('js/dash.js')]);await SS_DASH.draw(e,sb)}catch(x){no(x?.code==='PGRST202'?L('החלק של העמוד הזה במסד הנתונים עוד לא הותקן. ההסבר ב־README.','The database part of this page is not installed yet. README explains how.'):x?.code==='42501'?L('לחשבון הזה אין הרשאת ניהול.','This account does not have admin access.'):L('הנתונים לא נטענו. נסה שוב.','This did not load. Try again.'))}})()};
+/* a link in the gear, for admins only */
+let boss=null;const mark=()=>{const m=$('#gwm');if(boss&&m&&!$('[href="#admin"]',m))m.insertAdjacentHTML('beforeend',`<a href="#admin"><b>${L('ניהול האתר','Site admin')}</b><small>${L('משתמשים, ביקורים וגישה','People, visits and access')}</small></a>`)};
+const f2=ext.framed;ext.framed=v=>{f2?.(v);mark()};
+S.client?.then(sb=>sb.auth.onAuthStateChange((ev,ses)=>{const id=ses?.user?.id||null;if(!id){boss=null;$('#gwm [href="#admin"]')?.remove();return}if(boss?.id===id)return;setTimeout(()=>sb.rpc('is_admin').then(({data})=>{boss=data?{id}:null;mark()}),0)})).catch(()=>{});
 })();

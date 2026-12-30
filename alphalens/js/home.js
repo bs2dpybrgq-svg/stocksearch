@@ -62,7 +62,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  settle(P);let M=toward([1,0,0,0,1,0,0,0,1],P[0].u,-.3,.16,1)[0],gx=0,gy=0,gR=1,vx=0,vy=0,go=null,grab=null,moved=false,last=0,rest=0,easy=0;
  let W=0,H=0,ext0=0,raf=0,p=-1,hot=null,find=null,born=0,seenAt=0,alive=true;
  /* one layout for each stop: [x, y, radius] of every circle */
- let capH=0;const layout=()=>{const top0=$('.top').offsetHeight,vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;stick=parseFloat(getComputedStyle(st).top)||0;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
+ let capH=0;const layout=()=>{const top0=$('.top').offsetHeight,vw=box.clientWidth,wr=$('.top .wrap'),cs=getComputedStyle(wr),cx=wr.getBoundingClientRect().left+parseFloat(cs.paddingLeft),cw=clamp(vw*.32,300,520);box.style.setProperty('--hh',top0+'px');box.style.setProperty('--cx',cx+'px');box.style.setProperty('--cw',cw+'px');const d=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;ext0=W>900?0:110;capH=caps[0].offsetHeight;cv.width=W*d;cv.height=(H+ext0)*d;cv.style.height=H+ext0+'px';c.setTransform(d,0,0,d,0,0);
   const wide=W>900,rtl=document.dir==='rtl',nav=wide?76:bar.offsetHeight+6;
   /* the free part of the screen, beside the text on a wide screen and under it on a narrow one */
   const off=cx+cw+28,free=i=>{const y=caps[i].offsetHeight+14;return wide?{x:rtl?0:off,y:16,w:W-off,h:H-nav-24}:{x:0,y,w:W,h:H-nav-y}};let a=free(1);
@@ -82,7 +82,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
   for(const q of P)q.out=!(q.s.gy>=.15&&q.s.nm>=.15)&&(bad(q.s.gy)||bad(q.s.nm)||q.s.gy<X[0]||q.s.gy>X[1]||q.s.nm<Y[0]||q.s.nm>Y[1]),q.q[3]=[mx+N(q.s.gy,X)*mw,my+(1-N(q.s.nm,Y))*mh,Math.max(1.1,60*k*Math.sqrt(q.s.T.rev/big))];
   tags.map={x0:mx,y0:my,x1:mx+mw,y1:my+mh,zx:mx+N(0,X)*mw,zy:my+(1-N(0,Y))*mh,gx:mx+N(.15,X)*mw,gy:my+(1-N(.15,Y))*mh};
   tags.draw()};
- let stick=0;const prog=()=>{const h=box.offsetHeight-st.offsetHeight;return h>0?clamp((stick-box.getBoundingClientRect().top)/h)*3:0};
+ 
  /* between two stops the circles rest first, then leave one after another */
  const pos=(q,p)=>{const i=Math.min(2,Math.floor(p));if(!i){const v=q.g=spin(M,q.u),n=Math.cos(q.a);q.q[0]=[gx+gR*v[0]*n,gy-gR*v[1]*n,gR*Math.sin(q.a)]}const t=smooth(clamp(((p-i)-.18-q.h*.14)/.5)),a=q.q[i],b=q.q[i+1];q.t=i?1:t;if(t<=0)return a;if(t>=1)return b;const bend=Math.sin(t*Math.PI)*(q.h-.5)*.22,dx=b[0]-a[0],dy=b[1]-a[1];return[a[0]+dx*t-dy*bend,a[1]+dy*t+dx*bend,a[2]+(b[2]-a[2])*t]};
  const draw=now=>{raf=0;if(!alive||!W)return;const dt=clamp((now-last)/1000,0,.05),ball=1-clamp((p-.16)/.2),moving=move(dt);last=now;const lt=S.THEMED()==='l',th=lt?'l':'d',T=TONE[th],I=INK[th],age=born?(now-born)/1500:9,mapT=clamp((p-2.4)/.5),goodT=clamp((p-2.75)/.2);
@@ -119,27 +119,11 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  /* text and marks follow the same position as the circles */
  const set=n=>{if(n===p)return;p=n;const at=Math.round(p);caps.forEach((e,i)=>{const o=clamp(1-(Math.abs(p-i)-.16)/.2);e.style.opacity=o;e.style.visibility=o?'visible':'hidden';e.style.transform=calm()?'':`translateY(${(i-p)*56}px)`});
   btn.forEach((b,i)=>b.setAttribute('aria-pressed',i===at));tags.at(p);if(hot)over(null);ask()};
- /* the scroll only chooses the stop. The way there runs on its own clock, so the circles never rest half way.
-    at: the stop the scroll last rested on. goal: the stop being played. The stage is pinned, so moving the scroll to a stop is not seen */
- let at=Math.round(prog()),goal=at,run=0,runAt=0,busy=0,idleT=0,held=false,wAt=0,wLast=0,eat=false,finger=false,tx=0,ty=0,own=0;
- const range=()=>box.offsetHeight-st.offsetHeight,off=()=>stick-box.getBoundingClientRect().top,pinned=()=>{const o=off();return o>-1&&o<range()+1},
-  /* at the very top a strip of prices sits above the stage: a push down from there already counts */
-  ready=dir=>pinned()||dir>0&&goal===0&&off()<0&&off()>-90,out=dir=>dir>0?goal===3:goal===0;
+ /* The buttons choose the arrangement. Scrolling only moves the page, so a turn of the wheel never changes the circles.
+    goal: the arrangement being played; the way there runs on its own clock */
+ let goal=0,run=0,runAt=0;
  const step=now=>{run=0;if(!alive)return;const dt=clamp((now-runAt)/1000,0,.05),d=goal-p;runAt=now;if(!d)return;const v=dt*Math.max(1,Math.abs(d))/.95;set(Math.abs(d)<=v?goal:p+Math.sign(d)*v);if(p!==goal)run=requestAnimationFrame(step)};
  const play=n=>{goal=n;if(p===n)return;if(calm()||document.hidden)return set(n);if(!run){runAt=performance.now();run=requestAnimationFrame(step)}};
- const rest0=n=>{at=n;const y=off(),t=range()*n/3;if(Math.abs(y-t)>1)scrollTo({top:Math.round(scrollY+t-y),behavior:pinned()||calm()?'instant':'smooth'})};
- const jump=n=>{n=clamp(n,0,3);busy=performance.now()+850;rest0(n);play(n)};
- const park=()=>{if(held||!alive)return;if(pinned())rest0(goal);else at=goal};
- const show=()=>{bar.style.transform=`translateY(${-clamp(-off(),0,60)}px)`;const d=prog()-at;if(performance.now()>busy)play(Math.abs(d)<.1?at:clamp(at+Math.sign(d)*(finger?1:Math.max(1,Math.round(Math.abs(d)))),0,3));clearTimeout(idleT);idleT=setTimeout(park,150)};
- /* one turn of the wheel or one swipe on a trackpad is one stop. The tail of a swipe is swallowed; a new push is told from it by a pause or by growing */
- const wheel=e=>{if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.target.closest?.('.hits'))return;const now=performance.now(),m=Math.abs(e.deltaY)*(e.deltaMode?30:1),fresh=now-wAt>140||now>busy+400&&m>=40||m>=30&&m>=wLast*(e.deltaMode||m%100===0||m%120===0?1:1.4);wAt=now;wLast=m;if(fresh&&now>busy)eat=false;
-  finger=false;const dir=Math.sign(e.deltaY),end=out(dir);if(!ready(dir)||end&&!eat||!e.cancelable)return;e.preventDefault();if(!end&&fresh&&now>busy){eat=true;jump(goal+dir)}};
- const keys=e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea,select,button,a,[contenteditable],dialog,canvas'))return;const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key];if(!d||!ready(d)||out(d))return;e.preventDefault();if(performance.now()>busy)jump(goal+d)};
- /* one swipe of a finger is one stop too. own: 0 not decided yet, 1 ours, 2 already used, -1 left to the page */
- const hold=e=>{held=finger=true;const t=e.touches[0];tx=t.clientX;ty=t.clientY;own=e.touches.length>1||e.target.closest?.('.hits,dialog')?-1:0},
-  drag=e=>{if(own<0)return;const t=e.touches[0],dx=t.clientX-tx,dy=ty-t.clientY,dir=Math.sign(dy);if(!own){if(!dx&&!dy)return;own=Math.abs(dy)>=Math.abs(dx)&&ready(dir)&&!out(dir)&&e.cancelable?1:-1;if(own<0)return}if(e.cancelable)e.preventDefault();if(own===1&&Math.abs(dy)>22){own=2;if(!out(dir)&&performance.now()>busy)jump(goal+dir)}};
- const free0=e=>{if(e.touches.length)return;held=false;clearTimeout(idleT);idleT=setTimeout(park,150)};
- const EV=[['scroll',show],['wheel',wheel,{passive:false}],['keydown',keys],['touchstart',hold,{passive:true}],['touchmove',drag,{passive:false}],['touchend',free0],['touchcancel',free0]];
  const near=e=>{if(onBall()){const v=point(e);if(!v)return null;let b=null,bd=(e.pointerType==='touch'?14:5)/gR;for(const q of P){if(q.x==null)continue;const g=q.g,d=Math.acos(clamp(g[0]*v[0]+g[1]*v[1]+g[2]*v[2],-1,1))-q.a;if(d<bd){b=q;bd=d}}return b}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=e.pointerType==='touch'?22:7;for(const q of P){if(q.x==null)continue;const d=Math.hypot(q.x-x,q.y-y)-q.r;if(d<0?(!b||bd>0||q.r<b.r):d<bd){b=q;bd=Math.min(d,bd)}}return b};
  const over=q=>{if(q===hot)return;hot=q;cv.style.cursor=q?'pointer':'';tip.hidden=!q;if(q){const s=q.s;tip.innerHTML=`<b translate="no">${esc(s.n)}</b><span>${L('הכנסות','Revenue')} ${usd(s.T.rev)}</span><span>${L('שולי רווח','Margin')} ${pc(s.nm)}</span><span>${L('צמיחה','Growth')} ${pcc(s.gy)}</span>`;const w=tip.offsetWidth,h=tip.offsetHeight,up=q.y-q.r-h-12;tip.style.left=clamp(q.x-w/2,8,W-w-8)+'px';tip.style.top=clamp(up<8?q.y+q.r+12:up,8,H-h-8)+'px'}ask()};
  const idle=e=>{if(!grab)cv.style.cursor=hot?'pointer':onBall()&&point(e)?'grab':''};
@@ -151,12 +135,12 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  cv.onpointerup=drop;cv.onpointercancel=drop;cv.onpointerleave=e=>{if(!grab&&e.pointerType!=='touch')over(null)};
  cv.onclick=e=>{if(moved){moved=false;return}const q=near(e),was=hot;if(e.pointerType==='touch'&&q!==was){over(q);return}if(q)location.hash=q.s.t;else over(null)};
  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!onBall())return;e.preventDefault();go=null;if(calm())give(d[0]*gR*.3,d[1]*gR*.3);else{vx=d[0]*1.3;vy=d[1]*1.3}last=performance.now();ask()};
- btn.forEach((b,i)=>b.onclick=()=>jump(i));
- const wake=()=>{last=performance.now();ask()},size=()=>{const n=p,on=pinned();layout();p=-1;set(n);if(on&&!held)rest0(goal);ask()},ro=new ResizeObserver(()=>{if(W<=900&&Math.abs(caps[0].offsetHeight-capH)>2||st.clientWidth!==W||Math.abs(st.clientHeight-H)>90||W>900&&st.clientHeight!==H)size()});
+ btn.forEach((b,i)=>b.onclick=()=>play(i));
+ const wake=()=>{last=performance.now();ask()},size=()=>{const n=p;layout();p=-1;set(n);ask()},ro=new ResizeObserver(()=>{if(W<=900&&Math.abs(caps[0].offsetHeight-capH)>2||st.clientWidth!==W||Math.abs(st.clientHeight-H)>90||W>900&&st.clientHeight!==H)size()});
  let first=true;try{first=!sessionStorage.getItem('ss-uni');sessionStorage.setItem('ss-uni','1')}catch{}
  if(first&&!calm()&&!document.hidden)born=performance.now()+120;
- layout();at=goal=Math.round(prog());set(at);show();ro.observe(st);ro.observe(caps[0]);EV.forEach(([n,f,o])=>addEventListener(n,f,o||{passive:n==='scroll'}));addEventListener('ss-theme',ask);document.addEventListener('visibilitychange',wake);document.fonts?.ready.then(()=>alive&&ask());
- return{find:v=>{find=v?new Set(v):null;const f=v&&P.find(q=>q.s===v[0]);go=f?f.u:null;rest=performance.now()+900;last=performance.now();ask()},stop:()=>{alive=false;cancelAnimationFrame(raf);cancelAnimationFrame(run);clearTimeout(idleT);ro.disconnect();EV.forEach(([n,f])=>removeEventListener(n,f));removeEventListener('ss-theme',ask);document.removeEventListener('visibilitychange',wake)}}};
+ layout();set(goal);ro.observe(st);ro.observe(caps[0]);addEventListener('ss-theme',ask);document.addEventListener('visibilitychange',wake);document.fonts?.ready.then(()=>alive&&ask());
+ return{find:v=>{find=v?new Set(v):null;const f=v&&P.find(q=>q.s===v[0]);go=f?f.u:null;rest=performance.now()+900;last=performance.now();ask()},stop:()=>{alive=false;cancelAnimationFrame(raf);cancelAnimationFrame(run);ro.disconnect();removeEventListener('ss-theme',ask);document.removeEventListener('visibilitychange',wake)}}};
 
 /* names of the groups, written over the circles */
 const marks=el=>{const t={half:[],sec:[],map:null};
