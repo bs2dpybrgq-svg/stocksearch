@@ -19,7 +19,9 @@ General information only, not investment advice. Not affiliated with or endorsed
 | File in `alphalens/js` | What it holds |
 |---|---|
 | `app.js` | layout, search, screener, company sections, charts, theme |
-| `company.js`, `about.js` | business model, history charts, cash flow, updates, two valuation methods, our short company summaries |
+| `company.js`, `about.js` | business model, history charts, cash flow, balance, ratios, updates, two valuation methods, our short company summaries. Analyst estimates (`P.estimates`) have a page too, hidden until `ESTIMATES[ticker]` holds data from a source that allows showing it |
+| `moat.js` | our own view of 53 large companies: four risks, the competitive advantage out of 10 and a few lines about the chief executive (Business model section). Other companies show nothing there. Update it when a chief executive changes |
+| `thesis.js` | the guide to writing an investment thesis, and the check of a written thesis against the figures of the site (fixed rules, not AI). The answer opens in the site helper |
 | `help.js` | explanations of terms and sections |
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
 | `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
@@ -27,6 +29,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `portrait.js` | the top of a company page: the skyline of every year (revenue, with the profit inside it), the plain questions, and the money flow of the Business model section. The styles of the whole company page are in `css/company.css` |
 | `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
 | `content.js` | the site helper (fixed rules, not AI) |
+| `who.js` | who each investor is and how they invest, shown when their name is clicked |
 | `invest.js` | the investor portfolios, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |
 | `library.js`, `books.js`, `quiz.js` | the library: covers of our own design, the reader, the text of the short books and their quizzes (loaded when opened) |
 | `video.js` | the videos: covers of our own design and a player page. YouTube is loaded only when a video is opened |
