@@ -67,17 +67,17 @@ const look=q=>{let Q=plain(q).split(' ').filter(Boolean);const big=Q.filter(x=>!
  const best=use.filter(x=>x.n<1&&x.hit===Q.length);return {ids:(best.length?best:use).map(x=>x.i),close:!best.length}};
 S.findBook=look;
 /* for the first page of the learning area */
-S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
+S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),again:i=>{if(at(i)?.[1])save(i,0,0)},going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 
 /* ---------- the shelves ---------- */
-S.books={BK,cover};   /* the shelf on the home page, js/show.js */
+S.books={BK,cover};   /* the shelves, js/shelf.js */
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
 pages['learn-books']=()=>{const going=Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2]);
  S.lp('learn-books',`<p class="lbi">${L(`${Object.keys(BK).length} ספרים בקיצור, במילים שלנו. חמישה פרקים קצרים לכל ספר, ומבחן בסוף.`,`${Object.keys(BK).length} books in short, in our own words. Five short chapters each, with a quiz at the end.`)}</p>
  <div class="find lbq" role="search">${ic('search',18)}<input id="bq" type="search" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש ספר או מחבר','Search a book or an author')}" placeholder="${L('שם הספר או המחבר','Book or author')}"></div><section class="lbs lbr" id="br2" aria-live="polite" hidden></section><div id="bs">
  ${going.length?`<section class="lbg"><h2>${L('ממשיכים לקרוא','Continue reading')}</h2><ul>${going.map(i=>{const p=at(i)[0];return `<li><a href="#book-${i}">${cover(i)}<span><b dir="ltr" translate="no">${esc(BK[i][0])}</b><small>${L(`עצרת בפרק ${p+1} מתוך ${N}`,`You stopped at chapter ${p+1} of ${N}`)}</small><span class="mt"><i style="width:${(p+1)/N*100}%"></i></span><em>${L('המשך','Continue')}</em></span></a></li>`}).join('')}</ul></section>`:''}
- ${SHELF().map(([n,I])=>`<section class="lbs rail"><h2>${n} <small>${I.length}</small></h2><ul>${I.map(i=>item(i)).join('')}</ul></section>`).join('')}</div>
- <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{arm();
+ <div class="kase" id="kase"></div></div>
+ <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{arm();ext.shelf.kase($('#kase'),SHELF(),{at,N,quiz:i=>{quizFor=i},lv:LV()});
  $('#bq').oninput=e=>{const q=e.target.value.trim(),F=q?look(q):null,o=$('#br2');o.hidden=!F;$('#bs').hidden=!!F;if(!F)return;
   o.innerHTML=F.ids.length?`<h2>${F.close?L('הכי קרוב למה שכתבת','Closest to what you typed'):F.ids.length===1?L('ספר אחד','1 book'):L(`${F.ids.length} ספרים`,`${F.ids.length} books`)}</h2><ul>${F.ids.map(i=>item(i,1)).join('')}</ul>`:`<p class="mut">${L('לא מצאנו ספר כזה בספרייה. נסה שם של ספר או של מחבר.','No such book in the library. Try the name of a book or an author.')}</p>`;arm()}})};
 
@@ -94,6 +94,7 @@ const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));
 /* how the page looks: text size and paper, kept in this browser. Warm papers are the default because plain black and white tires the eyes */
 const PAPER=()=>[['paper',L('נייר','Paper')],['grey',L('אפור','Grey')],['night',L('לילה','Night')]],SZ=[17,19,21,24];
 const look2=()=>{const v=store.get('bkv',{})||{},p=PAPER().some(x=>x[0]===v.p)?v.p:document.documentElement.dataset.th==='l'?'paper':'night';return {p,s:SZ[v.s]?v.s:1}};
+S.paper=()=>look2().p;
 const dress=()=>{const r=$('.rdr');if(!r)return;const v=look2();document.documentElement.dataset.pp=v.p;r.style.setProperty('--fs',SZ[v.s]+'px');$$('[data-pp]',r).forEach(b=>b.setAttribute('aria-pressed',b.dataset.pp===v.p));$('#sm').disabled=!v.s;$('#sp').disabled=v.s===SZ.length-1};
 let turn=null,quizFor=null,asking=false;
 const got={},load=(f='books',k='SS_BOOKS')=>got[f]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=S.BASE+`js/${f}.js`;s.onload=()=>window[k]?y(window[k]):n();s.onerror=n;document.head.append(s)}).catch(e=>{got[f]=null;throw e});
