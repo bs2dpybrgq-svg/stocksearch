@@ -36,7 +36,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
 | `portrait.js` | the top of a company page: the skyline of every year (revenue, with the profit inside it), the plain questions, and the money flow of the Business model section. The styles of the whole company page are in `css/company.css` |
 | `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
-| `show.js` | the three moving parts of the home page: the ribbons of the ten largest companies that follow the scroll (`race.json`, from `tools/race.py`), the balance of price against calculated value, and the bookshelf. Its styles are in `css/show.css` |
+| `show.js` | moving parts for the home page. Only the bookshelf is on the page now; the ribbons and the balance were taken off it and are kept here: the ribbons of the ten largest companies that follow the scroll (`race.json`, from `tools/race.py`), the balance of price against calculated value, and the bookshelf. Its styles are in `css/show.css` |
 | `content.js` | the site helper (fixed rules, not AI) |
 | `who.js` | who each investor is and how they invest, shown when their name is clicked |
 | `invest.js` | the investor portfolios with a search by investor or company, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |
