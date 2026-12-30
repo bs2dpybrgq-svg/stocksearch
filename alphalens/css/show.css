@@ -57,3 +57,8 @@
 .rce .src{padding-inline-end:64px}.scl-v .cp{font-size:25px}.scl-v .wt~text{font-size:23px}.scl-v .vl{font-size:31px}
 .shf-r{height:270px}.shf-i{flex-direction:column;align-items:stretch;min-height:190px}.shf-i .btn.main{margin-top:auto}}
 @media(max-width:900px){#hmi{transition:opacity .2s,visibility .2s}#hmi.off:not(.open){opacity:0;visibility:hidden}}
+/* the pairs on the compare page, and the legal pages with their headings beside the text */
+.trp button>.trq{display:grid;gap:10px;margin:16px 0 0}.trq>span{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}.trq i{display:block;height:8px}.trq b{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--mu);opacity:.55;transition:opacity .2s}[dir=rtl] .trq b{border-radius:4px 0 0 4px}.trq b.a{background:var(--ac);opacity:1}.trp button:hover .trq b{opacity:1}.trq em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mu)}
+@media(prefers-reduced-motion:no-preference){.trq b{animation:trq .7s cubic-bezier(.22,1,.36,1) backwards;transform-origin:left}[dir=rtl] .trq b{transform-origin:right}@keyframes trq{from{transform:scaleX(0)}}}
+.legal.lgl2{max-width:none}.legal.lgl2>p{max-width:72ch}.legal section{display:grid;grid-template-columns:minmax(0,300px) minmax(0,72ch);gap:8px 48px;padding-block:26px;border-top:1px solid var(--ln)}.legal section:first-child{margin-top:8px}.legal section>h3{margin:0}.legal section>div>:first-child{margin-top:0}.legal section>div>:last-child{margin-bottom:0}.legal section>div{display:grid;gap:12px;align-content:start}
+@media(max-width:800px){.legal section{grid-template-columns:minmax(0,1fr)}}

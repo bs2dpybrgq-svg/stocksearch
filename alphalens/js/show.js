@@ -52,7 +52,7 @@ const race=e=>fetch(BASE+'race.json').then(r=>r.ok?r.json():Promise.reject()).th
  const wake=loop(box,draw);
  const over=ev=>{const r=box.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,t=Math.round(when(x));let b=null;if(t>=0&&t<=T+.01)b=[...order].reverse().find(c=>{const [cy,h]=at(c,when(x));return Math.abs(y-cy)<=h/2+4});hot=b;cv.style.cursor=b?'pointer':'';tip.hidden=!b;if(b){tip.innerHTML=`<b translate="no">${esc(b.s.n)}</b><span>${Y0+t}</span><span>${usd(b.v[t])}</span>`;const w=tip.offsetWidth;tip.style.transform=`translate(${clamp(x-w/2,8,W-w-8)}px,${Math.max(0,y-tip.offsetHeight-18)}px)`}wake()};
  cv.onpointermove=over;cv.onpointerleave=()=>{hot=null;tip.hidden=true;wake()};cv.onclick=ev=>{over(ev);if(hot)location.hash=hot.t};A.forEach((a,i)=>{a.onpointerenter=a.onfocus=()=>{hot=C[i];wake()};a.onpointerleave=a.onblur=()=>{hot=null;wake()}});
- listen(e,'scroll',scroll);new ResizeObserver(()=>{if(box.isConnected)size()}).observe(box);size()}).catch(()=>e.remove());
+ listen(e,'scroll',scroll);new ResizeObserver(()=>{if(box.isConnected)size()}).observe(box);size();draw(0)/* the first picture does not wait for a frame */}).catch(()=>e.remove());
 
 /* ---------- the balance ---------- */
 const WEIGH=['AAPL','PEP','MSFT','HD','GOOGL','PG','JNJ','COST'];
