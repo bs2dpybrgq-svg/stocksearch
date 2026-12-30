@@ -32,7 +32,7 @@ const SHELF=()=>[[L('להתחיל מכאן','Start here'),[2,7,5,3,14]],[L('לב
 const LV=()=>[L('מתאים למתחילים','Good for beginners'),L('עוזר להכיר את הבסיס','Helps to know the basics'),L('למתקדמים','Advanced')];
 /* what was read: {id: [chapter, finished, when, best quiz score]}. Saved in the browser, and in the account of someone who is signed in */
 const all=()=>{const o=store.get('bk',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}},at=i=>{const x=all()[i];return Array.isArray(x)?[Math.min(N-1,Math.max(0,x[0]|0)),x[1]?1:0,+x[2]||0,x[3]>=0&&x[3]<=5?+x[3]:null]:null};
-const save=(i,p,d,q)=>{const b=at(i)?.[3],n=q==null?b:Math.max(q,b??0);store.set('bk',{...all(),[i]:[p,d?1:0,Date.now(),...(n==null?[]:[n])]})};
+const save=(i,p,d,q)=>{if(ext.touring)return;const b=at(i)?.[3],n=q==null?b:Math.max(q,b??0);store.set('bk',{...all(),[i]:[p,d?1:0,Date.now(),...(n==null?[]:[n])]})};
 const cover=(i,c='')=>{const [t,a,,k,,,m]=BK[i];return `<span class="cv c${k} ${t.length>30?'lg':t.length>20||/\w{10}/.test(t)?'md':''} ${c}" dir="ltr" translate="no" aria-hidden="true"><b>${esc(t)}</b><svg viewBox="0 0 120 108">${m}</svg><i>${esc(a)}</i></span>`};
 const state=i=>{const x=at(i);return !x?'':x[1]?`<small class="up">${L('סיימת','Finished')}${x[3]!=null?` · ${L('מבחן','Quiz')} <bdi dir="ltr">${x[3]}/5</bdi>`:''}</small>`:`<small>${L(`פרק ${x[0]+1} מתוך ${N}`,`Chapter ${x[0]+1} of ${N}`)}</small>`};
 
@@ -52,7 +52,7 @@ const look=q=>{let Q=plain(q).split(' ').filter(Boolean);const big=Q.filter(x=>!
  const best=use.filter(x=>x.n<1&&x.hit===Q.length);return {ids:(best.length?best:use).map(x=>x.i),close:!best.length}};
 S.findBook=look;
 /* for the first page of the learning area */
-S.lib={BK,at,arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
+S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 
 /* ---------- the shelves ---------- */
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;

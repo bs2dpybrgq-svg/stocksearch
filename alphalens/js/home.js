@@ -69,7 +69,7 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
   const pk=(R,rad)=>{const C=R.map(q=>({r:rad(q.s),p:q}));return{C,R:pack(C)}},put=(k,o,x,y,z)=>{for(const e of o.C)e.p.q[k]=[x+e.x*z,y+e.y*z,Math.max(.6,(e.r-e.g)*z)]};
   const rad=(m,g=0)=>s=>Math.max(1,m*Math.sqrt(s.T.rev/big))+g,gap=(o,g)=>{for(const e of o.C)e.g=g;return o};
   /* 0: the globe */
-  {const y0=caps[0].offsetHeight+18,w=a.w-(wide?92:0),D=wide?Math.min(H-nav-64,w-32,780):Math.min(W-24,Math.max(H-nav-y0-34,300));gR=D/2;gx=wide?a.x+(rtl?92:0)+w/2:W/2;gy=wide?(H-nav+4)/2:y0+gR}
+  {const y0=caps[0].offsetHeight+18,w=a.w-(wide?92:0),D=wide?Math.min(H-nav-64,w-32,780):Math.min(W-24,Math.max(H-nav-y0-34,300));gR=D/2;gx=wide?a.x+(rtl?92:0)+w/2:W/2;gy=wide?(H-nav+4)/2:y0+gR;cv.dataset.g=[gx,gy,gR].map(Math.round)}
   /* 1: half of all sales against the other half, as two equal circles */
   const A=gap(pk(P.slice(0,HALF),rad(60,.6)),.6),Z=gap(pk(P.slice(HALF),rad(60,.35)),.35),r1=Math.min((a.w-(wide?136:28))/4,a.h/2-26),m=wide?24:6,mid=a.x+a.w/2,cy=a.y+a.h/2-(wide?0:10),dir=rtl?-1:1;put(1,A,mid-dir*(r1+m),cy,r1/A.R);put(1,Z,mid+dir*(r1+m),cy,r1/Z.R);
   tags.half=[[mid-dir*(r1+m),cy+r1+10],[mid+dir*(r1+m),cy+r1+10]];
