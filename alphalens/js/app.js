@@ -39,7 +39,7 @@ const COUNT=DB.length.toLocaleString('en-US');
 const SEC={semi:['שבבים','Semiconductors'],tech:['טכנולוגיה ותוכנה','Technology & software'],comm:['תקשורת ומדיה','Media & telecom'],consumer:['צריכה','Consumer'],finance:['פיננסים','Financials'],real:['נדל"ן','Real estate'],health:['בריאות','Healthcare'],industry:['תעשייה ושירותים','Industrials & services'],energy:['אנרגיה ותשתיות','Energy & utilities'],materials:['חומרים','Materials']};
 const sec=s=>L(...SEC[s.sec]);
 /* ---------- formatting ---------- */
-const B=x=>`<bdi dir="ltr" translate="no">${x}</bdi>`,NA=()=>`<span class="mut">${L('לא זמין','n/a')}</span>`;
+const B=x=>`<bdi dir="ltr" translate="no">${esc(x)}</bdi>`,NA=()=>`<span class="mut">${L('לא זמין','n/a')}</span>`;
 const bad=v=>v==null||!isFinite(v);
 const usd=m=>bad(m)?NA():B((m<0?'-':'')+'$'+(a=>a>=1e6?(a/1e6).toFixed(2)+'T':a>=1e3?(a/1e3).toFixed(1)+'B':a.toFixed(a&&a<10?1:0)+'M')(Math.abs(m)));
 const px=v=>bad(v)?NA():B((v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
@@ -76,7 +76,7 @@ const two=s=>[{n:L('הכנסות','Revenue'),c:'var(--cy)',v:s},{n:L('רווח �
 const RN=(r,n)=>{const S=two(r);S[1].v=n;return S};
 /* ---------- valuation ---------- */
 /* Automatic prices work only when the site runs on its owner's own computer. The free Twelve Data plan covers personal use, not a public site. The key stays in this browser. */
-const OWN=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TDK=()=>OWN?store.get('tdk',''):'',mine=s=>store.get('px',{})[s.t]?.p||null;
+const OWN=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),TDK=()=>OWN?store.get('tdk',''):'',mine=s=>+store.get('px',{})[s.t]?.p||null;
 const auto=s=>TDK()&&store.get('apx',{})[s.t]||null,price=s=>mine(s)||auto(s)?.p||null;
 let pxErr='',pxBusy=false;
 const stale=s=>{const q=auto(s);return !q||Date.now()-q.at>(q.open?5:60)*6e4};
@@ -87,7 +87,7 @@ const pull=async list=>{const K=TDK(),W=K&&!pxBusy?list.filter(stale).slice(0,8)
  catch{pxErr='net'}pxBusy=false;return true};
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const defs=s=>({g:cl(Math.round((s.g3??s.gy)*50),2,20),m:cl(Math.round(s.nm*100),1,70),sc:cl(+((s.shc||0)*100).toFixed(1),-4,3),y:5,pb:14,pm:20,pu:26,w:9,tg:2.5});
-const asm=s=>({...defs(s),...store.get('as_'+s.t,{})});
+const asm=s=>({...defs(s),...Object.fromEntries(Object.entries(store.get('as_'+s.t,{})).filter(x=>isFinite(x[1])).map(([k,v])=>[k,+v]))});
 const gs=(g,tg,y)=>Array.from({length:y},(_,i)=>g+(tg-g)*i/y);
 const dcf=(s,a,g)=>{if(!(s.f>0)||s.net==null||!s.shr||a.w<=a.tg)return null;const w=a.w/100,t=a.tg/100;let f=s.f,v=0,i=0;for(const x of gs(g,t,a.y)){f*=1+x;v+=f/(1+w)**++i}return (v+f*(1+t)/(w-t)/(1+w)**i-s.net)/s.shr};
 const pev=(s,a,g,mu)=>{let r=s.T.rev;for(const x of gs(g,a.tg/100,a.y))r*=1+x;return r*a.m/100/(s.shr*(1+a.sc/100)**a.y)*mu/(1+a.w/100)**a.y};
@@ -102,7 +102,9 @@ const toPx=s=>`<a class="lk" href="#${s.t}-valuation">${L('הזן את המחי�
 const askPx=s=>!s.shr?`<p class="note">${L('מספר המניות של החברה הזאת לא זמין בנתונים שקראנו, ולכן אין נתונים למניה, שווי שוק או הערכת שווי.','The share count for this company is not in the data we read, so per-share figures, market cap and valuation are not available.')}</p>`:`<p class="note">${L('מכפילים והשוואה למחיר דורשים את מחיר המניה.','Multiples and price comparisons need the share price.')} ${toPx(s)}</p>`;
 const FY=s=>s.yr.map(y=>y.slice(0,4));
 const edgar=(s,f)=>`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${s.cik}&type=${f}&dateb=&owner=${f==='4'?'only':'include'}&count=40`;
-const lnk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+/* an address that came from outside is a link only when it is a plain https address */
+const safeU=u=>/^https:\/\//i.test(u)?esc(u):'#';
+const lnk=(u,t)=>`<a href="${safeU(u)}" target="_blank" rel="noopener">${t}</a>`;
 const repU=s=>`https://www.sec.gov/Archives/edgar/data/${s.cik}/${s.rep[2]}/${s.rep[3]}`;
 const MET={gy:[L=>L('צמיחת הכנסות שנתית','Annual revenue growth'),s=>s.gy*100,'%'],gq:[L=>L('צמיחת הכנסות ברבעון','Quarterly revenue growth'),s=>s.gq==null?null:s.gq*100,'%'],nm:[L=>L('שולי רווח נקי','Net margin'),s=>s.nm*100,'%'],om:[L=>L('שולי רווח תפעולי','Operating margin'),s=>s.om==null?null:s.om*100,'%'],fm:[L=>L('שולי תזרים חופשי','Free cash flow margin'),s=>s.fm==null?null:s.fm*100,'%'],de:[L=>L('חוב להון','Debt to equity'),s=>s.de,'']};
 const CMP=[['rev',()=>L('הכנסות, 12 חודשים','Revenue, 12 months'),s=>s.T.rev,usd,0],['gy',()=>MET.gy[0](L),s=>s.gy,pcc,1],['gq',()=>MET.gq[0](L),s=>s.gq,pcc,1],['nm',()=>MET.nm[0](L),s=>s.nm,pc,1],['om',()=>MET.om[0](L),s=>s.om,pc,1],['fm',()=>MET.fm[0](L),s=>s.fm,pc,1],['de',()=>MET.de[0](L),s=>s.de,v=>bad(v)?NA():B(v.toFixed(2)),-1],['pe',()=>L('מכפיל רווח','P/E'),s=>price(s)&&s.eps>0?price(s)/s.eps:null,mx,-1]];
@@ -354,7 +356,7 @@ const route=e=>{tip.hidden=true;if(e?.oldURL){const o=idOf(e.oldURL);if(!/-valua
 let seen=null;const go=()=>{if(location.href===seen)return;const oldURL=seen||location.href;route({type:'hashchange',oldURL});dispatchEvent(new Event('ss-page'))};
 /* Google marks the page when the chosen language reads right to left */
 new MutationObserver(()=>{const c=document.documentElement;if(c.classList.contains('translated-rtl')&&c.dir!=='rtl')c.dir='rtl'}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-window.SS={accounts:ACC,BASE,ADDR,here,L,esc,dlg,ic,route,pages:PAGES,ext:EXT,$,$$,store,by,lookup,DB,SEC,sec,COUNT,SNAPSHOT,stamp,B,NA,bad,usd,px,pc,pcc,mx,dt,k,lnk,cols,bars,tog,price,askD,toPx,tape,tvSide,asm,defs,dcf,gs,sliders,P,MET,CMP,MC,mini,tvLoad,SRC,CALC,peers,edgar,repU,qlab,FY,AB,one,frame,openP,cl,WORLD,THEMED:TH,reTheme:reTH,setCur:()=>{cur=null},page:(v,h,html,after)=>{cur=null;frame(v,`<div class="wrap page"><h1>${h}</h1>${html}</div>`);after?.()}};
+window.SS={safeU,accounts:ACC,BASE,ADDR,here,L,esc,dlg,ic,route,pages:PAGES,ext:EXT,$,$$,store,by,lookup,DB,SEC,sec,COUNT,SNAPSHOT,stamp,B,NA,bad,usd,px,pc,pcc,mx,dt,k,lnk,cols,bars,tog,price,askD,toPx,tape,tvSide,asm,defs,dcf,gs,sliders,P,MET,CMP,MC,mini,tvLoad,SRC,CALC,peers,edgar,repU,qlab,FY,AB,one,frame,openP,cl,WORLD,THEMED:TH,reTheme:reTH,setCur:()=>{cur=null},page:(v,h,html,after)=>{cur=null;frame(v,`<div class="wrap page"><h1>${h}</h1>${html}</div>`);after?.()}};
 addEventListener('hashchange',go);addEventListener('popstate',go);/* the address changes only after every file has loaded, because the files are named relative to it */
 document.addEventListener('DOMContentLoaded',()=>{shell();cameFrom();route()});
 /* a page left open picks up new data: check every 10 minutes and on return, reload only when out of sight or on the home page with nothing typed */

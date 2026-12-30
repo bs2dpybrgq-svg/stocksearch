@@ -60,7 +60,7 @@ def rows(text):
         c=l.split('\t')
         if len(c)<27 or c[3] not in SITES: continue
         m=re.search(r'<PAGE_TITLE>(.*?)</PAGE_TITLE>',c[26])
-        if m and re.match(r'https?://[\w.-]+/[^\s"<>]+$',c[4]) and not PATH.search(c[4]): yield c[1],c[3],(lambda t:re.sub(r'\s*\|[^|]*$','',t) if c[3]=='theguardian.com' else t)(LEAD.sub('',TAIL.sub('',re.sub(r'\s+',' ',html.unescape(html.unescape(m[1])).replace('\xa0',' ')).strip())).strip()),c[4],c[13].lower()
+        if m and re.match(r'https?://[\w.-]+/[^\s"<>]+$',c[4]) and ('.'+c[4].split('/')[2].lower()).endswith('.'+c[3]) and not PATH.search(c[4]): yield c[1],c[3],(lambda t:re.sub(r'\s*\|[^|]*$','',t) if c[3]=='theguardian.com' else t)(LEAD.sub('',TAIL.sub('',re.sub(r'\s+',' ',html.unescape(html.unescape(m[1])).replace('\xa0',' ')).strip())).strip()),c[4],c[13].lower()
 def alike(a,b):
     a,b=(set(re.findall(r'[a-z0-9]{2,}',x.lower()))-{'the','and','for','of','to','in','as','its','is','on','with','at'} for x in (a,b)); return len(a&b)/max(1,len(a|b))>=.4
 def main():
