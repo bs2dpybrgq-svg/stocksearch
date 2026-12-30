@@ -4,17 +4,17 @@ const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
 const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|wl|ar|pr|ln|np|bs|vm|cset|bk|vd|cmp|dy)$/,DIRTY='al__dirty';
-/* 'site': the home page and its search are open, and every other page needs an account. 'company': only for company pages. false: never */
+/* 'site': the home page and its search are always open, and every other page needs an account after a short look. 'company': only company pages do. false: never */
 const FIRST=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST;let down=false;
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
 /* buttons appear only for the services switched on in the Supabase project */
 const WAYS=[['google','Google'],['discord','Discord'],['facebook','Facebook']];
 const keys=()=>Object.keys(localStorage).filter(k=>SYNC.test(k));
 const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch{}return o};
-const back=()=>$('.gate')?S.BASE:location.origin+location.pathname;
+const back=()=>walled?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||$('.gate')||FIRST&&!user&&!loading&&S.here())&&!dlg.open)S.route()};
+const redraw=()=>{S.tape();document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);if((/^#(account|plans)$/.test(location.hash)||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))showWall()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -66,10 +66,10 @@ const account=()=>{
  /* signed out: what an account gives, beside the form */
  S.setCur();S.frame('account',`<div class="wrap gsite acg"><div class="gin"><h1 data-t="${titleOf()}">${L('המניות, הלימוד והרשימות שלך, במקום אחד.','Your stocks, lessons and lists, in one place.')}</h1><ul><li>${ic('case',20)}<span>${L('התיק ורשימות המעקב שלך, בכל מכשיר','Your portfolio and watchlists on every device')}</span></li><li>${ic('book',20)}<span>${L('ספרים וסרטונים ממשיכים מהמקום שעצרת','Books and videos continue where you stopped')}</span></li><li>${ic('lock',20)}<span>${L('חינם. בלי כרטיס אשראי ובלי חיבור לבנק','Free. No card and nothing connected to your bank')}</span></li></ul></div><section class="gtc" aria-labelledby="gt"><h2 id="gt">${titleOf()}</h2>${form()}</section></div>${S.settings.out()}`);wire();S.settings.wire()};
 const titleOf=()=>mode==='up'?L('יצירת חשבון','Create an account'):mode==='re'?L('איפוס סיסמה','Reset your password'):L('כניסה','Sign in');
-/* the same form serves the account page and the screen in front of a company */
+/* the same form serves the account page and the window over a blurred page */
 const form=()=>{const up=mode==='up',re=mode==='re';return `<div class="acc">${re?'':`${ways.map(([w,n])=>`<button type="button" class="btn" data-w="${w}">${w==='google'?G:''}${L('המשך עם','Continue with')} ${n}</button>`).join('')}${ways.length?`<p class="sm mut or">${L('או עם מייל','or with email')}</p>`:''}`}<form id="af"><label>${L('מייל','Email')}<input class="field" id="em" type="email" dir="ltr" autocomplete="email" required></label>${re?'':`<label>${L('סיסמה','Password')}<input class="field" id="pw" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required></label>`}${up?`<label class="ck"><input type="checkbox" id="ag" required><span>${L('אני מאשר שאני בן 13 או יותר','I confirm that I am 13 or older')}</span></label>`:''}<p id="am" role="status" class="sm"></p><button class="btn main">${up?L('צור חשבון','Create account'):re?L('שלח קישור לאיפוס','Send reset link'):L('היכנס','Sign in')}</button></form><p class="sm mut">${L('בכניסה או בהרשמה אתה מסכים ל','By continuing you accept the ')}<a href="#terms">${L('תנאי השימוש','terms')}</a>${L(' ול',' and the ')}<a href="#privacy">${L('מדיניות הפרטיות','privacy policy')}</a>.</p><div class="act">${[['in',L('יש לי חשבון','I have an account')],['up',L('חשבון חדש','New account')],['re',L('שכחתי סיסמה','Forgot password')]].filter(x=>x[0]!==mode).map(([m,n])=>`<button type="button" class="lk" data-m="${m}">${n}</button>`).join('')}</div></div>`};
 const wire=()=>{const up=mode==='up',re=mode==='re';
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.route();$('#em').focus()});
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;walled?drawWall():S.route();$('#em').focus()});
   if(note){say(note,true);note=''}
   document.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.w,options:{redirectTo:back()}});if(error)say(msg(error),true)});
   $('#af').onsubmit=async e=>{e.preventDefault();const f=e.target,email=$('#em').value.trim();busy(f,true);say(L('רגע…','One moment…'));
@@ -90,17 +90,27 @@ S.sheet=sheet;
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-csv]');if(!b||plan!=='premium')return;const s=S.by(b.dataset.csv),t=$('span',b);b.disabled=true;
  try{const u=URL.createObjectURL(new Blob([sheet(s,await S.detail(s.t))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=`StockSearch ${s.t}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}catch{t.textContent=L('לא נטען. נסה שוב','Did not load. Try again')}b.disabled=false});
 S.pages.account=account;
-/* ---------- sign-in first, when config.js asks for it ---------- */
+/* ---------- a short look around, then an account, when config.js asks for it ---------- */
 /* This is a screen, not a lock: the figures are public SEC data in public files. If sign-in is down, the site stays open.
    Someone whose session is still being read is let in at once and asked only if it turns out to have ended. */
 const goTo=()=>{try{const x=JSON.parse(localStorage.getItem('ss-go'));localStorage.removeItem('ss-go');return x&&/^[\w.%-]{1,60}$/.test(x[0])&&Date.now()-x[1]<72e5?x[0]:null}catch{return null}};
-if(FIRST)S.ext.gate=(s,h,open)=>{const site=FIRST==='site';document.documentElement.classList.remove('locked');if(open||user||failed||down||!site&&!s||loading&&S.ext.signed()===null)return null;return()=>{
- try{if(h)localStorage.setItem('ss-go',JSON.stringify([h,Date.now()]))}catch{}S.setCur();if(dlg.open)dlg.close();
- const box=`<section class="gtc" aria-labelledby="gt">${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${titleOf()}</h2><p>${s?L('כדי לראות את החברה צריך להתחבר. החשבון חינמי.','Sign in to see this company. The account is free.'):L('כדי להמשיך צריך להתחבר. החשבון חינמי.','Sign in to continue. The account is free.')}</p>${form()}`}</section>`;
- document.documentElement.classList.toggle('locked',site);
- if(site)S.frame('gate',`<div class="wrap gate gsite"><div class="gin"><h1 data-t="${L('כניסה','Sign in')}">${s?`${S.logo?.(s.t,s.n)||''}<span translate="no">${esc(s.n)}</span>`:L(`${S.COUNT} חברות, במספרים שאפשר להבין.`,`${S.COUNT} companies, in figures you can follow.`)}</h1><ul><li>${ic('bars',20)}<span>${L('הכנסות, רווח ושווי, ישירות מהדיווחים ל־SEC','Revenue, profit and value, straight from SEC filings')}</span></li><li>${ic('star',20)}<span>${L('התיק, הרשימות וההערות שלך, בכל מכשיר','Your portfolio, lists and notes on every device')}</span></li><li>${ic('search',20)}<span>${L(`23 ספרים בקיצור ו־${S.videos||35} סרטונים ללימוד`,`23 short books and ${S.videos||35} videos to learn from`)}</span></li></ul></div>${box}</div>`);
- else S.frame('gate',`<div class="wrap gate"><h1 translate="no">${esc(s.n)} <span dir="ltr">${s.t}</span></h1><div class="gtb" aria-hidden="true"><div class="bs">${[34,42,40,55,61,58,72,80,92].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${[96,88,92,60,94,84,70].map(w=>`<p style="width:${w}%"></p>`).join('')}</div>${box}</div>`);
- if(!loading)wire()}};
+const CAP={minutes:3,pages:5,...(typeof FREE_LOOK!=='undefined'?FREE_LOOK:{})};
+/* what this browser has seen without an account: s seconds, p pages. Memory stands in when nothing can be stored */
+let had={s:0,p:[]},at=null,walled=false,wall=null;
+const read=()=>{try{const x=JSON.parse(localStorage.getItem('ss-look'));if(x)had={s:Math.max(had.s,+x.s||0),p:[...new Set([...had.p,...(Array.isArray(x.p)?x.p:[])])].slice(0,CAP.pages+1)}}catch{}return had};
+const count=(s,p)=>{read();had.s+=s;if(p&&!had.p.includes(p)&&had.p.length<=CAP.pages)had.p.push(p);try{localStorage.setItem('ss-look',JSON.stringify(had))}catch{}return had.s>=CAP.minutes*60||had.p.length>CAP.pages};
+const asks=()=>!user&&!failed&&!down&&!(loading&&S.ext.signed()===null);
+const letIn=()=>{if(!walled)return;walled=false;document.documentElement.classList.remove('walled');wall.close()};
+const drawWall=()=>{wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${mode==='in'?L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh"><a href="#">${L('חזרה לדף הבית','Back to the home page')}</a></p>`;if(!loading)wire()};
+/* the page stays where it is, blurred, with the form in the middle. Escape does not close it; the home page and the legal pages do */
+const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringify([at[0],Date.now()]))}catch{}if(dlg.open)dlg.close();
+ if(!wall){wall=document.createElement('dialog');wall.id='wall';wall.setAttribute('aria-labelledby','gt');wall.oncancel=e=>e.preventDefault();wall.onclose=()=>{if(walled)wall.showModal()};document.body.append(wall)}
+ drawWall();document.documentElement.classList.add('walled');if(!walled){walled=true;wall.showModal()}};
+if(FIRST){
+ /* asked by every move: true when the page about to be drawn needs an account */
+ S.ext.look=(s,h,open)=>{at=open||FIRST!=='site'&&!s?null:[h,s];const shut=!!at&&asks()&&count(0,s?s.t:h.replace(/-.*/,''));S.ext.shut=shut;if(!shut)letIn();return shut};
+ S.ext.wall=showWall;
+ setInterval(()=>{if(!at||walled||document.hidden||!asks())return;if(count(1)&&!dlg.open)S.ext.busy?.()?S.route():showWall()},1000)}
 
 /* ---------- start ---------- */
 /* a cancelled or refused outside sign-in comes back with an error in the address */

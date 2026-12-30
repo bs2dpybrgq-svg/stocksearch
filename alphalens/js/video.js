@@ -64,7 +64,7 @@ const note=()=>{if(!now||!P?.getCurrentTime)return;let s=0;try{s=P.getCurrentTim
 const stop=()=>{clearInterval(tick);tick=0;note();try{P?.destroy?.()}catch{}P=null;now=null};
 addEventListener('pagehide',note);document.addEventListener('visibilitychange',()=>{if(document.hidden)note()});
 const watch=()=>{const i=(S.here().match(/^video-(\d+)$/)||[])[1];if(!V[i]){history.replaceState(null,'','#learn-videos');return pages['learn-videos']()}
- stop();const v=V[i],cat=CAT().find(c=>c[0]===v[3]),same=ids.filter(x=>V[x][3]===v[3]),k=same.indexOf(i),rest=[...same.slice(k+1),...same.slice(0,k)],next=ids[(ids.indexOf(i)+1)%ids.length],x=at(i),from=x&&!x[1]?x[0]:0,auto=clicked;clicked=false;
+ stop();const v=V[i],cat=CAT().find(c=>c[0]===v[3]),same=ids.filter(x=>V[x][3]===v[3]),k=same.indexOf(i),rest=[...same.slice(k+1),...same.slice(0,k)],next=ids[(ids.indexOf(i)+1)%ids.length],x=at(i),from=x&&!x[1]?x[0]:0,auto=clicked&&!ext.shut;clicked=false;
  S.setCur();S.frame('video',`<div class="wtc k-${v[3]}"><header><a class="x" href="#learn-videos" aria-label="${L('חזרה לסרטונים','Back to the videos')}">${ic('x',24)}</a><p>${cat[1]}</p></header>
  <div class="wtg"><div class="wtm"><div class="scn" id="scn"><button type="button" id="go" aria-label="${L('נגן','Play')}: ${esc(L(...v[5]))}">${cover(i,1)}</button></div><p class="wts" id="wts" role="status"></p>
  <h1 data-t="${esc(L(...v[5]))}">${L(...v[5])}</h1><p class="wtb"><bdi>${esc(v[2])}</bdi> · <bdi dir="ltr">${T(v[1])}</bdi> · ${L('באנגלית','In English')}</p><p class="wtd">${L(...v[6])}</p><div class="wtq"><h2>${L('שאלה לצפייה','Keep in mind while watching')}</h2><p>${L(...v[7])}</p></div></div>

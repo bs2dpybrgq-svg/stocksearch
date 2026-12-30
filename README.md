@@ -66,6 +66,6 @@ The fonts are included under the SIL Open Font License (`alphalens/fonts/LICENSE
 
 ### Sign-in first
 
-`SIGN_IN_FIRST` in `alphalens/config.js` decides who needs an account: `'site'` for every page except the home page and its search, `'company'` for company pages only, `false` for nobody. The home page, the account page and the legal pages are always open, and if the sign-in service does not answer, the site stays open. It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
+`SIGN_IN_FIRST` in `alphalens/config.js` decides who needs an account: `'site'` for every page except the home page and its search, `'company'` for company pages only, `false` for nobody. `FREE_LOOK` says how much a visitor sees first: 3 minutes or 5 pages, whichever ends first. Then the page blurs and the sign-in window opens over it. The count is kept in the visitor's browser only (`ss-look`). The home page, the account page and the legal pages are always open, and if the sign-in service does not answer, the site stays open. It is a screen, not a lock: the figures are public files, and `/stocks/TICKER` still carries them for search engines.
 
 Sign-up by email needs an outside SMTP service in Supabase: the built-in one writes only to members of the Supabase team. Facebook appears by itself once it is switched on in Supabase.
