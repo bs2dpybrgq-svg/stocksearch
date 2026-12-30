@@ -36,10 +36,10 @@ const sw=(k,n,on)=>`<button type="button" class="st-s" role="switch" data-sw="${
 const sec=(t,d,h)=>`<section class="st-g"><header><h2>${t}</h2>${d?`<p>${d}</p>`:''}</header><div>${h}</div></section>`;
 /* a small window of the site itself, in the colours it will have */
 const win=m=>`<span class="st-v" data-m="${m}" aria-hidden="true"><i class="v1"></i><b>${L('חיפוש אחד.','One search.')}</b><i class="v2"></i><i class="v3"></i></span>`;
-const page=me=>{const t0=store.get('th0','d'),C=S.consent,rec=store.get('rec',[]).length,on=!LOOK.still();
+const page=me=>{const t0=store.get('th0','l'),C=S.consent,rec=store.get('rec',[]).length,on=!LOOK.still();
  return `<div class="wrap page setp"><h1>${L('הגדרות','Settings')}</h1>
 ${sec(L('מראה','Look'),L('נשמר במכשיר הזה בלבד.','Kept on this device only.'),
- `<div class="st-t" role="group" aria-label="${L('מצב תצוגה','Theme')}">${[['d',L('כהה','Dark'),win('d')],['l',L('בהיר','Light'),win('l')],['s',L('כמו במכשיר','Match device'),win('d')+win('l')]].map(([v,n,w])=>`<button type="button" data-ac="th0" data-v="${v}" aria-pressed="${t0===v}"><span class="st-f">${w}</span><span class="st-n">${n}${ic('check',17)}</span></button>`).join('')}</div>
+ `<div class="st-t" role="group" aria-label="${L('מצב תצוגה','Theme')}">${[['l',L('בהיר','Light'),win('l')],['d',L('כהה','Dark'),win('d')],['s',L('כמו במכשיר','Match device'),win('d')+win('l')]].map(([v,n,w])=>`<button type="button" data-ac="th0" data-v="${v}" aria-pressed="${t0===v}"><span class="st-f">${w}</span><span class="st-n">${n}${ic('check',17)}</span></button>`).join('')}</div>
 <div class="st-cw"><h3 id="pcl">${L('צבע הרקע במצב כהה','Background colour in the dark theme')}</h3><div class="st-p" role="group" aria-labelledby="pcl">${LOOK.papers.map(p=>`<button type="button" data-ac="lk" data-v="${p}" data-pp="${p}" aria-pressed="${LOOK.paper()===p}">${rosette(p,{rings:2})}<span>${PN()[p]}</span></button>`).join('')}</div></div>`
  +row(L('תנועה','Movement'),L('הרקע והכדור בדף הבית זזים. כשזה כבוי הם עומדים, ועדיין אפשר לסובב את הכדור.','The background and the globe on the home page move. When this is off they stand still, and you can still turn the globe.'),`<span class="st-m" aria-hidden="true"><svg viewBox="0 0 96 28">${[8,14,20].map(y=>`<path d="M-48 ${y}q12-9 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/>`).join('')}</svg></span>`+sw('mo',L('תנועה','Movement'),on)))}
 ${sec(L('שימוש באתר','Using the site'),'',
@@ -70,7 +70,7 @@ const wire=o=>{
   f.onsubmit=async e=>{e.preventDefault();const b=$('button',f);b.disabled=true;const {error}=await o.sb.auth.updateUser({password:$('#cp1').value});b.disabled=false;if(!error)f.reset();say('#cpm',error?o.msg(error):L('הסיסמה הוחלפה.','Your password was changed.'),error)}}
  $('#dd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({site:'StockSearch',email:o.user.email,member_since:o.user.created_at,plan:o.plan,saved:o.local()},null,1)],{type:'application/json'}));a.download='stocksearch-my-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}};
 /* the button in the top bar changes the theme too */
-addEventListener('ss-theme',()=>mark('th0',store.get('th0','d')));
+addEventListener('ss-theme',()=>mark('th0',store.get('th0','l')));
 S.parts={...S.parts,settings:()=>[['settings',L('הגדרות','Settings')],['account',L('חשבון','Account')]]};
 S.settings={page,own,wire,sheet,sec,who:m=>{if(who===m)return;who=m;const e=$('#gw');if(e&&!e.classList.contains('open'))e.outerHTML=ext.gear($('#gwb').classList.contains('on')?'account':'')}};
 })();

@@ -1,4 +1,4 @@
-// How the site looks on this device: dark or light, the colour of the paper, movement, and the engraved lines behind every page. Loaded before everything else.
+// How the site looks on this device: light unless the visitor chose dark, the colour of the paper, movement, and the engraved lines behind every page. Loaded before everything else.
 (() => {
 const root=document.documentElement,get=(k,d)=>{try{return JSON.parse(localStorage.getItem('al_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v))}catch{}};
 /* the colours of the lines: [shade, light, line], and of the globe. The colour of the page itself is --bg in site.css */
@@ -12,7 +12,7 @@ const PAPER={
 const paper=()=>PAPER[get('lk','blue')]?get('lk','blue'):'blue',still=()=>get('mo',1)===0;
 const mark=()=>{root.dataset.lk=paper();root.classList.toggle('still',still())};mark();
 /* before the first picture is drawn; app.js keeps it up to date afterwards */
-{const t=get('th0','d');root.dataset.th=t==='l'||t==='s'&&matchMedia('(prefers-color-scheme:light)').matches?'l':'d'}
+{const t=get('th0','l');root.dataset.th=t==='d'||t==='s'&&!matchMedia('(prefers-color-scheme:light)').matches?'d':'l'}
 /* "no movement" in the settings answers like the same choice in the visitor's system, so every part of the site follows it */
 const mm=window.matchMedia.bind(window);
 window.matchMedia=q=>{const m=mm(q);if(!/prefers-reduced-motion/.test(q))return m;const no=/no-preference/.test(q);return new Proxy(m,{get:(t,k)=>{if(k==='matches')return still()?!no:t.matches;const v=t[k];return typeof v==='function'?v.bind(t):v},set:(t,k,v)=>{t[k]=v;return true}})};

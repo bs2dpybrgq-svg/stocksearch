@@ -12,7 +12,7 @@ const quiz=async on=>{await wait(1500);if(!on())return;press('.qz input[value="0
 /* c chapter, h address, q what is lit (+ together, | the first that exists), m what the pencil marks (~ in front: a line under it), t title, p text, e also in the short tour, at the side of the words on a wide screen, go what happens there */
 const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>ph?`#ex-${k} .stamp`:`~#go-${k} h3`,B=Object.keys(S.lib?.BK||{}).length||23,V=S.vid?.ids.length||35;return[
  {c:'Find',e:1,h:'',q:'.find.big+#hits',m:'#hits [role=option]|#hits a|#hits button',at:'r',go:typing,t:'Start with any company',p:`Type a name or a ticker. There are ${COUNT} US-listed companies here, and the figures come from the reports they file with the SEC.`},
- {c:'Find',h:'',q:'globe',at:'l',t:'Or turn the globe',p:'Every bubble is a company, and its size is its revenue. Orange means it lost money. Drag to turn it.'},
+ {c:'Find',h:'',q:'globe',at:'l',t:'Or turn the globe',p:`Every bubble is a company, and its size is its revenue. ${root.dataset.th==='l'?'Teal':'Orange'} means it lost money. Drag to turn it.`},
  {c:'Find',e:1,h:'finder',q:'.ask+.opts.big',m:'~#gh',t:'No company in mind?',p:'Answer five short questions, and get a list of companies that fit what you are looking for.'},
  {c:'Find',e:1,h:'screener',q:'.sc-f+.sct-w',m:'.sc-f label',t:'Or sort through all of them',p:'Filter by sector, size, growth and margin. Press the heading of a column to change the order.'},
  {c:'Find',h:'compare',q:'.cpt+.trp',m:'.trp li',t:'Put them side by side',p:'Up to five companies, with the same figures from the same source. Start with your own, or with a familiar pair.'},
@@ -34,7 +34,7 @@ const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>
  {c:'Keep up',h:'mine-alerts',q:'.addx+.auto',m:'.auto li',t:'Let the bell tell you',p:'New reports from your companies appear here without any setup. You can also ask to be told when a figure passes a line.'},
  {c:'Keep up',h:'news',q:'#br',m:'~#br h2|~#br h3',t:'News, without the noise',p:'A daily or weekly brief about the companies you follow, with the economy, the filings and a calendar beside it.'},
  {c:'Keep up',e:1,h:'investors',q:'.ivc|#iv',m:'~.ivc h2|~.ivc h3',t:'See what well-known investors hold',p:'Their reported holdings, taken from the filings they must send to the SEC. The filings arrive weeks later, so read them as history.'},
- {c:'Keep up',h:'settings',q:'.st-g',m:'.st-t>:nth-child(2)|.st-t',t:'Make it yours',p:'Dark or light, and four colours to choose from. With a free account, your lists and lessons follow you to every device.'},
+ {c:'Keep up',h:'settings',q:'.st-g',m:'.st-t>:nth-child(2)|.st-t',t:'Make it yours',p:'Light or dark, with four colours for the dark one. With a free account, your lists and lessons follow you to every device.'},
  {c:'Learn',e:1,h:'learn',q:'.lhero|#main .page',m:'.lhero .btn.main',t:'New to this? Start here',p:'Ten short lessons, from what a stock is to your first thesis. There is also one question a day.'},
  {c:'Learn',h:'lesson-1',q:'.sim',m:'.sim [data-s]',go:slide,t:'Lessons that you move',p:'You learn by trying. Drag a figure, and see what it does to the result. Each lesson takes about two minutes.'},
  {c:'Learn',h:'lesson-1',q:'.chk',m:'.chk .yes',go:answer,t:'A question after each lesson',p:'Pick an answer and see right away whether it holds. There is no grade, and you can always try again.'},
