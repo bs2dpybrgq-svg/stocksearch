@@ -24,6 +24,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `personal.js` | first-visit questions, portfolio, watchlists, alerts, theses, brief, news with its search, and the calendar |
 | `screener.js` | the screener, the comparison of up to five companies (`#compare`), and the box that suggests companies while typing (`S.ext.pickH`, `pickOn`), used across the site |
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
+| `portrait.js` | the top of a company page: the skyline of every year (revenue, with the profit inside it), the plain questions, and the money flow of the Business model section. The styles of the whole company page are in `css/company.css` |
 | `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, articles, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
 | `content.js` | the site helper (fixed rules, not AI) |
 | `invest.js` | the investor portfolios, company logos, and short pages for held companies that the main data cannot hold (`more.js`) |

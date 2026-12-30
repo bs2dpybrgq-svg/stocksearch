@@ -64,9 +64,6 @@ duel:['השוואה ישירה מול חברה אחת שתבחר.','A direct com
 macro:['מה יקרה לרווח אם הריבית, העלויות או הביקוש ישתנו. אתה קובע את גודל הזעזוע.','What happens to profit if rates, costs or demand change. You set the size of the shock.'],
 insiders:['דיווחים של מנהלים ובעלי מניות גדולים, ומשקיעים ידועים שמחזיקים במניה.','Reports by executives and large holders, and well-known investors who own the stock.'],
 thesis:['כתוב למה החברה מעניינת אותך ואילו תנאים חייבים להתקיים. אחרי כל דוח חדש נזכיר לך לבדוק אם התזה עדיין נכונה.','Write why the company interests you and which conditions must hold. After each new report we remind you to check the thesis again.']};
-/* open by default for visitors who said they are new to this; the choice to close it is remembered */
-S.ext.about=id=>{const a=ABOUT_S[id];if(!a)return '';const c=store.get('hx',null),op=c==null?store.get('pr',{}).x==='new':c;return `<details class="abt" ${op?'open':''}><summary>${L('מה רואים כאן?','What is this section?')}</summary><p>${L(...a)}</p></details>`};
-document.addEventListener('toggle',e=>{if(e.target.matches?.('.abt')&&e.target.dataset.u)store.set('hx',e.target.open)},true);
-document.addEventListener('click',e=>{const d=e.target.closest?.('.abt>summary')?.parentElement;if(d)d.dataset.u=1});
+S.ext.about=id=>{const a=ABOUT_S[id];return a?`<p class="cp-w">${L(...a)}</p>`:''};
 S.TERMS=T;S.SECTIONS=ABOUT_S;
 })();
