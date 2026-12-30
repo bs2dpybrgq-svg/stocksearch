@@ -1,6 +1,6 @@
 // Gives every company its own address, /stocks/AAPL, that search engines and link previews can read.
 // The answer is the normal site with the company's figures already written into it; the site's own code then takes over.
-// Also writes /stocks (all companies), /sitemap.xml and /robots.txt. Every other address is a static file and does not reach this code.
+// Also writes /stocks (all companies), /sitemap.xml, /robots.txt and /version. Every other address is a static file and does not reach this code.
 const SECTORS = { tech: 'Technology and software', semi: 'Semiconductors', comm: 'Media and telecom', health: 'Healthcare', finance: 'Finance', consumer: 'Consumer and retail', industry: 'Industrials', energy: 'Energy and utilities', materials: 'Materials', real: 'Real estate' };
 const TEXT = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
   /* the same three lines as in alphalens/_headers, which does not reach the pages made here */
@@ -80,6 +80,8 @@ export default {
     const send = (body, headers = TEXT, status = 200) => new Response(request.method === 'HEAD' ? null : body, { status, headers });
     const go = to => new Response(null, { status: 301, headers: { location: to + url.search } });
     try {
+      /* a page that was left open asks for this, and loads again when the number has changed (the end of js/app.js) */
+      if (p === '/version') return env.VERSION?.id ? send(env.VERSION.id, { ...plain, 'cache-control': 'no-store' }) : send('', plain, 404);
       if (p === '/robots.txt') return send(`User-agent: *\nAllow: /\n\nSitemap: ${siteOf(await page(env, url))}/sitemap.xml\n`, plain);
       if (p === '/sitemap.xml') {
         const site = siteOf(await page(env, url)), all = await list(env, url);

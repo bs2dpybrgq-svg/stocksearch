@@ -70,7 +70,7 @@ const backdrop=()=>{let cv,F=null,A2=null,pace=31;const fresh=()=>{const e=docum
   if(at)g.uniform4f(u.C,...box(at));
   g.drawArrays(g.TRIANGLES,0,3)};
  /* the lines move on the home page only, and only while they can be seen. On every other page they are one still picture */
- const seen=()=>[home,document.querySelector('#hn'),document.querySelector('#hw')].some(e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ const seen=()=>[home,...['#race','#scale','#hw'].map(q=>document.querySelector(q))].some(e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
  const loop=now=>{raf=0;if(!ok||!home?.isConnected||calm())return paint();const dt=now-last;if(dt>=(now-seenAt<2600&&F?Math.min(pace,66):pace)&&!A2?.busy()){last=now;if(dt<400){time+=dt/1000;sum+=dt;if(!F&&++cnt===45){if(sum/cnt>52&&!slow){slow=1;size()}sum=cnt=0}}{const k=1-Math.exp(-dt/520),e=1-Math.exp(-dt/170),near=now-seenAt<1600&&mouse()?.055:0;mx+=(tx-mx)*k;my+=(ty-my)*k;qx+=(wx-qx)*e;qy+=(wy-qy)*e;qz+=(near-qz)*(1-Math.exp(-dt/(near?420:900)))}if(seen())paint()}raf=requestAnimationFrame(loop)};
  const wake=()=>{root.classList.toggle('inner',!home);if(!ok)return;size();paint();if(home&&!calm()&&!raf&&!document.hidden)raf=requestAnimationFrame(loop)};
  /* The picture does not depend on how far the page is scrolled. It used to be drawn again on every step of a scroll, always a moment after the page itself had moved, and that made scrolling look broken. On the home page it stands still behind the words; everywhere else it is the top of the page and moves up with it (css: .inner #bgl) */

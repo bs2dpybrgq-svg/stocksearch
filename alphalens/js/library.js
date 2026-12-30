@@ -70,6 +70,7 @@ S.findBook=look;
 S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 
 /* ---------- the shelves ---------- */
+S.books={BK,cover};   /* the shelf on the home page, js/show.js */
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
 pages['learn-books']=()=>{const going=Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2]);
  S.lp('learn-books',`<p class="lbi">${L(`${Object.keys(BK).length} ספרים בקיצור, במילים שלנו. חמישה פרקים קצרים לכל ספר, ומבחן בסוף.`,`${Object.keys(BK).length} books in short, in our own words. Five short chapters each, with a quiz at the end.`)}</p>
