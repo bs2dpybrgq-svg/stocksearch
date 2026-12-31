@@ -55,8 +55,9 @@ const E={};
 const EDITION=2,had=()=>{try{return +localStorage.getItem(KEY)||0}catch{return EDITION}},ever=()=>had()>=EDITION;
 /* Without an account the tour, and the sign-in window after it, are offered at every entry to the site (ss-entry, kept for as long as the tab is open). A reload, or a link of the site that opens in a new tab, is not a new entry. With an account the tour is offered once */
 let inn=false;const IN='ss-entry',entered=()=>{try{return inn||sessionStorage.getItem(IN)==='1'}catch{return inn}},enter=on=>{inn=on;try{on?sessionStorage.setItem(IN,'1'):sessionStorage.removeItem(IN)}catch{}};
-try{if(document.referrer&&new URL(document.referrer).origin===location.origin)enter(true)}catch{}
-const seen=()=>ext.signed?.()===false?entered():ever(),mark=()=>{enter(true);try{localStorage.setItem(KEY,EDITION)}catch{}};
+/* after a refresh the page names itself as the one it came from, so that does not count */
+try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&performance.getEntriesByType('navigation')[0]?.type==='navigate')enter(true)}catch{}
+const seen=()=>ext.signed?.()===false?entered():ever(),mark=on=>{if(on)enter(true);try{localStorage.setItem(KEY,EDITION)}catch{}};   /* on: it was answered. One that was only shown comes again, because the site may refresh itself right after it opened (app.js, ss-again) */
 const REST=['#skip','#app','#fab','#music','#mnu','#cons'],rest=on=>REST.forEach(q=>{const e=$(q);if(e)e.inert=on});
 /* the first of the alternatives that can be seen, as one box */
 const find=(q,first)=>{if(!q)return null;{const k=/#ex-(\w+)/.exec(q)?.[1];if(k&&$('#ex-'+k))ext.deep?.(k)}if(q==='globe'){const s=$('#sky'),g=s?.dataset.g?.split(',').map(Number);if(!g)return null;const r=s.getBoundingClientRect(),[x,y,R]=g;return{l:r.left+x-R,t:r.top+y-R,r:r.left+x+R,b:r.top+y+R}}
@@ -150,7 +151,7 @@ const begin=few=>{if(!T.length)tell('tour');short=few;T=few?A.filter(s=>s.e):A;e
 /* Back, and a second press while the pencil is still on its way, change the page in the dark at once */
 const go=n=>{if(n<0||n>T.length)return;const quick=n<i||el.classList.contains('walk');ext.touring=true;i=n;if(n===T.length){chapters();el.classList.add('hall');const gate=!!ext.gated?.(),ask=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST==='ask';show({...HOME,t:'Now it is your turn.',p:gate?'Open your free account and start with a company you know. The tour stays in the menu, if you want it again.':'Look up a company you know, or one you have always wondered about. The tour stays in the menu, if you want it again.'},{k:'end',html:`<button type="button" class="tu-n" data-t="${gate||ask?'x':'find'}" data-main>${gate?'Open a free account':ask?'Finish':'Search a company'}</button>${short?'<button type="button" class="tu-x" data-t="all">Take the full tour</button>':''}`},null,quick);return}
  el.classList.remove('hall');chapters();show(T[n],{k:'go',html:'<button type="button" class="tu-n" data-t="n" data-main>Next</button><button type="button" class="tu-b" data-t="b">Back</button><span class="tu-i"></span>'},null,quick)};
-const end=look=>{clearInterval(tick);run++;if($('#main'))$('#main').style.zoom='';shutMenus();wipe();const mid=i>=0&&i<T.length;tell(T.length&&i===T.length?'tourend':'tourskip');i=-1;cur=null;mark();rest(false);root.classList.remove('touring');const e=el;el=null;e.classList.add('out');setTimeout(()=>e.remove(),calm()?0:420);
+const end=look=>{clearInterval(tick);run++;if($('#main'))$('#main').style.zoom='';shutMenus();wipe();const mid=i>=0&&i<T.length;tell(T.length&&i===T.length?'tourend':'tourskip');i=-1;cur=null;mark(true);rest(false);root.classList.remove('touring');const e=el;el=null;e.classList.add('out');setTimeout(()=>e.remove(),calm()?0:420);
  if(ext.touring){ext.touring=false;if(mid&&S.here()){const y=scrollY;S.route();scrollTo(0,y)}}
  if(look){scrollTo(0,0);$('#q')?.focus()}else if(back?.isConnected)back.focus?.({preventScroll:true});dispatchEvent(new Event('ss-toured'))};
 /* the length of the short tour, for the menu of the gear (settings.js), so that the menu and the tour always say the same */
