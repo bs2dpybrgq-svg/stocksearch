@@ -59,7 +59,7 @@
 .cp-v{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.cp .cp-v>div>h3{font:500 26px/1.25 var(--disp)}.cp-v .btn{margin-top:20px;min-height:48px;padding-inline:22px;font-size:16px}.cp-v>div>p{max-width:48ch}
 .cp-x{display:flex;align-items:center;gap:14px;min-height:64px;margin-top:12px;padding-inline:20px;border:1px solid var(--ln);border-radius:var(--r2);color:var(--mu)}.cp-x b{color:var(--tx);font-weight:600}.cp-x svg:first-child{color:var(--ac)}.cp-x svg:last-child{margin-inline-start:auto}[dir=rtl] .cp-x svg:last-child{scale:-1 1}
 @media(hover:hover) and (pointer:fine){.cp-x:hover{border-color:var(--ln2);background:var(--sf);text-decoration:none}.cp .side a:hover{color:var(--ac)}}
-#vout>*+*{margin-top:28px!important}#vout>*+.src{margin-top:12px!important}#dout>*+*{margin-top:26px}#dout .lead{margin:0!important}
+#vout>*+*{margin-top:28px!important}#vout>*+.src{margin-top:12px!important}#pout>*+*{margin-top:26px}#pout .lead{margin:0!important}
 #mout .cp-w3{padding-block:8px}.cp-vs .cp-w3{grid-template-columns:200px minmax(0,1fr) 110px;min-height:52px}.cp-vs .bar{height:26px}.cp-vs b{font-size:20px}
 .cp label.sm{font-size:15px}.cp .panel>label.sm+textarea{margin-top:-26px}.cp .pkr>label,.cp .row label{font-size:15px}.cp .fl{font-size:16px}.cp .fl :is(time,p){font-size:15px}.cp .hv{font-size:15px}
 /* money flow */
