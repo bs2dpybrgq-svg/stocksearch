@@ -127,7 +127,7 @@ const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringif
 if(ASK){
  /* nothing is ever shut. The window goes away when its visitor has signed in or moves to another page, such as the terms */
  S.ext.look=(s,h)=>{if(walled){if(user||h!==at[0])letIn();else drawWall()}return false};
- addEventListener('ss-toured',()=>setTimeout(()=>{if(!asks()||walled||S.tour.on()||dlg.open)return;at=[S.here(),null];why=null;mode='up';mail=false;showWall()},260))}
+ addEventListener('ss-toured',()=>setTimeout(()=>{if(!asks()||walled||S.tour.on()||dlg.open)return;at=[S.here(),null];why=null;mode='up';mail=false;showWall()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:440))}
 else if(FIRST){
  /* asked by every move: true when the page about to be drawn needs an account */
  S.ext.look=(s,h,open)=>{/* the guided tour (tour.js) shows pages by itself, so they are not counted */if(S.ext.touring||S.tour?.on()){at=null;S.ext.shut=false;return false}if(TOUR)open=open&&h!=='';at=open||FIRST==='company'&&!s?null:[h,s];const shut=!!at&&asks()&&(TOUR?toured():count(0,s?s.t:h.replace(/-.*/,'')));S.ext.shut=shut;if(!shut)letIn();return shut};

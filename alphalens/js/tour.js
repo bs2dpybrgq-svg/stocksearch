@@ -1,4 +1,4 @@
-// The guided tour, in English only. It walks through the site: a pencil goes to the real link and presses it, the page opens and moves to the part, and then the lights go down around that part and the words stand on the dark. Six chapters; the short tour takes only the stops marked with a 1. A new visitor is offered it by a small card, on whatever page they arrive, and it is always open from the gear, the menu and the footer. When it ends, or is turned down, ss-toured is sent and account.js asks for an account. Through S.ext.touring, pages it opens do not count against the free look (account.js), the valuation does not ask for a price (app.js), and books do not remember a page (library.js). Styles are in css/tour.css.
+// The guided tour, in English only. It walks through the site: a pencil goes to the real link and presses it, the page opens and moves to the part, and then the lights go down around that part and the words stand on the dark. Six chapters; the short tour takes only the stops marked with a 1. It is the first thing a new visitor sees, on whatever page they arrive, and is always open from the gear, the menu and the footer. When it ends, or is turned down, ss-toured is sent and account.js asks for an account. Through S.ext.touring, pages it opens do not count against the free look (account.js), the valuation does not ask for a price (app.js), and books do not remember a page (library.js). Styles are in css/tour.css.
 (() => {
 const S=window.SS;if(!S)return;
 const {$,$$,store,ext,dlg,COUNT}=S,root=document.documentElement,KEY='ss-tour',CO='AAPL',BOOK='2';
@@ -156,14 +156,6 @@ document.addEventListener('keydown',e=>{if(!el)return;const at=i>=0&&i<T.length;
 /* the browser's own Back button leaves the tour on the page it opened */
 addEventListener('ss-page',()=>{if(el&&!moving)end()});
 addEventListener('resize',()=>{if(!el||!cur)return;shape=drawn='';E.pen.innerHTML='';lay();scroll();place()});
-/* The invitation: a small card on the page a new visitor came to. The page works as usual beside it. After any answer it never comes back; the tour stays in the menu, the gear and at the foot of the page.
-   The question about visits waits until the card, and the sign-in window after it, are gone (.asking) */
-let card=null;const {L}=S,hold=on=>root.classList.toggle('asking',on),drop=()=>{const c=card;card=null;c?.remove();hold(false)};
-const offer=()=>{const all=STOPS(),f=mins(all.filter(s=>s.e).length),n=mins(all.length);card=document.createElement('section');card.id='inv';card.setAttribute('aria-labelledby','inv-t');
- card.innerHTML=`<h2 id="inv-t">${had()?L('הסיור באתר השתנה','The tour has changed'):L('פעם ראשונה כאן?','New here?')}</h2><p>${L('סיור קצר, באנגלית, מראה איפה נמצא כל דבר.','A quick tour shows you where everything is.')}</p><div><button type="button" class="btn main" data-inv="few">${L(`סיור קצר, ${f} דקות`,`Short tour, ${f} min`)}</button><button type="button" class="btn" data-inv="all">${L(`סיור מלא, ${n} דקות`,`Full tour, ${n} min`)}</button><button type="button" class="lk" data-inv="no">${L('לא עכשיו','Not now')}</button></div>`;
- card.onclick=e=>{const k=e.target.closest('[data-inv]')?.dataset.inv;if(!k)return;drop();mark();if(k==='no'){tell('tourskip');dispatchEvent(new Event('ss-toured'))}else{S.tour.start();begin(k==='few')}};$('#app').after(card)};
-/* someone who is signed in answers the first questions before it, or closes them */
-if(!seen()){let n=0;hold(true);const t=setInterval(()=>{if(seen()||el||card){clearInterval(t);if(!card)hold(false);return}const s=ext.signed?.(),h=S.here(),law=/^(account|terms|data|privacy|access|operator)$/.test(h);hold(!law);if(document.hidden||dlg.open||root.matches('.reading,.watching,.mn-on,.walled')||s===null||s&&!store.get('pr',null)&&++n<30||law||!h&&!$('#sky')?.dataset.g)return;clearInterval(t);setTimeout(()=>{if(!seen()&&!el&&!card)offer();else hold(false)},500)},150)}
-/* a tour opened from the menu takes the place of the card */
-{const go0=S.tour.start;S.tour.start=()=>{drop();go0()}}
+/* the first thing a new visitor sees, on the page they came to. Someone who is signed in answers the first questions before it, or closes them */
+if(!seen()){let n=0;const t=setInterval(()=>{if(seen()||el)return clearInterval(t);const s=ext.signed?.(),h=S.here();if(document.hidden||dlg.open||root.matches('.reading,.watching,.mn-on,.walled')||s===null||s&&!store.get('pr',null)&&++n<30||/^(account|terms|data|privacy|access|operator)$/.test(h)||!h&&!$('#sky')?.dataset.g)return;clearInterval(t);invite()},150)}
 })();
