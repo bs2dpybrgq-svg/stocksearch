@@ -4,7 +4,7 @@
 const S=window.SS;if(!S||!S.prem)return;
 const YEAR=59,MONTH=7.99,DAY=864e5;
 const {L,esc,ic,usd,pcc,dt,B,by,bad}=S,$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
-let bill='year',feed=null,inv=null,picks=null,mineSet=false,lead=null,seen=false;
+let bill='year',feed=null,inv=null,picks=null,mineSet=false,lead=null,seen=false,demo=false;
 const money=v=>B('$'+(v%1?v.toFixed(2):v)),MO=()=>L('לחודש','/month'),less=Math.floor((1-YEAR/(MONTH*12))*100);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nm=s=>`<span translate="no">${esc(s.n)}</span>`;
@@ -17,7 +17,8 @@ const few=()=>innerWidth<700;
 /* ---------- the companies on show: the visitor's own, or large ones that reported in these two weeks ---------- */
 const known=()=>['AAPL','NVDA','MSFT','NKE','KO'].filter(by);
 const fresh=()=>S.DB.filter(s=>feed.f.some(x=>x[0]===s.t&&main(x))).map(s=>s.t);
-const start=()=>{const m=S.mineT();return new Set(m.length?m.slice(0,20):fresh().slice(0,4))};
+/* with no companies of their own yet, the visitor gets four recent ones as an example (demo), and the text says so */
+const start=()=>{const m=S.mineT();demo=!m.length;return new Set(m.length?m.slice(0,20):fresh().slice(0,4))};
 const list=()=>[...picks].map(by).filter(Boolean);
 const theirs=()=>feed.f.filter(x=>picks.has(x[0]));
 /* the company the visitor came from is the example */
@@ -96,10 +97,10 @@ const open=()=>{const p=$('.ps-i');if(!p)return;if(seen||calm()||document.hidden
  p.classList.remove('off');[...order].reverse().forEach((s,i)=>{const e=el(s),to=getComputedStyle(e).transform;e.animate([{opacity:0,transform:`translateY(${e.offsetHeight*.9}px) rotate(${i%2?-9:9}deg)`},{opacity:1,offset:.25},{opacity:1,transform:to==='none'?'translate(0,0)':to}],{duration:760,delay:760+i*170,easing:OUT,fill:'backwards'})});land(el(order[0]),760+3*170+180)};
 
 /* ---------- picking companies ---------- */
-const toggle=t=>{mineSet=true;picks.has(t)?picks.delete(t):picks.size<20&&picks.add(t);picked(t)};
+const toggle=t=>{mineSet=true;demo=false;picks.has(t)?picks.delete(t):picks.size<20&&picks.add(t);picked(t)};
 const chips=()=>{const A=list().sort((a,b)=>(b.t===lead)-(a.t===lead)),most=2;$('#pk').innerHTML=A.slice(0,most).map(s=>`<button type="button" data-pick="${s.t}" aria-label="${L('הסר את ','Remove ')}${esc(s.n)}">${nm(s)}${ic('x',14)}</button>`).join('')+(A.length>most?`<span class="mut">${L(`ועוד ${A.length-most}`,`and ${A.length-most} more`)}</span>`:'');
  $$('#pk button').forEach(b=>b.onclick=()=>{toggle(b.dataset.pick);$('#padd').focus({preventScroll:true})})};
-const count=()=>{const n=theirs().length,all=big(feed.f.length);$('#cnt').innerHTML=!picks.size?L(`${all} דיווחים הוגשו ${span()}. הוסף חברה, וראה מה היית מקבל.`,`${all} filings were made ${span()}. Add a company to see what you would have received.`):!n?L(`${all} דיווחים הוגשו ${span()}. אף אחד מהם לא של החברות שבחרת, ולכן לא היית מקבל מייל.`,`${all} filings were made ${span()}. None came from your companies, so you would have had no email.`):L(`${all} דיווחים הוגשו ${span()}. <b>${n===1?'אחד':big(n)}</b> מהם של החברות שבחרת. רק אותם פרימיום ישלח לך.`,`${all} filings were made ${span()}. <b>${big(n)}</b> came from your companies. Those are the ones Premium will send you.`)};
+const count=()=>{const n=theirs().length,all=big(feed.f.length);$('#cnt').innerHTML=!picks.size?L(`${all} דיווחים הוגשו ${span()}. הוסף חברה, וראה מה היית מקבל.`,`${all} filings were made ${span()}. Add a company to see what you would have received.`):demo&&n?L(`${all} דיווחים הוגשו ${span()}. <b>${n===1?'אחד':big(n)}</b> מהם של חברות הדוגמה כאן. הוסף חברה שלך, וראה מה היית מקבל.`,`${all} filings were made ${span()}. <b>${big(n)}</b> came from the example companies here. Now try it with yours.`):!n?L(`${all} דיווחים הוגשו ${span()}. אף אחד מהם לא של החברות שבחרת, ולכן לא היית מקבל מייל.`,`${all} filings were made ${span()}. None came from your companies, so you would have had no email.`):L(`${all} דיווחים הוגשו ${span()}. <b>${n===1?'אחד':big(n)}</b> מהם של החברות שבחרת. רק אותם פרימיום ישלח לך.`,`${all} filings were made ${span()}. <b>${big(n)}</b> came from your companies. Those are the ones Premium will send you.`)};
 /* a new company is written on the sheets, and the sheet that is on top shows it at once */
 const picked=t=>{lead=t&&picks.has(t)?t:lead&&picks.has(lead)?lead:null;chips();count();Promise.all(['report','week','excel'].map(show)).then(()=>{level();if(t&&picks.has(t)&&order[0]==='investor')climb('report');else land(el(order[0]))})};
 const adder=()=>{const q=$('#padd'),h=$('#phit');const add=t=>{q.value='';h.hidden=true;if(!picks.has(t))toggle(t);q.focus({preventScroll:true})};
