@@ -1,17 +1,11 @@
 /* Light mode: the paper, tan and brick of the book pages. The variables are in site.css; here are the colours that are written out in rules of both modes. */
-html[data-th=l] .pk [aria-pressed=true]:hover{color:#211b14}
-html[data-th=l] :is(.paper,.sh){--sf:#f7f3ec;--up2:#f1ece0;--ln:#ebe3d2;--ln2:#c1b7a9;--tx:#211b14;--mu:#6f6455;--ac:#8a3f1d}
+html[data-th=l] .paper{--sf:#f7f3ec;--up2:#f1ece0;--ln:#ebe3d2;--ln2:#c1b7a9;--tx:#211b14;--mu:#6f6455;--ac:#8a3f1d}
 html[data-th=l] .paper{box-shadow:0 0 0 1px #21100814,0 1px 2px #2110081f,0 20px 48px #21100847}
 html[data-th=l] .av{background:#e7deca;color:#8a3f1d}
 html[data-th=l] .stamp{border:1.5px solid #8a3f1d;outline:1px solid #8a3f1d;color:#8a3f1d}
 html[data-th=l] .qb i{background:#e7dec9}
 html[data-th=l] .qb .then i{background:#c2ac8e}
 html[data-th=l] .qb .now i{background:#b2552a}
-html[data-th=l] .fr{background:#f0ebde;--mu:#665a4b;--ln:#e2d7bf}
-html[data-th=l] .pm{box-shadow:0 2px 4px #21100826,0 32px 72px #21100866}
-html[data-th=l] .sh .btn.main{background:#8a3f1d;border-color:#8a3f1d}
-html[data-th=l] .sh .btn.main:hover{background:#6d3419}
-html[data-th=l] .pay2 input:checked+span{background:#e9e1cf}
 /* the home page */
 html[data-th=l] .hmr{background:#8a3f1d}
 html[data-th=l] .hmr-b [aria-pressed=true]{color:#683218}
