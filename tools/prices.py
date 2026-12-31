@@ -1,4 +1,4 @@
-"""The last price of each company on the IEX exchange on the last trading day. Writes alphalens/px.json, which fills in the share price in Valuation.
+"""The last price of each company on the IEX exchange on the last trading day. Writes alphalens/px.json, which fills in the share price in Valuation and, with the price of the day before (q, and its day in e), colors the Maps page.
 
 IEX gives away its historical data on the morning after each trading day. The terms allow showing it with a fixed credit and a link, which the site shows wherever it fills in a price:
 https://www.iex.io/legal/hist-data-terms
@@ -35,11 +35,16 @@ def main():
     day,url,size=newest(urllib.request.urlopen(req,timeout=60).read().decode('utf8'))
     if old.get('d','')>=day and not os.environ.get('AGAIN'): print('Already have',day); return
     tickers=list(json.load(open(os.path.join(SITE,'companies.json'),encoding='utf8')))
+    try: extra=[t for t in json.load(open(os.path.join(SITE,'maps.json'),encoding='utf8'))['x'] if t not in tickers]     # in an index, without a page on the site
+    except (OSError,ValueError,KeyError): extra=[]
     T=table(read(url,size),day); P=merge(T,tickers); fresh=len(P)
     print(day,len(T),'symbols on IEX,',fresh,'of',len(tickers),'companies')
     both=[t for t in P if isinstance((old.get('p') or {}).get(t),(int,float))]
     far=[t for t in both if not .5<P[t]/old['p'][t]<2]
     if fresh<len(tickers)*.5 or len(far)>max(20,len(both)*.02): sys.exit(f'The prices do not look right ({fresh} companies, {len(far)} far from the day before); keeping the previous file.')
     if far: print('Moved a lot:',far)
-    json.dump({'d':day,'src':'IEX','p':dict(sorted(P.items()))},open(OUT,'w',encoding='utf8'),separators=(',',':'))
+    P.update(merge(T,extra))
+    # the day before: the prices of the previous file, or, when the same day is read again, the ones it already had
+    e,q=(old.get('e'),old.get('q')) if old.get('d')==day else (old.get('d'),old.get('p'))
+    json.dump({'d':day,'src':'IEX','p':dict(sorted(P.items())),'e':e,'q':q or {}},open(OUT,'w',encoding='utf8'),separators=(',',':'))
 if __name__=='__main__': main()
