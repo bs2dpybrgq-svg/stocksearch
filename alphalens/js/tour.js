@@ -44,8 +44,8 @@ const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>
  {c:'Learn',h:'learn-videos',q:'.vhero',m:'.vhero .btn|.vhero a',t:'Rather watch?',p:`${V} chosen videos, sorted by subject. The site remembers where you stopped.`},
  {c:'Learn',h:'learn-terms',q:'.prac',m:'#fc2',t:'A word you do not know?',p:'The glossary explains every term in a sentence or two. Turn the cards to practise.'},
  {c:'Premium',e:1,h:'plans',q:ph?'.sh.fr':'.fr+.sh.pm|#both .sheets',m:'~.fr .amt b',t:'All of that is free',p:'Everything you have seen so far stays free. Free is for looking things up. Premium, when it opens, is for being told.'},
- {c:'Premium',e:1,h:'plans',q:pr('report'),m:'~#ex-report .big b',t:'An email when a company reports',p:'You choose the companies. When one of them files, you get the figures beside the same quarter a year earlier, with a link to the original.'},
  {c:'Premium',h:'plans',q:pr('investor'),m:pm('investor'),t:'An email when an investor moves',p:'Follow the investors you care about, and hear what they bought and sold when their filing comes out.'},
+ {c:'Premium',e:1,h:'plans',q:pr('report'),m:'~#ex-report .big b',t:'An email when a company reports',p:'You choose the companies. When one of them files, you get the figures beside the same quarter a year earlier, with a link to the original.'},
  {c:'Premium',h:'plans',q:pr('week'),m:pm('week'),t:'Or one email a week',p:'If every filing is too much, one summary shows what your companies filed and which reports are coming.'},
  {c:'Premium',h:'plans',q:pr('excel'),m:pm('excel'),t:'The figures in your own file',p:'The history of any company in one file, by year and by quarter, for Excel, Google Sheets or Numbers.'},
  {c:'Premium',e:1,h:'plans',q:'.sh.pm',m:'.sh.pm .stamp',at:'l',t:'Not on sale yet',p:'The price you see is the planned one, and there is nothing to pay today. Join the list, and we will write to you when it opens.'}]};
@@ -54,7 +54,7 @@ const E={};
 const seen=()=>{try{return !!localStorage.getItem(KEY)}catch{return true}},mark=()=>{try{localStorage.setItem(KEY,'1')}catch{}};
 const REST=['#skip','#app','#fab','#music','#mnu','#cons'],rest=on=>REST.forEach(q=>{const e=$(q);if(e)e.inert=on});
 /* the first of the alternatives that can be seen, as one box */
-const find=(q,first)=>{if(!q)return null;{const k=/#ex-(\w+)/.exec(q)?.[1];if(k)ext.deep?.(k)}if(q==='globe'){const s=$('#sky'),g=s?.dataset.g?.split(',').map(Number);if(!g)return null;const r=s.getBoundingClientRect(),[x,y,R]=g;return{l:r.left+x-R,t:r.top+y-R,r:r.left+x+R,b:r.top+y+R}}
+const find=(q,first)=>{if(!q)return null;if(q==='globe'){const s=$('#sky'),g=s?.dataset.g?.split(',').map(Number);if(!g)return null;const r=s.getBoundingClientRect(),[x,y,R]=g;return{l:r.left+x-R,t:r.top+y-R,r:r.left+x+R,b:r.top+y+R}}
  for(const alt of q.split('|')){const line=alt[0]==='~',N=(line?alt.slice(1):alt).split('+').map(s=>{try{return $$(s).find(e=>!e.hidden&&e.getClientRects().length)}catch{return null}}).filter(Boolean);if(!N.length)continue;let R=N.map(e=>e.getBoundingClientRect());
   if(first&&line){const g=document.createRange();g.selectNodeContents(N[0]);const L=[...g.getClientRects()].filter(r=>r.width>4);if(L.length){const y=L.at(-1).bottom;R=L.filter(r=>Math.abs(r.bottom-y)<8)}}else if(first&&/^(H\d|B|DD|P|SPAN)$/.test(N[0].tagName)&&N[0].textContent.trim()){const g=document.createRange();g.selectNodeContents(N[0]);R=[g.getBoundingClientRect()]}
   return{l:Math.min(...R.map(r=>r.left)),t:Math.min(...R.map(r=>r.top)),r:Math.max(...R.map(r=>r.right)),b:Math.max(...R.map(r=>r.bottom)),line}}return null};
