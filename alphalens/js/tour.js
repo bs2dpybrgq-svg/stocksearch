@@ -47,7 +47,7 @@ const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>
  {c:'Premium',e:1,h:'plans',q:pr('report'),m:'~#ex-report .big b',t:'An email when a company reports',p:'You choose the companies. When one of them files, you get the figures beside the same quarter a year earlier, with a link to the original.'},
  {c:'Premium',h:'plans',q:pr('week'),m:pm('week'),t:'Or one email a week',p:'If every filing is too much, one summary shows what your companies filed and which reports are coming.'},
  {c:'Premium',h:'plans',q:pr('excel'),m:pm('excel'),t:'The figures in your own file',p:'The history of any company in one file, by year and by quarter, for Excel, Google Sheets or Numbers.'},
- {c:'Premium',e:1,h:'plans',q:'.ps-f',m:'~.ps-f h2',t:'All of that is free',p:'Everything you have seen so far stays free. Free is for looking things up. Premium, when it opens, is for being told.'},
+ {c:'Premium',e:1,h:'plans',q:'.cmp .fr',m:'~.cmp .fr .gh b',t:'All of that is free',p:'Everything you have seen so far stays free. Free is for looking things up. Premium, when it opens, is for being told.'},
  {c:'Premium',e:1,h:'plans',q:'.ps-b',m:'.ps-b .stamp',at:'r',t:'Not on sale yet',p:'The price you see is the planned one, and there is nothing to pay today. Join the list, and we will write to you when it opens.'}]};
 let el=null,A=[],T=[],i=-1,cur=null,run=0,back=null,moving=false,tick=0,shape='',drawn='',short=false;
 const E={};
