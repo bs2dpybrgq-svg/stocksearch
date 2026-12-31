@@ -26,6 +26,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `find.js` | finds a company while a visitor types, for every search box: tickers, names, other names in English and Hebrew (the list `AKA`), typing mistakes, and English typed with a Hebrew keyboard. Loaded before `app.js` |
 | `app.js` | layout, search, screener, company sections, charts, theme |
 | `company.js`, `about.js` | business model, history charts, cash flow, balance, ratios, updates, two valuation methods, our short company summaries. Analyst estimates (`P.estimates`) have a page too, hidden until `ESTIMATES[ticker]` holds data from a source that allows showing it |
+| `since.js` | "Since your last visit" at the top of the home page, for someone with saved companies: new results, filings and what the investors bought or sold. Also counts visits (`ss-vis`, in the browser only) |
 | `nudge.js` | the small reminders of a free account: after the first saved company, beside finder results, and on a later visit with saved companies. The limits are `PROMPTS` in `config.js` |
 | `merge.js` | what a guest saved on the device and what the account holds become one at sign-in, and neither replaces the other. Checked by `node tools/merge_test.mjs` |
 | `stage.js` | the dark stage at the head of eight pages (cash flow, metrics, balance, ratios, growth, insiders, latest reports, alerts): one answer and a drawing of the same figure |
