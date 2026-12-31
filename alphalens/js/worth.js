@@ -8,12 +8,13 @@ const rgb=h=>{h=h.trim().replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i
 const REST=-.62,PITCH=.44,SP=Math.sin(PITCH),CP=Math.cos(PITCH);
 /* o.num(v, building) shows the value while the stack grows. d: {v, price, layers:[{q: share of the value, far}], words:[price, value], label} */
 const tower=(box,o)=>{const cv=document.createElement('canvas'),c=cv.getContext('2d');cv.setAttribute('role','img');box.replaceChildren(cv);
- let W=0,H=0,D=null,css=null,raf=0,last=0,t0=0,yaw=REST,spin=0,grab=null,dead=false,V={p:0,s:0,h:[]},T=null;
+ let W=0,H=0,D=null,css=null,raf=0,last=0,t0=0,yaw=REST,spin=0,grab=null,dead=false,lw=0,V={p:0,s:0,h:[]},T=null;
  const color=()=>{const s=getComputedStyle(box),v=n=>s.getPropertyValue(n).trim();css={a:rgb(v('--wa')),b:rgb(v('--wb')),l:v('--wl'),m:v('--wm'),g:v('--wg'),f:s.fontFamily}};
  const size=()=>{const w=Math.round(box.clientWidth),h=Math.round(box.clientHeight),d=Math.min(2.5,devicePixelRatio||1);if(!w||!h||w===W&&h===H)return false;W=w;H=h;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);return true};
- /* half the side of the stack, and the height the taller of the two may reach */
- const geo=()=>{const a=cl(Math.min(W*.18,H*.2),46,100);return{a,gy:H-a*1.42*SP-26,top:H-a*1.42*SP*2-64}};
- const goal=()=>{const g=geo(),m=Math.max(D.v||0,D.price||0,1e-9),k=g.top/CP/m;return{p:(D.price||0)*k,h:D.v>0?D.layers.map(x=>x.q*D.v*k):[]}};
+ /* half the side of the stack, and the height the taller of the two may reach. On a narrow drawing the stack is thinner, so that the two names beside it fit (lw: the wider of them) */
+ const geo=()=>{const a=cl(Math.min(W*.18,H*.2,(W/2-lw-28)/1.7),40,100);return{a,gy:H-a*1.42*SP-26,top:H-a*1.42*SP*2-64}};
+ const face=()=>`500 ${W<420?16:18}px ${css.f}`;
+ const goal=()=>{if(!css)color();c.font=face();lw=Math.max(...D.words.map(w=>c.measureText(w).width));const g=geo(),m=Math.max(D.v||0,D.price||0,1e-9),k=g.top/CP/m;return{p:(D.price||0)*k,h:D.v>0?D.layers.map(x=>x.q*D.v*k):[]}};
  const quad=(P,fill,line)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle=line;c.stroke()}};
  const block=(a,z0,z1,turn,base,al)=>{const g=geo(),t=yaw+turn,s=Math.sin(t),k=Math.cos(t),C=[[-a,-a],[a,-a],[a,a],[-a,a]],pt=(x,y,z)=>[W/2+x*k-y*s,g.gy+(x*s+y*k)*SP-z*CP],N=[[0,-1],[1,0],[0,1],[-1,0]];c.globalAlpha=al;
   N.forEach(([nx,ny],i)=>{if(nx*s+ny*k<=0)return;const p=C[i],q=C[(i+1)%4],sh=mix(.86,.5,(nx*k-ny*s+1)/2);quad([pt(...p,z0),pt(...q,z0),pt(...q,z1),pt(...p,z1)],ink(base,sh))});quad(C.map(p=>pt(...p,z1)),ink(base,1.1));c.globalAlpha=1;return C.map(p=>pt(...p,z1))};
@@ -22,7 +23,7 @@ const tower=(box,o)=>{const cv=document.createElement('canvas'),c=cv.getContext(
   C.forEach((p,i)=>{const q=C[(i+1)%4],back=i===far||(i+1)%4===far;if(front&&!back){quad([pt(...p,0),pt(...q,0),pt(...q,z),pt(...p,z)],css.g)}});
   C.forEach((p,i)=>{const q=C[(i+1)%4],back=i===far||(i+1)%4===far;if(back!==front){c.setLineDash(front?[]:[4,5]);if(back||front)seg(pt(...p,0),pt(...q,0));seg(pt(...p,z),pt(...q,z))}if((i===far)!==front){c.setLineDash(front?[]:[4,5]);seg(pt(...p,0),pt(...p,z))}});c.setLineDash([]);c.globalAlpha=1;return C.map(p=>pt(...p,z))};
  /* the name of a height, outside the glass so that it never crosses it */
- const label=(P,left,name,al)=>{const e=P.reduce((a,b)=>(left?b[0]<a[0]:b[0]>a[0])?b:a),g=geo(),r=g.a*1.2*Math.SQRT2+8,x=left?Math.min(e[0]-6,W/2-r):Math.max(e[0]+6,W/2+r),y=cl(e[1],24,H-12),d=left?-1:1;c.globalAlpha=al;c.strokeStyle=css.m;c.lineWidth=1.5;c.beginPath();c.moveTo(e[0]+d*4,y);c.lineTo(x+d*6,y);c.stroke();c.textAlign=left?'right':'left';c.textBaseline='middle';c.direction='ltr';c.fillStyle=css.l;c.font=`500 ${W<420?16:18}px ${css.f}`;c.fillText(name,x+d*12,y);c.globalAlpha=1};
+ const label=(P,left,name,al)=>{const e=P.reduce((a,b)=>(left?b[0]<a[0]:b[0]>a[0])?b:a),g=geo(),r=g.a*1.2*Math.SQRT2+8,x=left?Math.min(e[0]-6,W/2-r):Math.max(e[0]+6,W/2+r),y=cl(e[1],24,H-12),d=left?-1:1;c.globalAlpha=al;c.strokeStyle=css.m;c.lineWidth=1.5;c.beginPath();c.moveTo(e[0]+d*4,y);c.lineTo(x+d*6,y);c.stroke();c.textAlign=left?'right':'left';c.textBaseline='middle';c.direction='ltr';c.fillStyle=css.l;c.font=face();c.fillText(name,x+d*12,y);c.globalAlpha=1};
  /* the layers lie a little askew, like a real pile of paper. f(i): how far layer i has fallen, 0 to 1 */
  const draw=(f,box_=1)=>{if(!css)color();const g=geo();c.clearRect(0,0,W,H);const a=g.a,s=V.p>0;
   if(s)glass(a*1.2,V.p*box_,false,box_);let z=0,top=null;const n=V.h.length;V.h.forEach((h,i)=>{const k=f?f(i):1;if(k<=0||h<.05)return;const gap=h>5?1.6:h>2.4?.8:0,y=z+(1-k)*g.top*.55,L=D.layers[i];top=block(a,y,y+Math.max(.6,h-gap),Math.sin(i*12.9898)*.035,L?.far?css.b:css.a,cl(k*2.2,0,1));z+=h});
