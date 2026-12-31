@@ -57,7 +57,7 @@ const spin=(M,v)=>[M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M
 const toward=(M,v,x,y,part)=>{const a=spin(M,v),z=Math.sqrt(1-x*x-y*y),d=clamp(a[0]*x+a[1]*y+a[2]*z,-1,1),t=Math.acos(d);if(t<.002)return[M,0];let X=a[1]*z-a[2]*y,Y=a[2]*x-a[0]*z,Z=a[0]*y-a[1]*x;const l=Math.hypot(X,Y,Z);if(l<1e-4){X=0;Y=1;Z=0}else{X/=l;Y/=l;Z/=l}return[turn(M,X,Y,Z,t*part),t]};
 
 /* ---------- the circles ---------- */
-const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelector('.uni-s'),caps=$$('.uni-c',box),btn=$$('.uni-n button',box),bar=$('.uni-n',box);
+const universe=(box,cv,tip,tags,form)=>{const c=cv.getContext('2d'),st=box.querySelector('.uni-s'),caps=$$('.uni-c',box),btn=$$('.uni-n button',box),bar=$('.uni-n',box);
  const P=ALL.map((s,i)=>({s,i,k:tone(s.nm),h:(i*2654435761%4294967296)/4294967296,q:[]})),big=P[0].s.T.rev;
  settle(P);let M=toward([1,0,0,0,1,0,0,0,1],P[0].u,-.3,.16,1)[0],gx=0,gy=0,gR=1,vx=0,vy=0,go=null,grab=null,moved=false,last=0,rest=0,easy=0;
  let W=0,H=0,ext0=0,raf=0,p=-1,hot=null,find=null,born=0,seenAt=0,alive=true;
@@ -136,8 +136,8 @@ const universe=(box,cv,tip,tags)=>{const c=cv.getContext('2d'),st=box.querySelec
  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!onBall())return;e.preventDefault();go=null;if(calm())give(d[0]*gR*.3,d[1]*gR*.3);else{vx=d[0]*1.3;vy=d[1]*1.3}last=performance.now();ask()};
  btn.forEach((b,i)=>b.onclick=()=>play(i));
  const wake=()=>{last=performance.now();ask()},size=()=>{const n=p;layout();p=-1;set(n);ask()},ro=new ResizeObserver(()=>{if(W<=900&&Math.abs(caps[0].offsetHeight-capH)>2||st.clientWidth!==W||Math.abs(st.clientHeight-H)>90||W>900&&st.clientHeight!==H)size()});
- let first=true;try{first=!sessionStorage.getItem('ss-uni');sessionStorage.setItem('ss-uni','1')}catch{}
- if(first&&!calm()&&!document.hidden)born=performance.now()+120;
+ /* the companies fly in and form the globe */
+ if(form&&!calm()&&!document.hidden)born=performance.now()+120;
  layout();set(goal);ro.observe(st);ro.observe(caps[0]);addEventListener('ss-theme',ask);document.addEventListener('visibilitychange',wake);document.fonts?.ready.then(()=>alive&&ask());
  return{find:v=>{find=v?new Set(v):null;const f=v&&P.find(q=>q.s===v[0]);go=f?f.u:null;rest=performance.now()+900;last=performance.now();ask()},stop:()=>{alive=false;cancelAnimationFrame(raf);cancelAnimationFrame(run);ro.disconnect();removeEventListener('ss-theme',ask);document.removeEventListener('visibilitychange',wake)}}};
 
@@ -218,7 +218,9 @@ const guide=()=>{const nav=$('#hmi'),ul=$('ul',nav),[up,menu,down]=$$(':scope>bu
 
 /* ---------- the page ---------- */
 const arrow=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-ext.start=()=>{const Q=STOPS();
+/* The globe forms each time someone comes to the home page. When the page is only drawn again while it is open, the globe stays as it is */
+let shown=false;
+ext.start=()=>{const Q=STOPS(),form=!shown;
  S.frame('home',`<div class="tape" id="tape" role="region" dir="ltr" translate="no"></div><section class="uni" id="uni"><div class="uni-s"><canvas id="sky" role="img" tabindex="0" aria-label="${L('כל החברות באתר על כדור, לפי הכנסות. מקשי החצים מסובבים אותו. אותם נתונים נמצאים בסורק המניות.','Every company on the site on a globe, sized by revenue. The arrow keys turn it. The same figures are in the screener.')}"></canvas><div class="uni-m" id="um" aria-hidden="true"></div><div class="sky-tip" id="skt" hidden></div>
 <div class="uni-c sky"><h1>${L(`${COUNT} <br class="w">חברות.<br>חיפוש אחד.`,`${COUNT} <br class="w">companies.<br>One search.`)}</h1><div class="find big" role="search">${ic('search',22)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div><div class="sky-a"><a class="btn main" href="#finder">${L('מצא מניות ששווה לבדוק','Find stocks worth a look')}</a><a class="btn" href="#screener">${L('סורק מניות','Screener')}</a></div><div class="rec" id="hpk">${ext.under?.()||''}</div></div>
 ${Q.slice(1).map((q,i)=>`<div class="uni-c"><h2>${q[1]}</h2><p>${q[2]}</p>${i===2?`<a class="btn main" href="#screener">${L('פתח בסורק','Open the screener')}</a>`:''}</div>`).join('')}
@@ -227,5 +229,5 @@ ${ext.pace?.html||''}
 <section class="hmr" id="rc"><div class="wrap"><div class="hmr-t"><h2 id="rch">${L('לאן הולכים $100 של מכירות?','Where does $100 of sales go?')}</h2><div class="hmr-b" role="group" aria-label="${L('חברה','Company')}">${TILL.map(t=>`<button type="button" data-rc="${t}">${nm(by(t))}</button>`).join('')}</div><a class="hmr-l" id="rcl" href="#${TILL[0]}"></a></div><div class="hmr-p"><i class="hms" aria-hidden="true"></i><div class="hmr-o"></div></div></div></section>
 <section class="hmw" id="hw"></section>${ext.show?.shelf||''}${ext.home?.()||''}
 <nav id="hmi" aria-label="${L('חלקי דף הבית','Parts of this page')}"><button type="button" aria-label="${L('לחלק הקודם','Previous part')}">${arrow('m6 15 6-6 6 6')}</button><button type="button" class="hmi-m" aria-expanded="false" aria-label="${L('כל חלקי דף הבית','All parts of this page')}">${arrow('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</button><ul></ul><button type="button" aria-label="${L('לחלק הבא','Next part')}">${arrow('m6 9 6 6 6-6')}</button></nav>`);
- const U=universe($('#uni'),$('#sky'),$('#skt'),marks($('#um')));const off=LOOK.home($('#uni')),quit=guide();ext.show?.start();ext.pace?.start();till();wallet();return{find:U.find,stop:()=>{U.stop();off();quit()}}};
+ const U=universe($('#uni'),$('#sky'),$('#skt'),marks($('#um')),form);shown=true;const off=LOOK.home($('#uni')),quit=guide();ext.show?.start();ext.pace?.start();till();wallet();return{find:U.find,stop:()=>{shown=false;U.stop();off();quit()}}};
 })();
