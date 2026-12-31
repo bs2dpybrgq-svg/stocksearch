@@ -3,7 +3,7 @@
 const S=window.SS;if(!S||!S.accounts)return;
 const {L,esc,dlg,ic}=S,$=(q,e=document)=>e.querySelector(q);
 /* only the visitor's own work is synced; never the market-data API key they may have entered */
-const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|ph|wl|ar|pr|ln|np|bs|vm|cset|bk|vd|cmp|dy|ts)$/,DIRTY='al__dirty';
+const SYNC=/^al_(px|rec|vw|as_.+|th_.+|pf|ph|wl|ar|pr|ln|np|bs|vm|cset|bk|vd|cmp|dy|ts|fs)$/,DIRTY='al__dirty',OF='al__of';
 /* 'tour': every page needs an account once the guided tour has ended or was turned down (tour.js offers it to a new visitor before anything else). 'site': the home page and its search are always open, and every other page needs an account after a short look. 'company': only company pages do. false: never */
 const FIRST=typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST;let down=false;
 let ready,sb=null,user=null,pulled=false,plan='free',timer=0,loading=true,failed=false,recovering=false,ways=[],note='';
@@ -23,19 +23,27 @@ const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל
  :c==='email_address_not_authorized'?L('ההרשמה עם מייל עוד לא פתוחה. אפשר להיכנס עם Google.','Sign-up by email is not open yet. You can continue with Google.')
  :/rate_limit/.test(c)||e?.status===429?L('יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.','Too many attempts. Try again in a few minutes.')
  :L('הפעולה לא הצליחה. בדוק את החיבור ונסה שוב.','That did not work. Check your connection and try again.')};
-const push=async()=>{clearTimeout(timer);timer=0;if(!user)return true;const sent=JSON.stringify(local());
+/* got: the account has been read. Until then nothing is written to it, so a failed connection can never put this device's data in place of what the account holds */
+let got=false,news=false;   /* news: this device holds something else than before the account was read */
+const owner=()=>{try{return localStorage.getItem(OF)}catch{return null}},own=()=>{try{localStorage.setItem(OF,user.id)}catch{}};
+const push=async()=>{clearTimeout(timer);timer=0;if(!user)return true;if(!got){await pull();if(!got)return false}const sent=JSON.stringify(local());
  const {error}=await sb.from('user_data').upsert({user_id:user.id,data:JSON.parse(sent),updated_at:new Date().toISOString()});
  if(!error&&sent===JSON.stringify(local()))localStorage.removeItem(DIRTY);return !error};
 const pull=async()=>{const {data,error}=await sb.from('user_data').select('data').eq('user_id',user.id).maybeSingle();if(error)return;
- const cloud=data?.data||{},mine=local(),dirty=localStorage.getItem(DIRTY),all=dirty?{...cloud,...mine}:{...mine,...cloud};
+ const cloud=data?.data||{},mine=local(),dirty=localStorage.getItem(DIRTY),was=owner();
+ /* saved here by a guest: both sides are kept (merge.js). Saved here by this account: the changes that did not arrive yet win. Left here by another account: not ours, so it stays out */
+ const guest=!was&&dirty,all=was&&was!==user.id?cloud:guest?SS_MERGE(cloud,mine):dirty?{...cloud,...mine}:{...mine,...cloud};if(was&&was!==user.id)clear();
  for(const k in all)if(SYNC.test('al_'+k))localStorage.setItem('al_'+k,JSON.stringify(all[k]));
+ got=true;own();news=guest||JSON.stringify(all)!==JSON.stringify(mine);if(guest&&(mine.wl?.length||mine.pf?.length||mine.fs?.length||mine.ar?.length||Object.keys(mine).some(k=>k.startsWith('th_'))))moved();
  if(JSON.stringify(all)!==JSON.stringify(cloud))await push()};
-const clear=()=>{keys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem(DIRTY)};
+/* one line at the foot of the page, for a few seconds */
+const moved=()=>{const e=document.createElement('p');e.id='moved';e.setAttribute('role','status');document.body.append(e);setTimeout(()=>{e.innerHTML=`${ic('check',19)}<span>${L('מה ששמרת במכשיר הזה נמצא עכשיו בחשבון שלך.','What you saved on this device is now in your account.')}</span>`},60);setTimeout(()=>e.remove(),7000)};
+const clear=()=>{keys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem(DIRTY);localStorage.removeItem(OF)};
 addEventListener('ss-save',e=>{if(!SYNC.test('al_'+e.detail))return;try{localStorage.setItem(DIRTY,'1')}catch{}if(user){clearTimeout(timer);timer=setTimeout(push,1500)}});
 addEventListener('ss-wipe',()=>{localStorage.removeItem(DIRTY);if(user)push()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)push()});
-const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;
- const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull(),wants()]);plan=p.data?.plan||'free';pulled=true;redraw();
+const signedIn=async u=>{if(user?.id===u.id)return;user=u;pulled=false;got=false;
+ const [p]=await Promise.all([sb.from('profiles').select('plan').eq('id',u.id).maybeSingle(),pull(),wants()]);plan=p.data?.plan||'free';pulled=true;const mineP=/^mine/.test(S.here())&&news&&!walled&&!dlg.open&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);news=false;redraw();if(mineP)S.route();
  /* signing in only signs in: the Premium list is joined by its own button */
   const co=recovering?null:goTo();if(co)location.hash=co;
  if(!recovering&&!S.store.get('pr',null)&&!dlg.open)S.ext.onboard?.()};
@@ -107,8 +115,10 @@ const count=(s,p)=>{read();had.s+=s;if(p&&!had.p.includes(p)&&had.p.length<=CAP.
 const asks=()=>!user&&!failed&&!down&&!(loading&&S.ext.signed()===null);
 const letIn=()=>{if(!walled)return;walled=false;if(user)dispatchEvent(new CustomEvent('ss-count',{detail:'signin'}));document.documentElement.classList.remove('walled');wall.close()};
 /* the window that can be closed: what an account gives, and a plain way out. Closing it forgets the page to come back to, so a later sign-in does not jump there */
-const ASK=FIRST==='ask',no=()=>{try{localStorage.removeItem('ss-go')}catch{}mode='in';mail=false;letIn()},out=e=>{const b=wall.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
-const drawWall=()=>{if(ASK){wall.innerHTML=`<button type="button" class="x wx" data-no aria-label="${L('סגירה','Close')}">${ic('x',20)}</button><p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p><h2 id="gt">${mode==='re'?titleOf():L('רוצה לשמור את מה שתמצא?','Want to keep what you find?')}</h2><p class="ws">${L('חשבון חינמי שומר את התיק, הרשימות והלימוד שלך בכל מכשיר. אפשר להשתמש באתר גם בלי חשבון.','A free account keeps your portfolio, lists and lessons on every device. You can use the site without one.')}</p>${loading?`<p role="status">${L('טוען…','Loading…')}</p>`:form()}<button type="button" class="btn wn" data-no>${L('לא עכשיו','Not now')}</button>`;if(!loading)wire();return}
+let why=null;/* [title, text] when the visitor asked for something that needs an account */
+S.ext.guest=()=>asks();S.ext.join=(t,p)=>{if(!ASK){location.hash='account';return}if(walled)return;why=[t,p];at=[S.here(),null];mode='up';mail=false;showWall()};
+const ASK=FIRST==='ask',no=()=>{try{localStorage.removeItem('ss-go')}catch{}mode='in';mail=false;why=null;letIn()},out=e=>{const b=wall.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
+const drawWall=()=>{if(ASK){wall.innerHTML=`<button type="button" class="x wx" data-no aria-label="${L('סגירה','Close')}">${ic('x',20)}</button><p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p><h2 id="gt">${mode==='re'?titleOf():why?why[0]:L('רוצה לשמור את מה שתמצא?','Want to keep what you find?')}</h2><p class="ws">${why?why[1]:L('חשבון חינמי שומר את התיק, הרשימות והלימוד שלך בכל מכשיר. אפשר להשתמש באתר גם בלי חשבון.','A free account keeps your portfolio, lists and lessons on every device. You can use the site without one.')}</p>${loading?`<p role="status">${L('טוען…','Loading…')}</p>`:form()}<button type="button" class="btn wn" data-no>${L('לא עכשיו','Not now')}</button>`;if(!loading)wire();return}
  wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${mode==='in'?TOUR?L('נכנסים לחשבון וממשיכים','Sign in and carry on'):L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh">${TOUR?`<button type="button" class="lk" data-tour>${L('לסיור באתר, באנגלית','Take the tour first')}</button>`:`<a href="#">${L('חזרה לדף הבית','Back to the home page')}</a>`}</p>`;if(!loading)wire()};
 /* the page stays where it is, blurred, with the form in the middle. Escape does not close it; the home page and the legal pages do */
 const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringify([at[0],Date.now()]))}catch{}if(dlg.open)dlg.close();
@@ -117,7 +127,7 @@ const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringif
 if(ASK){
  /* nothing is ever shut. The window goes away when its visitor has signed in or moves to another page, such as the terms */
  S.ext.look=(s,h)=>{if(walled){if(user||h!==at[0])letIn();else drawWall()}return false};
- addEventListener('ss-toured',()=>setTimeout(()=>{if(!asks()||walled||S.tour.on()||dlg.open)return;at=[S.here(),null];mode='up';mail=false;showWall()},260))}
+ addEventListener('ss-toured',()=>setTimeout(()=>{if(!asks()||walled||S.tour.on()||dlg.open)return;at=[S.here(),null];why=null;mode='up';mail=false;showWall()},260))}
 else if(FIRST){
  /* asked by every move: true when the page about to be drawn needs an account */
  S.ext.look=(s,h,open)=>{/* the guided tour (tour.js) shows pages by itself, so they are not counted */if(S.ext.touring||S.tour?.on()){at=null;S.ext.shut=false;return false}if(TOUR)open=open&&h!=='';at=open||FIRST==='company'&&!s?null:[h,s];const shut=!!at&&asks()&&(TOUR?toured():count(0,s?s.t:h.replace(/-.*/,'')));S.ext.shut=shut;if(!shut)letIn();return shut};
