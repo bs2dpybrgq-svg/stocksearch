@@ -26,6 +26,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `find.js` | finds a company while a visitor types, for every search box: tickers, names, other names in English and Hebrew (the list `AKA`), typing mistakes, and English typed with a Hebrew keyboard. Loaded before `app.js` |
 | `app.js` | layout, search, screener, company sections, charts, theme |
 | `company.js`, `about.js` | business model, history charts, cash flow, balance, ratios, updates, two valuation methods, our short company summaries. Analyst estimates (`P.estimates`) have a page too, hidden until `ESTIMATES[ticker]` holds data from a source that allows showing it |
+| `stage.js` | the dark stage at the head of eight pages (cash flow, metrics, balance, ratios, growth, insiders, latest reports, alerts): one answer and a drawing of the same figure |
 | `moat.js` | our own view of 53 large companies: four risks, the competitive advantage out of 10 and a few lines about the chief executive (Business model section). Other companies show nothing there. Update it when a chief executive changes |
 | `thesis.js` | the guide to writing an investment thesis, and the check of a written thesis against the figures of the site (fixed rules, not AI). The answer opens in the site helper |
 | `help.js` | explanations of terms and sections |
