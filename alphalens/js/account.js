@@ -14,7 +14,8 @@ const local=()=>{const o={};for(const k of keys())try{o[k.slice(3)]=JSON.parse(l
 const TOUR=FIRST==='tour',toured=()=>{try{return !!localStorage.getItem('ss-tour')}catch{return true}};
 const back=()=>walled?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
-S.ext.signed=()=>user?pulled||null:!failed&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
+/* none: the session was looked for and there is none, even if an old key of it is still in the browser */
+let none=false;S.ext.signed=()=>user?pulled||null:!failed&&!none&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
 const redraw=()=>{dispatchEvent(new Event('ss-mine'));document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);S.settings.who(user?user.email||'':null);if((/^#(account|plans)$/.test(location.hash)||location.hash==='#settings'&&drawn!==!!user||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))showWall()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
@@ -66,9 +67,9 @@ ${S.settings.sec(plan==='premium'?L('יש לך פרימיום','You have Premium
 ${S.settings.own(kit())}
 <section class="kc-x"><p id="am" role="status" class="sm"></p><button class="btn" id="so">${ic('out',18)}${L('התנתק','Sign out')}</button><button type="button" class="lk dn" id="del">${L('מחק את החשבון','Delete my account')}</button></section></div>`);
   S.settings.wire(kit());
-  $('#so').onclick=async()=>{if(!await push())return say(L('לא הצלחנו לשמור את השינויים האחרונים, ולכן לא התנתקת. בדוק את החיבור ונסה שוב.','Your latest changes could not be saved, so you are still signed in. Check your connection and try again.'),true);await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';want=null;asked=false;S.route()};
+  $('#so').onclick=async()=>{if(!await push())return say(L('לא הצלחנו לשמור את השינויים האחרונים, ולכן לא התנתקת. בדוק את החיבור ונסה שוב.','Your latest changes could not be saved, so you are still signed in. Check your connection and try again.'),true);await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';want=null;asked=false;S.route();none=true;dispatchEvent(new Event('ss-out'))};
   $('#del').onclick=()=>{dlg.className='';dlg.innerHTML=`<h2 id="dt">${L('למחוק את החשבון?','Delete your account?')}</h2><p>${L('החשבון וכל מה ששמרת בו יימחקו לצמיתות. אי אפשר לבטל את זה.','Your account and everything saved in it will be permanently deleted. This cannot be undone.')}</p><p id="dm" role="alert" class="sm dn"></p><div class="act"><button class="btn" id="dy">${L('מחק לצמיתות','Delete permanently')}</button><button class="btn main" id="dn">${L('ביטול','Cancel')}</button></div>`;dlg.showModal();$('#dn').focus();$('#dn').onclick=()=>dlg.close();
-   $('#dy').onclick=async e=>{e.target.disabled=true;const {error}=await sb.rpc('delete_my_account');if(error){e.target.disabled=false;$('#dm').textContent=msg(error);return}await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';want=null;asked=false;dlg.close();S.route()}}}
+   $('#dy').onclick=async e=>{e.target.disabled=true;const {error}=await sb.rpc('delete_my_account');if(error){e.target.disabled=false;$('#dm').textContent=msg(error);return}await sb.auth.signOut({scope:'local'});clear();user=null;plan='free';want=null;asked=false;dlg.close();S.route();none=true;dispatchEvent(new Event('ss-out'))}}}
 /* how the site looks and behaves. The same for everyone, so it never waits for sign-in */
 let drawn=null;const settings=()=>{drawn=!!user;S.setCur();S.frame('account',S.settings.page(!!user));S.settings.wire()};
 const account=()=>{
@@ -145,8 +146,8 @@ s.onload=async()=>{sb=supabase.createClient(ACCOUNTS.url,ACCOUNTS.key,{auth:{flo
  /* calls to Supabase must not run inside this callback, so they start on the next tick */
  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;location.hash='account'}
   if(ses?.user)setTimeout(()=>signedIn(ses.user).then(()=>{if(ev==='PASSWORD_RECOVERY')S.route()}));
-  else if(ev==='SIGNED_OUT'&&user){user=null;plan='free';want=null;asked=false;clear();redraw()}});
+  else if(ev==='SIGNED_OUT'&&user){user=null;plan='free';want=null;asked=false;clear();redraw();none=true;dispatchEvent(new Event('ss-out'))}});
  let on=false;const off=fetch(ACCOUNTS.url+'/auth/v1/settings',{headers:{apikey:ACCOUNTS.key}}).then(r=>r.ok?r.json():{}).catch(()=>({}));
- try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}const set=await off,ext=set.external||{};down=!set.external;ways=WAYS.filter(([w])=>ext[w]);loading=false;ready.y(sb);if(!on)redraw()};
+ try{on=!!(await sb.auth.getSession()).data.session}catch{failed=true}const set=await off,ext=set.external||{};down=!set.external;ways=WAYS.filter(([w])=>ext[w]);loading=false;none=!on;ready.y(sb);if(!on)redraw()};
 document.head.append(s);
 })();
