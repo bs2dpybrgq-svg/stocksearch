@@ -63,7 +63,6 @@ ratios:['המכפילים אומרים כמה משלמים על כל דולר ש
 estimates:['כמה הכנסות האנליסטים מצפים לראות בכל שנה, ואיך התחזיות הקודמות עמדו מול המציאות.','How much revenue analysts expect each year, and how earlier forecasts compared with what happened.'],
 growth:['כמה מהר החברה גדלה, ומה הזיז את הרווח למניה: מכירות, שולי רווח או מספר המניות.','How fast the company grows, and what moved EPS: sales, margins or the share count.'],
 updates:['מה החברה דיווחה לאחרונה ומתי צפוי הדוח הבא, עם קישורים למקור ולאתרי חדשות.','What the company reported lately and when the next report is expected, with links to the source and to news sites.'],
-valuation:['שתי דרכים להעריך כמה המניה שווה. הראשונה לפי המזומן העתידי, השנייה לפי הרווח העתידי למניה. שנה את ההנחות וראה כמה התוצאה רגישה.','Two ways to estimate worth: from future cash, or from future earnings per share. Change the assumptions and see how sensitive the result is.'],
 chart:['מחיר המניה לאורך זמן, מ־TradingView. המחיר מראה מה השוק חשב, לא כמה החברה שווה.','The share price over time, from TradingView. Price shows what the market thought, not what the company is worth.'],
 peers:['השוואה לחברות מאותו ענף ובגודל דומה. מספר טוב לבדו אומר מעט בלי השוואה.','A comparison with companies in the same industry and of similar size. A good number means little on its own.'],
 duel:['השוואה ישירה מול חברות שתבחר. כתוב שם, לחץ Enter, והתיבה מתרוקנת לחברה הבאה.','A direct comparison with companies you choose. Type a name, press Enter, and the box is empty again for the next one.'],

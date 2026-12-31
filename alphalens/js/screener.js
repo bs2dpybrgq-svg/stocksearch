@@ -22,7 +22,7 @@ ext.pickOn=(id,on,o={})=>{const q=$('#'+id),u=$(`#${id}L`);if(!q)return;let at=-
 /* ---------- which companies are being compared: up to five, kept in this browser ---------- */
 const MOST=5,cmp=()=>store.get('cmp',[]).filter(by).slice(0,MOST),setC=a=>store.set('cmp',[...new Set(a)].slice(0,MOST));
 document.addEventListener('click',e=>{const a=e.target.closest?.('[data-cmp]');if(a)setC(a.dataset.cmp.split(','))});
-const head=on=>`<div class="sc-h"><div><h1>${on?L('השוואה בין חברות','Compare companies'):L('סורק מניות','Stock screener')}</h1><p>${on?L('עד חמש חברות זו מול זו, באותם נתונים ומאותו מקור.','Up to five companies side by side, with the same figures from the same source.'):L(`${COUNT} חברות. בחר מה חשוב לך, והרשימה מסתדרת לפיו.`,`${COUNT} companies. Pick what matters to you and the list follows.`)}</p></div><nav class="seg" aria-label="${L('סורק או השוואה','Screener or comparison')}"><a href="#screener" ${on?'':'aria-current="page"'}>${ic('bars',17)}${L('סורק','Screener')}</a><a href="#compare" ${on?'aria-current="page"':''}>${ic('vs',17)}${L('השוואה','Compare')}${cmp().length?` <i>${cmp().length}</i>`:''}</a></nav></div>`;
+const head=on=>`<div class="sc-h"><div><h1>${on?L('השוואה בין חברות','Compare companies'):L('סורק מניות','Stock screener')}</h1><p>${on?L('עד חמש חברות זו מול זו, באותם נתונים ומאותו מקור.','Up to five companies side by side, with the same figures from the same source.'):L(`${COUNT} חברות. בחר מה חשוב לך, והרשימה מסתדרת לפיו.`,`${COUNT} companies. Pick what matters to you and the list follows.`)}</p></div><nav class="seg" aria-label="${L('סורק או השוואה','Screener or comparison')}"><a href="#screener" ${on?'':'aria-current="page"'}>${L('סורק','Screener')}</a><a href="#compare" ${on?'aria-current="page"':''}>${L('השוואה','Compare')}${cmp().length?` <i>${cmp().length}</i>`:''}</a></nav></div>`;
 
 /* ---------- the screener ---------- */
 const W0=()=>({q:'',s:'',k:{growth:'gy',profit:'nm',cash:'fm'}[[].concat(store.get('pr',{})?.g||[])[0]]||'rev',d:-1,m:0,g:'',p:'',b:'',n:25});let W=W0();addEventListener('ss-save',e=>{if(e.detail==='pr')W=W0()});
@@ -45,7 +45,7 @@ ${R.length?`<div class="sct-w"><table class="sct" data-k="${W.k}"><thead><tr><th
  $$('[data-c]').forEach(b=>b.onclick=()=>{const a=cmp(),t=b.dataset.c;if(!a.includes(t)&&a.length>=MOST){tray(1);return}setC(a.includes(t)?a.filter(x=>x!==t):[...a,t]);const on=cmp().includes(t);b.setAttribute('aria-pressed',on);b.innerHTML=ic(on?'check':'plus',17);tray()});
  if($('#wr'))$('#wr').onclick=()=>{W=W0();re();$('#wq').focus()};if($('#wmore'))$('#wmore').onclick=()=>{W.n+=100;re()};if(f)$(`[data-w="${f}"]`)?.focus();if(so)$(`[data-sort="${so}"]`)?.focus()};
 /* the companies picked so far wait at the bottom of the screen */
-const tray=full=>{const e=$('#tray'),a=cmp();if(!e)return;const i=$('.seg [href="#compare"]');if(i)i.innerHTML=`${ic('vs',17)}${L('השוואה','Compare')}${a.length?` <i>${a.length}</i>`:''}`;
+const tray=full=>{const e=$('#tray'),a=cmp();if(!e)return;const i=$('.seg [href="#compare"]');if(i)i.innerHTML=`${L('השוואה','Compare')}${a.length?` <i>${a.length}</i>`:''}`;
  e.innerHTML=a.length?`<div class="tray" role="status">${a.map(t=>logo(by(t))).join('')}<span>${full?L('אפשר להשוות עד חמש חברות','You can compare up to five'):a.length===1?L('בחר עוד אחת','Pick one more'):L(`${a.length} חברות נבחרו`,`${a.length} companies picked`)}</span><a class="btn main" href="#compare">${L('השווה','Compare')}</a></div>`:''};
 
 /* ---------- the comparison ---------- */

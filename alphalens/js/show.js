@@ -17,7 +17,7 @@ const listen=(e,t,f)=>{const g=()=>e.isConnected?f():removeEventListener(t,g);ad
 
 /* ---------- the balance ---------- */
 const WEIGH=['AAPL','PEP','MSFT','HD','GOOGL','PG','JNJ','COST'];
-const scale=e=>S.iexOn().then(()=>{if(!e.isConnected)return;
+const scale=e=>Promise.all([S.iexOn(),ext.ind()]).then(()=>{if(!e.isConnected)return;
  const at=(s,g)=>S.dcf({...S.asm(s),g,gv:{}}).v,C=WEIGH.map(by).filter(s=>s&&S.iex(s)&&at(s,5)>0);if(!C.length)return e.remove();
  e.innerHTML=`<div class="wrap"><div class="scl-t"><h2></h2><div class="scl-b" role="group" aria-label="${L('חברה','Company')}">${C.map(s=>`<button type="button" data-t="${s.t}">${nm(s)}</button>`).join('')}</div><div class="scl-r"><label for="sclg">${L('צמיחת התזרים החופשי בשנה הראשונה','Growth of its free cash flow in the first year')}</label><output for="sclg" dir="ltr"></output><input type="range" id="sclg" min="0" max="40" step="0.5"></div><p class="scl-o" aria-live="polite"></p><a class="btn main"></a><p class="src">${L('תוצאה של נוסחה לפי ההנחות שלך, לא המלצה.','The result of a formula on your assumptions, not a recommendation.')} ${S.iexBy()}</p></div>
 <svg class="scl-v" viewBox="0 0 600 470" aria-hidden="true"><path class="s0" d="M212 452h176l-18-22H230z"/><path class="s0" d="M293 78h14l7 354h-28z"/><g class="bm"><path class="s1" d="M90 82Q300 62 510 82v7Q300 80 90 89z"/><circle class="s1" cx="96" cy="86" r="8"/><circle class="s1" cx="504" cy="86" r="8"/></g><circle class="s2" cx="300" cy="78" r="17"/><path class="s1" d="M297 60h6l-3-34z"/>

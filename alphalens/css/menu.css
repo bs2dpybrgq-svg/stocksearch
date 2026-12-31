@@ -1,7 +1,7 @@
 /* The side menu (js/menu.js). It takes the place of the top bar on phones and tablets, and on wide screens for someone who chose it in the settings: class .mm on the page, set in look.js before anything is drawn. */
 #mnu{display:none}
 /* rows that moved into the menu on narrow screens. The part that is open stays, as a plain title */
-@media(max-width:900px){.cp .side,.sc-h>.seg,.tabs a:not([aria-current]),.tabs a[href="#learn"]{display:none}.tabs{border:0}.tabs a[aria-current]{min-height:0;padding:0;box-shadow:none;pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);white-space:normal}
+@media(max-width:900px){.cp .side,.sc-h>.seg,.tabs a:not([aria-current]),.tabs a[href="#learn"]{display:none}.tabs{border:0}.tabs a[aria-current]{min-height:0;padding:0;pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);white-space:normal}.tabs a[aria-current]::after,.my .sc-h>.seg a::after{content:none!important}
 .my .sc-h>.seg{display:block;padding:0;border:0;background:none}.my .sc-h>.seg a:not([aria-current]),.my .sc-h>.seg i{display:none}.my .sc-h>.seg a[aria-current]{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--tx);pointer-events:none;font:500 24px/1.2 var(--disp);font-variation-settings:var(--cut);text-align:start}}
 /* without a top bar: the search stays at the head of the page and moves away with it */
 html.mm{scroll-padding-top:20px}

@@ -36,6 +36,17 @@ S.rails=()=>document.querySelectorAll('.rail:not(.set)').forEach(r=>{const u=r.q
  const [a,b]=s.children,see=()=>{const x=Math.abs(u.scrollLeft),m=u.scrollWidth-u.clientWidth;r.classList.toggle('more',m>8);a.disabled=x<4;b.disabled=x>m-4;r.classList.toggle('at0',x<4);r.classList.toggle('at1',x>m-4)};
  s.onclick=e=>{const g=e.target.closest('button');if(g)u.scrollBy({left:+g.dataset.g*(he?-1:1)*u.clientWidth*.85,behavior:document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};u.addEventListener('scroll',see,{passive:true});new ResizeObserver(see).observe(u);see()});
 S.grow=bars;document.documentElement.classList.add('mo');const fr=S.ext.framed;S.ext.framed=v=>{fr?.(v);S.rails();land()};
+/* the line under a tab, and the mark beside a section, slide from the one that was open before to the one that is open now */
+const were=new Map,NAVS=[['.tabs','[aria-current]','::after'],['.seg','[aria-current],[aria-pressed=true]','::after'],['.vx-vm','[aria-pressed=true]','::after'],['.cp .side','[aria-current]','::before']];
+const slide=()=>{for(const [q,on,mark] of NAVS)for(const n of $$(q)){const a=n.querySelector(on);if(!a)continue;const key=q+(n.getAttribute('aria-label')||''),b=n.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-b.left+n.scrollLeft,y=r.top-b.top+n.scrollTop,w=were.get(key);were.set(key,{x,y,w:r.width});if(!w||calm.matches||!r.width||w.x===x&&w.y===y)continue;const up=mark==='::before',far=Math.abs(up?y-w.y:x-w.x),o=up?'50% 0':'0 50%';
+ a.animate([{transform:up?`translateY(${w.y-y}px)`:`translateX(${w.x-x}px) scaleX(${w.w/r.width})`,transformOrigin:o},{transform:'none',transformOrigin:o}],{duration:Math.min(300,190+far*.4),easing:'cubic-bezier(.77,0,.175,1)',pseudoElement:mark})}};
+addEventListener('ss-page',slide);document.addEventListener('DOMContentLoaded',slide);document.addEventListener('click',e=>{if(e.target.closest?.('.seg button,.vx-vm button'))requestAnimationFrame(slide)});
+/* a company that was just opened: the marks run to their place in the sector */
+let ranked='';const rank=()=>{const p=S.here().split('-')[0],was=ranked;ranked=p;if(calm.matches||was===p)return;$$('#strip .cp-r u').forEach((u,i)=>{const t=u.parentElement,d=document.dir==='rtl'?t.clientWidth-u.offsetLeft-6:-u.offsetLeft-6;u.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:820,delay:160+i*110,easing:EASE,fill:'backwards'})})};
+addEventListener('ss-page',rank);document.addEventListener('DOMContentLoaded',rank);
+/* the picture of the next lesson is drawn line by line */
+const sketch=()=>{const g=document.querySelector('.lgo2 .lpic');if(!g||calm.matches)return;[...g.children].forEach((e,i)=>{const f=e.classList.contains('f'),d={strokeDasharray:'1 1'};e.setAttribute('pathLength','1');const a=e.animate(f?[{...d,strokeDashoffset:1,fillOpacity:0},{...d,strokeDashoffset:0,fillOpacity:0,offset:.7},{...d,strokeDashoffset:0,fillOpacity:.85}]:[{...d,strokeDashoffset:1},{...d,strokeDashoffset:0}],{duration:900,delay:120+i*200,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'});a.onfinish=()=>e.removeAttribute('pathLength')})};
+addEventListener('ss-page',sketch);document.addEventListener('DOMContentLoaded',sketch);
 addEventListener('ss-page',opened);document.addEventListener('DOMContentLoaded',opened);
 /* confirmation that a company was added to a list */
 S.pop=e=>{if(e&&!calm.matches)e.animate([{transform:'scale(.7)'},{transform:'scale(1.22)',offset:.55},{transform:'none'}],{duration:380,easing:'ease-out'})};
