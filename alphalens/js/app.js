@@ -225,14 +225,15 @@ const stock=(s,id)=>{
  frame('stock',`<div class="wrap cp">${EXT.top(s)}<div class="body"><nav class="side" id="side" aria-label="${L('חלקי הניתוח','Analysis sections')}">${NAV().map(([g,x])=>`<div><p>${g}</p>${x.map(([i,n,c])=>`<a href="#${s.t}-${i}" data-i="${i}">${n}</a>`).join('')}</div>`).join('')}</nav><div class="cp-m"><div class="pxf" hidden><label for="pxi">${TDK()?L('מחיר המניה','Share price'):L('מחיר המניה היום','Share price today')}</label><div class="pxb" dir="ltr">$<input id="pxi" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="${price(s)??''}" aria-describedby="pxn"></div><button type="button" class="btn" id="pxl">${L('ראה את המחיר עכשיו','See the price now')}</button><p id="pxn" role="status">${pxNote(s)}</p></div><section class="panel" id="panel" aria-labelledby="ph"></section></div></div></div>`);
  EXT.topOn(s);
  $('#share').onclick=()=>shareD(s);
- $('#pxl').onclick=()=>askD(s);
+ $('#pxl').onclick=()=>askD(s,true);
  $('#pxi').onchange=e=>{savePx(s,+e.target.value);showPx(s);freshPx(s)};
  $('#pxn').onclick=e=>{if(e.target.closest('button'))keyDlg(s)}}
  
  $$('#side a').forEach(a=>a.dataset.i===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  const nv=$('#side'),on=$('#side [aria-current]');if(nv.scrollWidth>nv.clientWidth){const a=on.getBoundingClientRect(),b=nv.getBoundingClientRect();nv.scrollLeft+=a.left+a.width/2-b.left-b.width/2}
  openP(s,id);freshPx(s);if(same){$('#ph').focus({preventScroll:true});const t=$('.body').getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||70);if(was!==id&&(t<0||t>innerHeight*.3))scrollBy(0,t)}};
-const openP=(s,id)=>{off?.();off=null;const A=NAV().flatMap(g=>g[1]),nx=A[A.findIndex(x=>x[0]===id)+1];$('.pxf').hidden=!s.shr||id!=='ratios';$('#panel').innerHTML=`<div class="ph"><h2 id="ph" tabindex="-1">${nameOf(id)}</h2>${/^(metrics|peers|duel)$/.test(id)?tog():''}</div>${(EXT.about?.(id)||'')+P[id].h(s)}${nx?`<a class="cp-x" href="#${s.t}-${nx[0]}">${ic(nx[2],20)}<span>${L('הלאה:','Next:')} <b>${nx[1]}</b></span>${ic('next',18)}</a>`:''}`;P[id].on?.(s)};
+/* behind the price window the valuation is not drawn yet, so that its drawing plays when the window closes */
+const openP=(s,id)=>{off?.();off=null;const hid=asking===s&&!stay&&id==='valuation';const A=NAV().flatMap(g=>g[1]),nx=A[A.findIndex(x=>x[0]===id)+1];$('.pxf').hidden=!s.shr||id!=='ratios';$('#panel').innerHTML=`<div class="ph"><h2 id="ph" tabindex="-1">${nameOf(id)}</h2>${/^(metrics|peers|duel)$/.test(id)?tog():''}</div>${hid?'':(EXT.about?.(id)||'')+P[id].h(s)}${nx?`<a class="cp-x" href="#${s.t}-${nx[0]}">${ic(nx[2],20)}<span>${L('הלאה:','Next:')} <b>${nx[1]}</b></span>${ic('next',18)}</a>`:''}`;if(!hid)P[id].on?.(s)};
 /* TradingView's public widgets, loaded only when the chart or the price window is opened. They run in frames, so the site never reads the price from them. */
 /* always with the US exchange: a bare ticker can open a foreign company or a price in another currency. null: not on a US exchange list, so nothing is shown. */
 const EXCH=new Map(typeof LISTED==='undefined'?[]:Object.entries(LISTED).flatMap(([x,l])=>l.split(' ').map(t=>[t,x])));
@@ -250,19 +251,19 @@ P.chart={h:s=>`<div class="tv" id="tvb"><p>${L('טוען את הגרף מ־Tradi
 const num=t=>{t=t.replace(/[\s$\u200e\u200f]/g,'');const c=t.lastIndexOf(','),d=t.lastIndexOf('.');
  if(c>=0)t=d>c||d<0&&/^[1-9]\d{0,2}(,\d{3})+$/.test(t)?t.replace(/,/g,''):t.replace(/\./g,'').replace(',','.');
  return /^(\d+\.?\d*|\.\d+)$/.test(t)&&+t>0?+t:null};
-let asking=null;
+let asking=null,stay=false,from=null;
 const savePx=(s,v)=>{const a=store.get('px',{});if(v>0&&v!==auto(s)?.p)a[s.t]={p:v,d:iex(s)?.p===v?iex(s).d:new Date().toISOString().slice(0,10)};else delete a[s.t];store.set('px',a)};
 /* The last trading day that has ended, and whether shares are trading now, by the clock in New York. SHUT: the holidays of the New York exchange in 2027, to be renewed each year; without it the note after a holiday only says the date */
 const SHUT='2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24';
 const nyDay=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),d=new Date(`${p.year}-${p.month}-${p.day}T12:00Z`),m=+p.hour*60+ +p.minute,work=()=>d.getUTCDay()%6>0&&!SHUT.includes(d.toISOString().slice(0,10)),open=work()&&m>=570&&m<960;
  if(!(work()&&m>=960))do d.setUTCDate(d.getUTCDate()-1);while(!work());return {d:d.toISOString().slice(0,10),open}};
-const askD=s=>{asking=s;
+const askD=(s,on)=>{asking=s;stay=!!on;
  /* the price that was saved, unless IEX has one from a later day */
  const day=()=>lastIex(s);
  const note=()=>{const q=auto(s),x=day();const ny=x&&nyDay();return x&&!ny.open&&x.d===ny.d?`<b>${L(`המחיר האחרון, מסוף המסחר ב־${dt(x.d)}.`,`The latest price, from the end of trading on ${dt(x.d)}.`)}</b> ${L('הוא מבורסת IEX, ולכן ייתכן הבדל קטן מהמחיר שלידו.','It is from the IEX exchange, so it can differ a little from the price beside it.')} ${matchMedia('(pointer:fine)').matches?L('לחץ Enter כדי להשתמש בו.','Press Enter to use it.'):L('אשר אותו כדי להמשיך.','Confirm it to continue.')}`:x?`<b>${L(`המחיר מ־${dt(x.d)}, לא מהיום.`,`The price on ${dt(x.d)}, not today’s.`)}</b> ${tvSym(s)?L('המחיר של היום מוצג לידו.','Today’s price is shown beside it.'):''} ${matchMedia('(pointer:fine)').matches?L('לחץ Enter כדי להשתמש בו, או הקלד את המחיר של היום.','Press Enter to use it, or type today’s price.'):L('אשר אותו, או הקלד את המחיר של היום.','Confirm it, or type today’s price.')}`:TDK()&&q?.p?L(`המחיר הגיע מ־Twelve Data (${dt(q.d)}). ודא שהוא נכון ואשר.`,`Filled in from Twelve Data (${dt(q.d)}). Check it, then confirm.`):mine(s)?L('זה המחיר ששמרת בפעם הקודמת. עדכן אותו אם השתנה.','This is the price you saved last time. Update it if it has changed.'):L('המחיר משמש להשוואה מול הערכת השווי.','It is used to compare the price with the valuation.')};
  const start=()=>{const x=day();return x?x.p.toFixed(x.p<1?4:2):(TDK()&&auto(s)?.p)||price(s)||''},ask=()=>start()?L('מחיר המניה','Share price'):tvSym(s)?L('הקלד את המחיר שאתה רואה כאן','Type the price you see here'):L('הקלד את מחיר המניה','Type the share price');
  dlg.className='pxd';dlg.innerHTML=`<div class="hd" style="margin:0"><h2 id="dt">${L('מה מחיר המניה עכשיו?','What is the share price right now?')} <span dir="ltr" translate="no">${s.t}</span></h2></div>
-<div class="pxt"><div class="pxw" id="pw"><p>${L('טוען את המחיר מ־TradingView…','Loading the price from TradingView…')}</p><div id="pi" translate="no"></div></div><form id="pf"><label for="pv">${ask()}</label><div class="pxi" dir="ltr"><span aria-hidden="true">$</span><input id="pv" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" maxlength="14" placeholder="0.00" value="${start()}" aria-describedby="pn"></div><p id="pn" class="sm mut" role="status">${note()}</p><button class="btn main" id="pb">${L('השתמש במחיר הזה','Use this price')}</button><button type="button" class="btn" id="pk">${L('חזרה','Back')}</button></form></div>
+<div class="pxt"><div class="pxw" id="pw"><p>${L('טוען את המחיר מ־TradingView…','Loading the price from TradingView…')}</p><div id="pi" translate="no"></div></div><form id="pf"><label for="pv">${ask()}</label><div class="pxi" dir="ltr"><span aria-hidden="true">$</span><input id="pv" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" maxlength="14" placeholder="0.00" value="${start()}" aria-describedby="pn"></div><p id="pn" class="sm mut" role="status">${note()}</p><button class="btn main" id="pb">${stay?L('השתמש במחיר הזה','Use this price'):L('הצג את הערכת השווי','Show the valuation')}</button><button type="button" class="btn" id="pk">${L('חזרה','Back')}</button></form></div>
 <div class="tv" id="pc"><p>${L('טוען את הגרף מ־TradingView…','Loading the chart from TradingView…')}</p><div id="pg"></div></div><p class="src">${tvSym(s)?`${lnk(tvU(s),L(`המחיר והגרף של ${s.t} מאת TradingView`,`${s.t} price and chart by TradingView`))}. ${L('המחיר עשוי להיות מושהה.','Prices may be delayed.')} `:''}<span id="px">${day()?iexBy():''}</span></p>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
  const I=$('#pv'),B0=$('#pb'),chk=()=>{B0.disabled=!num(I.value)};let typed=false;chk();/* on a phone the keyboard would cover a price that is already there */const at=()=>{if(I.value&&matchMedia('(pointer:coarse)').matches)B0.focus({preventScroll:true});else{I.focus({preventScroll:true});I.select()}};at();I.oninput=()=>{typed=true;chk()};
@@ -275,10 +276,12 @@ const askD=s=>{asking=s;
  $('#pk').onclick=leave;
  $('#pf').onsubmit=e=>{e.preventDefault();const v=num(I.value);if(!v)return;savePx(s,v);asked()}};
 const shut=()=>{asking=null;delete blocked.ask;dlg.fill=null;if(dlg.open)dlg.close();dlg.innerHTML=''};
-const asked=()=>{const s=asking;if(!s)return;shut();if(view==='stock'&&cur===s){showPx(s);const id=$('#side [aria-current]').dataset.i;if(id!=='valuation')openP(s,id);$('#ph').focus({preventScroll:true})}};
-/* Back and Escape close the window and keep the price as it was. The close event covers Escape and can come late. */
-const leave=()=>{if(asking)shut()};
+const asked=()=>{const s=asking,was=stay;if(!s)return;shut();if(view==='stock'&&cur===s){showPx(s);const id=$('#side [aria-current]').dataset.i;if(id!=='valuation'||!was)openP(s,id);$('#ph').focus({preventScroll:true})}};
+/* Back and Escape return to the page the visitor came from, or to the valuation when the window was opened from inside it. The close event covers Escape and can come late. */
+const leave=()=>{const s=asking;if(!s)return;if(stay)return shut();shut();location.replace(from===null?'#'+s.t:from||'#')};
 dlg.addEventListener('close',()=>{if(!dlg.open)leave()});
+/* pressing Valuation while already there changes no address, so the window is opened here */
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href$="-valuation"]');if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&view==='stock'&&cur?.shr&&!dlg.open)askD(cur,true)});
 /* Valuation opens with the last price already in it. The newest closing price from IEX is saved like one that was confirmed by hand, unless the visitor saved a price on the same day or later */
 const lastIex=s=>{const q=!TDK()&&iex(s),m=mine(s)&&store.get('px',{})[s.t];return q&&!(m&&(m.d>q.d||m.d===q.d&&m.p!==q.p))?q:null};
 EXT.money={note:pxNote,key:keyDlg,save:(s,v)=>{savePx(s,v);showPx(s);freshPx(s)},fresh:s=>{const q=s.shr&&lastIex(s);if(q&&q.p!==mine(s)){savePx(s,q.p);showPx(s)}}};
@@ -336,13 +339,14 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&
 let last=null;
 /* sections that are gone lead to the one that took their place, so old links still open */
 const moved=h=>{const m=h.match(/^(.+)-(earnings|gap|estimates)$/),s=m&&by(m[1]);return !s||m[2]==='estimates'&&EST(s)?h:`${m[1]}-${{earnings:'updates',gap:'valuation',estimates:'charts'}[m[2]]}`};
-const route=e=>{tip.hidden=true;const h=moved(here()),i=h.lastIndexOf('-'),p=i>0&&P[h.slice(i+1)]?h.slice(i+1):'',s=by(p?h.slice(0,i):h),pg={reports,finder:guide,guide}[h]||PAGES[h]||PAGES[h.replace(/-\d+$/,'')]||(LG[h]&&(()=>legal(h)))||(h&&!s?EXT.other?.(h):null);
+const route=e=>{tip.hidden=true;if(e?.oldURL){const o=idOf(e.oldURL);if(!/-valuation$/.test(o))from='#'+o}const h=moved(here()),i=h.lastIndexOf('-'),p=i>0&&P[h.slice(i+1)]?h.slice(i+1):'',s=by(p?h.slice(0,i):h),pg={reports,finder:guide,guide}[h]||PAGES[h]||PAGES[h.replace(/-\d+$/,'')]||(LG[h]&&(()=>legal(h)))||(h&&!s?EXT.other?.(h):null);
  /* leaving the stock finder clears its answers. A company opened from the results keeps them, so that Back returns to the list */
  if(pg!==guide&&!s)EXT.finderReset();
- const shut=EXT.look?.(!pg&&s||null,h,h==='account'||h==='settings'||!!LG[h]||!pg&&!s);/* the price window stays when the same page is only drawn again */if(e||asking!==s){asking=null;if(dlg.open)dlg.close()}
+ const shut=EXT.look?.(!pg&&s||null,h,h==='account'||h==='settings'||!!LG[h]||!pg&&!s);/* moving to the valuation opens the price window at once; a page opened there directly does so when no price is saved. The window stays when the same page is only drawn again */
+ const v=!pg&&!shut&&s&&p==='valuation'&&s.shr,keep=v&&asking===s&&!e,ask=v&&!keep&&!EXT.touring&&(e?.type==='hashchange'||last===null&&!price(s));if(!keep){asking=ask?s:null;stay=false;if(dlg.open)dlg.close()}
  const key=pg?h:s?s.t:'';pg?pg():s?stock(s,p||'business'):home();document.title=(pg?(pg===guide?L('מציאת מניה','Find a stock'):$('h1').dataset.t||$('h1').textContent)+' · ':s?(p?`${s.t} ${nameOf(p)} · `:`${s.n} (${s.t}) ${L('הכנסות, רווח ותזרים','revenue, profit and cash flow')} · `):'')+'StockSearch';if(last!==null&&last!==key){scrollTo(0,0);$('#main').focus({preventScroll:true})}last=key;
  if(ADDR){const road=s&&!pg?'/stocks/'+encodeURIComponent(s.t):'/',part=h&&(pg||!s||p)?'#'+h:'';if(location.pathname!==road||location.hash!==part||location.href.endsWith('#'))history.replaceState(history.state,'',road+(seen===null?location.search:'')+part);const c=$('link[rel=canonical]');if(c)c.href=new URL(road,c.href).href}
- seen=location.href;if(shut)EXT.wall()};
+ seen=location.href;if(shut)EXT.wall();else if(ask)askD(s)};
 /* moving between two addresses without # fires popstate only, a link with # fires both; each move is drawn once */
 let seen=null;const go=()=>{if(location.href===seen)return;const oldURL=seen||location.href;route({type:'hashchange',oldURL});dispatchEvent(new Event('ss-page'))};
 /* Google marks the page when the chosen language reads right to left */
