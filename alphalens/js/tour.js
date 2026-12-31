@@ -148,7 +148,8 @@ const go=n=>{if(n<0||n>T.length)return;const quick=n<i||el.classList.contains('w
 const end=look=>{clearInterval(tick);run++;if($('#main'))$('#main').style.zoom='';shutMenus();wipe();const mid=i>=0&&i<T.length;tell(T.length&&i===T.length?'tourend':'tourskip');i=-1;cur=null;mark();rest(false);root.classList.remove('touring');const e=el;el=null;e.classList.add('out');setTimeout(()=>e.remove(),calm()?0:420);
  if(ext.touring){ext.touring=false;if(mid&&S.here()){const y=scrollY;S.route();scrollTo(0,y)}}
  if(look){scrollTo(0,0);$('#q')?.focus()}else if(back?.isConnected)back.focus?.({preventScroll:true});dispatchEvent(new Event('ss-toured'))};
-S.tour={seen,start:()=>{if(el)return;if(dlg.open)dlg.close();if(S.here())open('');invite()},at:n=>{if(!el)S.tour.start();if(!T.length)begin(false);go(n)},on:()=>!!el};
+/* the length of the short tour, for the menu of the gear (settings.js), so that the menu and the tour always say the same */
+S.tour={seen,mins:()=>mins(STOPS().filter(s=>s.e).length),start:()=>{if(el)return;if(dlg.open)dlg.close();if(S.here())open('');invite()},at:n=>{if(!el)S.tour.start();if(!T.length)begin(false);go(n)},on:()=>!!el};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-tour]'))S.tour.start()});
 document.addEventListener('keydown',e=>{if(!el)return;const at=i>=0&&i<T.length;if(e.key==='Escape')end();else if(at&&e.key==='ArrowRight')go(i+1);else if(at&&i&&e.key==='ArrowLeft')go(i-1);else if(!/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key)&&!(e.key===' '&&!e.target.closest?.('button')))return;e.preventDefault();e.stopPropagation()},true);
 /* the browser's own Back button leaves the tour on the page it opened */
