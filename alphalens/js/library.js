@@ -77,13 +77,13 @@ S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}${tag('span',i,'tt2')}${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
 /* what is shown now stays chosen until the site is loaded again, so a reader who comes back finds the same shelf */
 let lv=-1,fresh=false,off0=null;
-pages['learn-books']=()=>{const ids=Object.keys(BK),going=S.lib.going().slice(0,3),any=ids.some(at),n=k=>ids.filter(i=>k<0||BK[i][2]===k).length,back=S.books.back;S.books.back=null;if(!any)fresh=false;
+pages['learn-books']=()=>{const ids=Object.keys(BK),going=S.lib.going().slice(0,3),any=ids.some(at),n=k=>ids.filter(i=>k<0||BK[i][2]===k).length,back=S.books.back;S.books.back=null;if(!any)fresh=false;const zero=`<button type="button" class="lk" id="br">${L('איפוס הקריאה','Clear reading progress')}</button>`;
  S.lp('learn-books',`<p class="lbi">${L(`${ids.length} ספרים בקיצור, במילים שלנו. חמישה פרקים קצרים לכל ספר, ומבחן בסוף.`,`${ids.length} books in short, in our own words. Five short chapters each, with a quiz at the end.`)}</p>
- ${going.length?`<section class="lbg"><h2>${L('ממשיכים לקרוא','Continue reading')}</h2><ul>${going.map(i=>{const p=at(i)[0];return `<li><a href="#book-${i}">${cover(i)}<span>${tag('b',i)}<small>${L(`פרק ${p+1} מתוך ${N}`,`Chapter ${p+1} of ${N}`)}</small><span class="mt"><i style="width:${(p+1)/N*100}%"></i></span></span><em>${L('המשך','Continue')}</em></a></li>`}).join('')}</ul></section>`:''}
+ ${going.length?`<section class="lbg"><div class="lbh"><h2>${L('ממשיכים לקרוא','Continue reading')}</h2>${zero}</div><ul>${going.map(i=>{const p=at(i)[0];return `<li><a href="#book-${i}">${cover(i)}<span>${tag('b',i)}<small>${L(`פרק ${p+1} מתוך ${N}`,`Chapter ${p+1} of ${N}`)}</small><span class="mt"><i style="width:${(p+1)/N*100}%"></i></span></span><em>${L('המשך','Continue')}</em></a></li>`}).join('')}</ul></section>`:''}
  <div class="lbf"><div class="find lbq" role="search">${ic('search',18)}<input id="bq" type="search" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש ספר או מחבר','Search a book or an author')}" placeholder="${L('שם הספר או המחבר','Book or author')}"></div>
  <div class="vchips" role="group" aria-label="${L('סינון','Filter')}">${[L('כל הרמות','All levels'),...LVS()].map((t,k)=>`<button type="button" data-lv="${k-1}">${t} <small>${n(k-1)}</small></button>`).join('')}${any?`<button type="button" id="bn">${L('עוד לא פתחתי','Not opened yet')}</button>`:''}</div></div>
  <p class="vh" id="bc" aria-live="polite"></p><div id="bs"><div class="kase" id="kase"></div></div>
- <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>`,()=>{
+ <p class="src">${L('הכריכות הן עיצוב שלנו. התקצירים לא מחליפים את הספרים, ואינם מטעם המחברים או המוציאים לאור.','The covers are our own designs. These short versions do not replace the books and are not from their authors or publishers.')}</p>${any&&!going.length?`<p class="lbz">${zero}</p>`:''}`,()=>{if(any)$('#br').onclick=wipe;
  const K=ext.shelf.kase($('#kase'),{tag,cover,at,N,name,small:i=>{const x=at(i);return !x?LVS()[BK[i][2]]:x[1]?L('קראת','Read')+(x[3]!=null?` · <bdi dir="ltr">${x[3]}/5</bdi>`:''):L(`פרק ${x[0]+1} מתוך ${N}`,`Chapter ${x[0]+1} of ${N}`)},open:(i,I,a)=>intro(i,I,a)}),q=$('#bq'),say=$('#bc');
  const draw=soft=>{const F=q.value.trim()?look(q.value):null,ok=i=>(lv<0||BK[i][2]===lv)&&(!fresh||!at(i));let G,none='';
   if(F){G=F.ids.length?[[F.close?L('הכי קרוב למה שכתבת','Closest to what you typed'):L('מה שמצאנו','What we found'),F.ids.map(Number)]]:[];none=L('אין ספר כזה בספרייה. נסה שם של ספר או של מחבר.','No such book in the library. Try the name of a book or an author.')}
@@ -104,6 +104,12 @@ const intro=(i,I,from,on)=>{const [t,a,lv,,he,en]=BK[i],x=at(i),go=x&&!x[1],k=I?
  $('.btn.main',dlg).onclick=()=>{if(x?.[1])save(i,0,0)}};
 dlg.addEventListener('close',()=>{off0?.();off0=null;if(dlg.classList.contains('bki'))dlg.onkeydown=null});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('bki')){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
+
+/* ---------- start over: every book goes back to "not opened yet", here and in the account ---------- */
+const wipe=()=>{const A=Object.keys(BK).map(at).filter(Boolean),n=A.length,quiz=A.some(x=>x[3]!=null);
+ dlg.className='wip';dlg.innerHTML=`<h2 id="dt">${L('לאפס את הקריאה?','Clear your reading progress?')}</h2><p>${n===1?L('ספר אחד יחזור להתחלה','One book goes back to the beginning'):L(`${n} ספרים יחזרו להתחלה`,`${n} books go back to the beginning`)}. ${quiz?L('הפרקים שבהם עצרת, הסימון "קראת" וציוני המבחנים יימחקו.','The chapters you reached, the “Read” marks and the quiz scores will be deleted.'):L('הפרקים שבהם עצרת והסימון "קראת" יימחקו.','The chapters you reached and the “Read” marks will be deleted.')} ${L('אי אפשר לבטל את זה.','This cannot be undone.')}</p><div class="act"><button type="button" class="btn" id="dy">${L('אפס הכול','Clear all')}</button><button type="button" class="btn main" id="dn">${L('ביטול','Cancel')}</button></div>`;
+ dlg.showModal();$('#dn').focus();$('#dn').onclick=()=>dlg.close();
+ $('#dy').onclick=()=>{store.set('bk',{});dlg.close();S.route();$('#bq')?.focus({preventScroll:true});const c=$('#bc');if(c)c.textContent=L('הקריאה אופסה.','Reading progress cleared.')}};
 
 const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));
 

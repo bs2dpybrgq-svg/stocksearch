@@ -2,7 +2,7 @@ name: Update share prices
 # Once a trading day: the last prices on the IEX exchange, which fill in the share price in Valuation (tools/prices.py). IEX publishes the file at about 06:30 UTC. A run that finds nothing new ends at once.
 on:
   schedule:
-    - cron: '22 7,9,12 * * 2-6'
+    - cron: '11,41 6-15 * * 2-6'     # GitHub skips most of the scheduled runs, so there are many chances
   workflow_dispatch:
     inputs:
       again: { description: 'Read the last day once more', type: boolean, default: false }
