@@ -22,6 +22,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 
 | File in `alphalens/js` | What it holds |
 |---|---|
+| `find.js` | finds a company while a visitor types, for every search box: tickers, names, other names in English and Hebrew (the list `AKA`), typing mistakes, and English typed with a Hebrew keyboard. Loaded before `app.js` |
 | `app.js` | layout, search, screener, company sections, charts, theme |
 | `company.js`, `about.js` | business model, history charts, cash flow, balance, ratios, updates, two valuation methods, our short company summaries. Analyst estimates (`P.estimates`) have a page too, hidden until `ESTIMATES[ticker]` holds data from a source that allows showing it |
 | `moat.js` | our own view of 53 large companies: four risks, the competitive advantage out of 10 and a few lines about the chief executive (Business model section). Other companies show nothing there. Update it when a chief executive changes |
@@ -36,7 +37,7 @@ General information only, not investment advice. Not affiliated with or endorsed
 | `learn.js` | the first page of Learn, ten interactive lessons, today's question, rules of thumb and the glossary |
 | `portrait.js` | the top of a company page: the skyline of every year (revenue, with the profit inside it), the plain questions, and the money flow of the Business model section. The styles of the whole company page are in `css/company.css` |
 | `home.js` | the home page: the globe of companies that can be turned (drag, touch or arrow keys) and rearranges while scrolling, the $100 receipt and the investor portfolios. Its styles are in `css/home.css`. The colours of the light mode are the paper, tan and brick of the book reader: variables in `css/site.css`, the rest in `css/light.css`. Styles of the newer pages are in `css/pages.css` |
-| `shelf.js` | the bookshelf of the home page, the bookcase of the Books page, and the way into a book: the cover opens and the page moves through layers of paper up to the reader. Styles in `css/shelf.css` |
+| `shelf.js` | the bookshelf of the home page, the bookcase of the Books page (covers that face out, with their names on the edge of the shelf), and the way into a book: the cover opens and the page moves through layers of paper up to the reader. Styles in `css/shelf.css` |
 | `reader.js` | the reader: an open book whose pages bend as they turn and can be pulled by hand, a drawing that is inked a fifth with each chapter, the quiz, and the result as a library card. Styles in `css/reader.css` |
 | `pace.js` | home page: jars that fill with coins at the real pace of each company, from its last twelve months. Styles in `css/pace.css` |
 | `filings.js` | Updates on a company page: a summary of every filing with "More" beside it. Results are written from the figures of the matching period by fixed rules, other filings from `f/TICKER.json`. Styles at the end of `css/company.css` |

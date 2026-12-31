@@ -1,13 +1,13 @@
-/* Books: the shelf on the home page, the bookcase on the Books page, and the way into a book.
-   A row of books is drawn by one engine (rack). Only transforms move, so it stays smooth. */
+/* Books: the shelf on the home page (rack), the bookcase on the Books page (kase), and the way into a book (dive).
+   Only transforms move, so it stays smooth. */
 (()=>{const S=window.SS;if(!S?.books)return;
 const {L,$,$$,esc,ext,ic}=S,{BK,cover}=S.books;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
-const book1=(i,mark='')=>`<a class="bk c${BK[i][3]}" href="#book-${i}" draggable="false" aria-label="${esc(BK[i][0])}, ${esc(BK[i][1])}"><span class="sp" translate="no"><b>${esc(BK[i][0])}</b>${mark}</span>${cover(i)}</a>`;
-/* row holds .bk links; o: start = the first open book, fill = books stretch to fill the width, pick(i) = a book was opened */
+const book1=i=>`<a class="bk c${BK[i][3]}" href="#book-${i}" draggable="false" aria-label="${esc(BK[i][0])}, ${esc(BK[i][1])}"><span class="sp" translate="no"><b>${esc(BK[i][0])}</b></span>${cover(i)}</a>`;
+/* row holds .bk links; o: start = the first open book, pick(i) = a book was opened */
 const rack=(row,I,o)=>{const B=$$('.bk',row).map((a,i)=>({a,i,sp:$('.sp',a),cv:$('.cv',a),w0:32+(I[i]*7)%5*3,k:.88+(I[i]*13)%7*.02,o:0,z:0,vz:0,p:0,in:calm()?1:0}));
  let cur=-1,W=0,H=0,sh=NaN,seen=calm(),at0=0,lean=0,px=null,on=false,raf=0,was=0;
- const size=()=>{W=row.clientWidth;H=row.clientHeight-28;const c=H*.94*2/3,sum=B.reduce((a,b)=>a+b.w0,0),f=o.fill?clamp((W-60-c)/sum,.92,1.5):1;B.forEach(b=>{b.w=b.w0*f;b.h=H*b.k;b.c=b.h*2/3;b.a.style.height=b.h+'px';b.sp.style.width=b.w+'px';b.cv.style.width=b.c+'px';b.cv.style.left=b.w+'px'});if(o.prop)o.prop.style.display=W-60-c-sum*f>120?'':'none';sh=NaN;wake()};
+ const size=()=>{W=row.clientWidth;H=row.clientHeight-28;B.forEach(b=>{b.w=b.w0;b.h=H*b.k;b.c=b.h*2/3;b.a.style.height=b.h+'px';b.sp.style.width=b.w+'px';b.cv.style.width=b.c+'px';b.cv.style.left=b.w+'px'});sh=NaN;wake()};
  const pick=i=>{i=clamp(i,0,B.length-1);if(i===cur)return;lean+=clamp(i-cur,-3,3)*(cur<0?0:1.6);cur=i;B.forEach((x,j)=>x.a.classList.toggle('on',j===i));o.pick(I[i]);wake()};
  const step=d=>{if(!W)return false;const c=calm(),now=performance.now();if(!seen){seen=true;at0=now}let busy=false,x=0;lean*=Math.exp(-d*7);
   for(const b of B){const go=b.i===cur?1:0,q=c?1:1-Math.exp(-d*9);b.o+=(go-b.o)*q;if(Math.abs(go-b.o)<.002)b.o=go;else busy=true;
@@ -16,7 +16,7 @@ const rack=(row,I,o)=>{const B=$$('.bk',row).map((a,i)=>({a,i,sp:$('.sp',a),cv:$
    /* the books beside the pointer come forward a little, like under a passing hand */
    const near=px==null||c?0:Math.exp(-((((b.x||0)+b.w/2+(sh||0)-px)/70)**2));b.p+=(near-b.p)*(c?1:1-Math.exp(-d*12));if(Math.abs(near-b.p)>.01)busy=true;
    const th=b.o*64*Math.PI/180;b.x=x;b.pw=b.w*Math.cos(th)+b.c*Math.sin(th)*.93;x+=b.pw+1+b.o*14}
-  const k=B[cur],need=x>W-48?clamp(W/2-(k.x+k.pw/2),W-x-24,24):o.fill?26:(W-x)/2;sh=isNaN(sh)||c?need:sh+(need-sh)*(1-Math.exp(-d*8));if(Math.abs(need-sh)>.4)busy=true;
+  const k=B[cur],need=x>W-48?clamp(W/2-(k.x+k.pw/2),W-x-24,24):(W-x)/2;sh=isNaN(sh)||c?need:sh+(need-sh)*(1-Math.exp(-d*8));if(Math.abs(need-sh)>.4)busy=true;
   for(const b of B){b.a.style.transform=`translate3d(${sh+b.x+b.o*7}px,${-(1-b.e)*70-b.o*10-b.p*6}px,${b.o*46+b.p*26}px) rotateZ(${b.z*(1-b.o)-(1-b.e)*14}deg) rotateY(${-b.o*64}deg)`;b.a.style.opacity=Math.min(1,b.e*2.4);b.cv.style.visibility=b.o>.01?'':'hidden';b.cv.style.filter=b.o===1?'':`brightness(${(.4+.6*b.o).toFixed(2)})`}
   return busy||Math.abs(lean)>.02};
  const run=now=>{raf=0;if(!row.isConnected)return;const d=Math.min(.05,(now-was)/1000||.016);was=now;if(step(d)&&on)raf=requestAnimationFrame(run)},wake=()=>{if(on&&!raf&&!document.hidden){was=performance.now();raf=requestAnimationFrame(run)}};
@@ -33,15 +33,35 @@ const home=e=>{const I=Object.keys(BK).map(Number).sort((a,b)=>a*11%37-b*11%37||
  e.innerHTML=`<div class="wrap hmh"><h2>${L(`${I.length} ספרי השקעות, כל אחד בחמישה פרקים קצרים`,`${I.length} investing books, each in five short chapters`)}</h2><a class="btn" href="#learn-books">${L('לכל הספרים','All books')}</a></div><div class="shf-r" dir="ltr"><div class="shf-b">${I.map(i=>book1(i)).join('')}</div></div><div class="shf-p"></div><div class="wrap shf-i"><div><h3 dir="ltr" translate="no"></h3><p></p></div><a class="btn main">${L('התחל לקרוא','Start reading')}</a></div>`;
  const t=$('h3',e),p=$('.shf-i p',e),go=$('.shf-i .btn',e);const r=rack($('.shf-r',e),I,{start:w=>w<760?2:Math.floor(I.length/2)-1,pick:i=>{t.textContent=BK[i][0];p.textContent=L(BK[i][4],BK[i][5]);go.href='#book-'+i}});go.cover=r.cover};
 
-/* ---------- the bookcase: one bay for each subject, with an index card that tells about the book that is turned ---------- */
+/* ---------- the bookcase: one shelf for each subject. The covers face out, and the names are on the edge of the shelf ---------- */
 const PROP=['<path class="p1" d="M44 118h32M60 118V74"/><path class="p2" d="M60 76C40 74 30 58 30 40c18 2 30 14 30 36zM60 70c2-20 14-32 32-34 0 18-12 32-32 34zM60 60C52 44 54 26 62 14c10 12 10 30-2 46z"/><path class="p3" d="M38 118h44l-6 34H44z"/>',
  '<path class="p1" d="M60 26v116M22 40h76M36 150h48M46 142h28"/><path class="p3" d="M8 84h32a16 14 0 0 1-32 0zM80 84h32a16 14 0 0 1-32 0z"/><path class="p1" d="M24 40 8 84M24 40l16 44M96 40 80 84M96 40l16 44"/><circle class="p3" cx="60" cy="24" r="6"/>',
  '<path class="p3" d="M28 20h64v9H28zM28 143h64v9H28z"/><path class="p1" d="M36 29c0 34 20 40 20 57s-20 23-20 57M84 29c0 34-20 40-20 57s20 23 20 57"/><path class="p2" d="M44 58h32c-4 12-12 18-14 28h-4c-2-10-10-16-14-28zM42 143c0-14 10-20 18-26 8 6 18 12 18 26z"/>',
  '<circle class="p2" cx="60" cy="70" r="38"/><path class="p1" d="M60 32c-22 22-22 54 0 76M60 32c22 22 22 54 0 76M60 32v76M23 62h74M28 88h64"/><path class="p1" d="M78 22a52 52 0 1 1-52 86M60 122v22"/><path class="p3" d="M36 144h48v8H36z"/>'];
-const kase=(e,G,{at,N,quiz,lv})=>{e.innerHTML=G.map(([n,I],g)=>`<section class="bay" aria-label="${n}"><div class="bay-r"><div class="shf-r" dir="ltr"><div class="shf-b">${I.map(i=>{const x=at(i);return book1(i,x?x[1]?`<i class="mk ok">${ic('check',13)}</i>`:`<i class="mk" style="--p:${(x[0]+1)/N}"></i>`:'')}).join('')}</div><svg class="prop" viewBox="0 0 120 152" aria-hidden="true">${PROP[g%4]}</svg></div><div class="shf-p"><h2>${n} <small>${I.length}</small></h2></div></div><div class="bay-i"></div></section>`).join('');
- $$('.bay',e).forEach((b,g)=>{const I=G[g][1],out=$('.bay-i',b),first=I.findIndex(i=>at(i)&&!at(i)[1]);let r;
-  r=rack($('.shf-r',b),I,{fill:1,prop:$('.prop',b),start:()=>first<0?0:first,pick:i=>{const x=at(i),B=BK[i];out.innerHTML=`<h3 dir="ltr" translate="no">${esc(B[0])}</h3><p class="by" dir="ltr" translate="no">${esc(B[1])}</p><p>${L(B[4],B[5])}</p><p class="lv">${lv[B[2]]}</p><p class="bay-a"><a class="btn main" href="#book-${i}"${x?.[1]?' data-again':''}>${x?x[1]?L('לקרוא שוב','Read again'):L(`להמשיך מפרק ${x[0]+1}`,`Continue from chapter ${x[0]+1}`):L('להיכנס לספר','Step into the book')}</a>${x?.[1]?`<a class="btn" href="#book-${i}" data-quiz>${L('למבחן','Take the quiz')}</a>`:''}</p>`;
-   $$('a',out).forEach(a=>{a.cover=()=>r.cover()});const q=$('[data-quiz]',out);if(q)q.onclick=()=>quiz(i)}})})};
+const EZ='cubic-bezier(.22,1,.36,1)';let out=null;
+/* the place of a book on the shelf is empty while the book is in the hand */
+const gone=a=>{out?.classList.remove('gone');out=a;a?.classList.add('gone')};
+const kase=(e,o)=>{const wide=new Set();let G=[],now={};
+ const book=i=>{const x=o.at(i);return `<li><a class="bf" data-i="${i}" href="#book-${i}" aria-haspopup="dialog" draggable="false"><span class="bf-c">${cover(i)}${x?x[1]?`<i class="mk ok">${ic('check',13)}</i>`:`<i class="mk" style="--p:${(x[0]+1)/o.N}"></i>`:''}</span>${o.tag('b',i)}<small>${o.small(i)}</small></a></li>`};
+ const fit=()=>$$('.bay',e).forEach(b=>{const u=$('ul',b),n=getComputedStyle(u).gridTemplateColumns.split(' ').length,k=u.children.length%n,p=$('.prop',b);b.classList.toggle('bare',!k||n-k<2||getComputedStyle(u).gridAutoFlow==='column');const w=$('.bay-w',b);if(w)w.hidden=!b.classList.contains('wide')&&u.children.length*u.children[0].offsetWidth<=u.clientWidth});
+ const draw=(g,q={})=>{G=g;now=q;const was=q.soft&&!calm()?new Map($$('.bf',e).map(a=>[a.dataset.i,a.getBoundingClientRect()])):null;
+  e.innerHTML=G.map(([n,I],j)=>`<section class="bay${q.found||wide.has(n)?' wide':''}" aria-label="${n}"><header><h2>${n} <small>${I.length}</small></h2>${q.found?'':`<button type="button" class="bay-w" aria-expanded="${wide.has(n)}">${wide.has(n)?L('פחות','Less'):L('הצג הכול','Show all')}</button>`}</header><div class="bay-s"><ul>${I.map(book).join('')}</ul><svg class="prop" viewBox="0 0 120 152" aria-hidden="true">${PROP[j%4]}</svg></div></section>`).join('')||`<div class="bay-0"><p>${q.none}</p><button type="button" class="btn">${L('הצג את כל הספרים','Show all the books')}</button></div>`;
+  $$('.bay',e).forEach((b,j)=>{const w=$('.bay-w',b);if(w)w.onclick=()=>{const n=G[j][0];wide.has(n)?wide.delete(n):wide.add(n);draw(G,{...now,soft:true});$$('.bay-w',e)[j].focus({preventScroll:true})}});const z=$('.bay-0 .btn',e);if(z)z.onclick=q.all;fit();
+  /* books that stay move to their new place, and the others appear where they stand */
+  if(was)for(const a of $$('.bf',e)){const r=a.getBoundingClientRect(),w=was.get(a.dataset.i);if(r.bottom<0||r.top>innerHeight)continue;const dx=w?w.left-r.left:0,dy=w?w.top-r.top:0;
+   if(!w)a.animate([{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'none'}],{duration:240,easing:EZ});else if(Math.abs(dx)+Math.abs(dy)>1)a.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:EZ})}};
+ e.onclick=v=>{const a=v.target.closest('.bf');if(!a||ext.touring||v.button||v.metaKey||v.ctrlKey||v.shiftKey||v.altKey)return;v.preventDefault();o.open(+a.dataset.i,G.flatMap(g=>g[1]),a)};
+ new ResizeObserver((_,ob)=>{if(!e.isConnected)return ob.disconnect();fit()}).observe(e);
+ /* a book that was read goes back to its place */
+ const home=i=>{const a=$(`.bf[data-i="${i}"]`,e);if(!a)return;a.scrollIntoView({block:'center',inline:'center',behavior:'instant'});a.focus({preventScroll:true});if(!calm())$('.bf-c',a).animate([{transform:'translateY(-46px) scale(1.14)',opacity:0},{transform:'translateY(-30px) scale(1.1)',opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:760,easing:EZ})};
+ return{draw,home}};
+/* the cover flies from the shelf to the window that tells about the book. Returns what to do when the window closes */
+const take=(a,to,box)=>{gone(a);const c=$('.cv',a),f=document.createElement('div');
+ if(!calm()&&f.showPopover){const r=c.getBoundingClientRect(),b=box.getBoundingClientRect(),k=b.width/box.offsetWidth||1,t=to.getBoundingClientRect(),mx=b.left+b.width/2,my=b.top+b.height/2,x=mx+(t.left-mx)/k,y=my+(t.top-my)/k,w=t.width/k;
+  f.className='fly';f.popover='manual';f.setAttribute('aria-hidden','true');f.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;f.append(c.cloneNode(true));document.body.append(f);f.showPopover();to.style.visibility='hidden';
+  f.animate([{transform:`translate(${r.left-x}px,${r.top-y}px) scale(${r.width/w})`},{transform:'none'}],{duration:420,easing:EZ}).finished.finally(()=>{to.style.visibility='';f.remove()})}
+ return()=>{const x=out;f.remove();gone(null);if(!x?.isConnected)return;const r=x.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80||r.right<0||r.left>innerWidth)x.scrollIntoView({block:'center',inline:'center',behavior:calm()?'instant':'smooth'});x.focus({preventScroll:true});if(!calm())$('.bf-c',x).animate([{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:EZ})}};
+const point=i=>{const a=$(`#kase .bf[data-i="${i}"]`);if(a)gone(a)};
 
 /* ---------- into the book ---------- */
 /* The cover opens and the camera moves through the paper inside, sheet after sheet, past the names of the five chapters, until the last sheet is the page itself. */
@@ -76,4 +96,4 @@ const dive=(i,from,href='#book-'+i)=>{if(diving)return;const go=()=>{location.ha
 /* a press on any book goes in through its cover */
 document.addEventListener('click',v=>{if(v.defaultPrevented||v.button||v.metaKey||v.ctrlKey||v.shiftKey||v.altKey)return;const a=v.target.closest?.('a[href^="#book-"]'),i=a?.getAttribute('href').slice(6);if(!a||!BK[i])return;const c=a.cover?.()||$('.cv',a)||$('.cv',a.closest('dialog.bki')||a);if(!c)return;v.preventDefault();if(a.matches('[data-again]'))S.lib.again(i);dive(+i,c)});
 document.addEventListener('pointerover',v=>{if(v.target.closest?.('.bk,a[href^="#book-"]'))S.lib.load().catch(()=>{})},{passive:true});
-ext.shelf={home,kase};S.dive=dive})();
+ext.shelf={home,kase,take,point};S.dive=dive})();

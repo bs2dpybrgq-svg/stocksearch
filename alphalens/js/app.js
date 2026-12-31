@@ -31,8 +31,10 @@ const DB=RAW.trim().split('\n').map(r=>{const p=r.split('|'),t=nums(p[11]),b=num
  s.gq=pi<0?null:s.qr.at(-1)/s.qr[pi]-1;s.gqn=pi<0||!(s.qn[pi]>0)?null:s.qn.at(-1)/s.qn[pi]-1;s.cxr=T.cx==null?null:T.cx/T.rev;
  s.fix=s.op;s.shc=s.sh[n-1]&&s.sh[n-2]?s.sh[n-1]/s.sh[n-2]-1:null;return s});
 const IX=new Map(DB.map(s=>[s.t,s])),by=t=>IX.get(String(t||'').trim().toUpperCase().replace('.','-'));
-/* what was typed decides the group: the exact ticker, then a name that starts with it, a ticker that starts with it, a word inside the name, and any other part of the name. Inside a group, larger companies and those closer to what the visitor looks at come first (taste.js) */
-const lookup=(v,n=8)=>{v=v.trim().toLowerCase().replace(/^([a-z]+)\.([a-z])$/,'$1-$2');if(!v)return[];const g=[[],[],[],[],[]];for(const s of DB){const t=s.t.toLowerCase(),m=s.n.toLowerCase();if(t===v)g[0].push(s);else if(m.startsWith(v))g[1].push(s);else if(t.startsWith(v))g[2].push(s);else if(m.includes(' '+v))g[3].push(s);else if(m.includes(v))g[4].push(s)}if(EXT.order)for(const x of g)if(x.length>1){const o=new Map(x.map(s=>[s,EXT.order(s)]));x.sort((p,q)=>o.get(q)-o.get(p))}return g.flat().slice(0,n)};
+/* the rules are in find.js. Larger companies and those closer to what the visitor looks at come first inside each kind of match (taste.js). aka is the other name that matched, for example Google for Alphabet */
+const found=(v,list=DB)=>FIND.search(list,v,EXT.order&&(s=>s.T?EXT.order(s):0)),lookup=(v,n=8)=>found(v).slice(0,n).map(x=>x.s);
+/* the company a form means when nothing was picked from the list: only an exact ticker or name, never a guess */
+lookup.exact=v=>{const x=found(v)[0];return x&&x.k<=FIND.EXACT?x.s:null};lookup.full=found;lookup.aka=x=>x.via?` <i class="aka" translate="no">${esc(x.via)}</i>`:'';
 const AUTO=typeof AUTO_UPDATE!=='undefined'&&AUTO_UPDATE,READ_AT=typeof UPDATED!=='undefined'?UPDATED:SNAPSHOT;
 const SINCE=new Date(Date.parse(SNAPSHOT)-90*864e5).toISOString().slice(0,10);
 const COUNT=DB.length.toLocaleString('en-US');
@@ -149,8 +151,9 @@ const EST=s=>typeof ESTIMATES!=='undefined'&&ESTIMATES[s.t]||null;
 const nameOf=id=>NAV().flatMap(g=>g[1]).find(x=>x[0]===id)?.[1]||'';
 const app=$('#app'),dlg=$('#dlg');let cur=null,view='home',off=null;
 const finder=()=>`<div class="find" role="search">${ic('search',18)}<input id="q" autocomplete="off" spellcheck="false" aria-label="${L('חיפוש סימול או חברה','Search a ticker or company')}" placeholder="${L('סימול או שם חברה','Ticker or company name')}"><div class="hits" id="hits" hidden></div></div>`;
-const bindF=()=>{const q=$('#q'),h=$('#hits');q.onclick=()=>{if(!q.value.trim()&&EXT.empty){h.innerHTML=EXT.empty();h.hidden=false}};q.oninput=()=>{const v=q.value.trim();if(!v){h.hidden=true;return}const X=EXT.hits?.(v)||['',''];h.innerHTML=X[0]+lookup(v).map(s=>`<a href="#${s.t}">${SS.logo?.(s.t,s.n)||''}<b dir="ltr" translate="no">${s.t}</b><span translate="no">${esc(s.n)}</span><small>${usd(s.T.rev)}</small></a>`).join('')+X[1]||`<p>${L(`אין חברה כזאת בין ${COUNT} החברות באתר.`,`No match among the ${COUNT} companies here.`)}</p>`;h.hidden=false};
- q.onkeydown=e=>{const a=$('#hits a');if(e.key==='Enter'&&a&&!h.hidden)location.hash=a.hash;if(e.key==='Escape')h.hidden=true;if(e.key==='ArrowDown'&&a){e.preventDefault();a.focus()}};
+const bindF=()=>{const q=$('#q'),h=$('#hits');q.onclick=()=>{if(!q.value.trim()&&EXT.empty){h.innerHTML=EXT.empty();h.hidden=false}};q.oninput=()=>{const v=q.value.trim();if(!v){h.hidden=true;return}let R=[...found(v).slice(0,8),...found(v,EXT.more||[]).slice(0,4)].sort((a,b)=>a.k-b.k);const guess=R[0]?.k===FIND.GUESS;R=R.filter(x=>x.k<FIND.GUESS-1||x.k===R[0].k).slice(0,9);
+ h.innerHTML=R.length?(guess?`<p class="hits-h">${L('אולי התכוונת ל:','Did you mean:')}</p>`:'')+R.map(x=>{const s=x.s;return `<a href="#${s.t}">${SS.logo?.(s.t,s.n)||''}<b dir="ltr" translate="no">${s.t}</b><span><bdi translate="no">${esc(s.n)}</bdi>${lookup.aka(x)}</span><small>${s.T?usd(s.T.rev):esc(s.w||'')}</small></a>`}).join(''):`<p>${L(`אין חברה כזאת בין ${COUNT} החברות באתר. נסה את השם באנגלית או את הסימול.`,`No match among the ${COUNT} companies here. Try the ticker.`)}</p>`;h.hidden=false};
+ q.onkeydown=e=>{const a=$('#hits a');if(e.key==='Enter'&&a&&!h.hidden&&q.value.trim())location.hash=a.hash;if(e.key==='Escape')h.hidden=true;if(e.key==='ArrowDown'&&a){e.preventDefault();a.focus()}};
  h.onkeydown=e=>{const d={ArrowDown:'nextElementSibling',ArrowUp:'previousElementSibling'}[e.key];if(d){e.preventDefault();(document.activeElement[d]||q).focus()}if(e.key==='Escape'){h.hidden=true;q.focus()}}};
 /* ---------- language ---------- */
 const LG0=()=>LANGS.split('\n').map(x=>x.split('|')),TL=PROXY?QS.get('_x_tr_tl'):null;

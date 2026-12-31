@@ -38,7 +38,7 @@ const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>
  {c:'Learn',e:1,h:'learn',q:'.lhero|#main .page',m:'.lhero .btn.main',t:'New to this? Start here',p:'Ten short lessons, from what a stock is to your first thesis. There is also one question a day.'},
  {c:'Learn',h:'lesson-1',q:'.sim',m:'.sim [data-s]',go:slide,t:'Lessons that you move',p:'You learn by trying. Drag a figure, and see what it does to the result. Each lesson takes about two minutes.'},
  {c:'Learn',h:'lesson-1',q:'.chk',m:'.chk .yes',go:answer,t:'A question after each lesson',p:'Pick an answer and see right away whether it holds. There is no grade, and you can always try again.'},
- {c:'Learn',e:1,h:'learn-books',q:'#bs .bay',m:'#bs .bay .bk.on',t:'A book in fifteen minutes',p:`${B} books about investing, told briefly in our own words. Search by title or author, or begin with “Start here”.`},
+ {c:'Learn',e:1,h:'learn-books',q:'#bs .bay',m:'#bs .bay h2',t:'A book in fifteen minutes',p:`${B} books about investing, told briefly in our own words. Press a book to see who it is for and what is inside, or begin with “Start here”.`},
  {c:'Learn',h:'book-'+BOOK,q:'#rp+#ra',m:'#rp',t:'Five chapters, one idea in each',p:'Every chapter ends with its idea in one line. The library remembers your page, and you choose the size of the text and the colour of the paper.'},
  {c:'Learn',e:1,h:'book-'+BOOK,quiz:1,q:'#ra',m:'.qz .yes',go:quiz,t:'Then test yourself',p:'Five questions at the end of every book. A wrong answer sends you to the chapter that explains it, and your best result is kept.'},
  {c:'Learn',h:'learn-videos',q:'.vhero',m:'.vhero .btn|.vhero a',t:'Rather watch?',p:`${V} chosen videos, sorted by subject. The site remembers where you stopped.`},
@@ -119,7 +119,7 @@ const push=async(e,on)=>{if(e.closest('#mnn')){e.scrollIntoView({block:'nearest'
 /* from the page we are on to the address, the way a visitor would go. False when there is no way there: then the page is just opened */
 const walk=async(h,on)=>{if(h===CO&&!S.here().startsWith(CO)){const q=$('.top #q');if(q&&inside(q)){await hand(q,on,1);if(!on())return;await typing2(q,on);if(!on())return;await wait(260);const a=$('#hits a[href="#'+CO+'"]');if(a)await push(a,on);return S.here()===h}}
  /* the way into a book is a film of its own, so the pencil only points at the book */
- if(/^book-/.test(h)){const c=$('#bs .bk[href="#book-'+h.slice(5)+'"]');if(c){await near(c,on);if(on())await hand(c,on,1)}return false}
+ if(/^book-/.test(h)){const c=$('#bs .bf[href="#book-'+h.slice(5)+'"]');if(c){await near(c,on);if(on())await hand(c,on,1)}return false}
  for(let k=0;k<5;k++){if(!on())return;if(S.here()===h)return true;let e=knob(h);if(!e){const u=/^book-/.test(S.here())?'learn-books':above(h);if(u&&S.here()!==u)e=knob(u)}if(!e)return false;await push(e,on);for(let j=0;j<8&&on()&&S.here()!==h&&(!e.isConnected||j<2);j++)await wait(60)}return S.here()===h};
 const typing2=async(q,on)=>{for(let n=1;n<=5;n++){if(!on()||!q.isConnected)return;q.value='Apple'.slice(0,n);q.dispatchEvent(new Event('input',{bubbles:true}));await wait(85)}};
 const shutMenus=()=>{if(drawer())$('#mnb')?.click();if($('#gw')?.classList.contains('open'))$('#gwb')?.click()};
