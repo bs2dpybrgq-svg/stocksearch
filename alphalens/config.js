@@ -7,3 +7,5 @@ const PARTNERS = { tradingview: '' };
 const SIGN_IN_FIRST = 'ask';
 // Used by 'site' and 'company' only. How much a visitor sees before the sign-in window: this many minutes or this many pages, whichever ends first. A company is one page, with all its sections.
 const FREE_LOOK = { minutes: 3, pages: 5 };
+// Reminders that a free account keeps what a guest saved (js/nudge.js): how many in one visit, how many days of rest after "Not now", after how many of those they stop for good, and after how many quiet minutes a new visit begins.
+const PROMPTS = { visit: 1, wait: 7, stop: 3, rest: 30 };
