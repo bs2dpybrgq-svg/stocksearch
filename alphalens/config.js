@@ -4,6 +4,6 @@ const ACCOUNTS = { url: 'https://wsbpbmfxcisquweithyn.supabase.co', key: 'sb_pub
 // Affiliate links. While a value is empty nothing is shown; with a link, a marked partner line appears under the price chart.
 const PARTNERS = { tradingview: '' };
 // Who needs an account: 'tour' for every page, right after the guided tour that a new visitor is offered has ended or was turned down; 'site' for every page except the home page and its search, after a short look around; 'company' for company pages only, after a short look; false for nobody. See README.
-const SIGN_IN_FIRST = 'tour';
+const SIGN_IN_FIRST = 'site';
 // Used by 'site' and 'company' only. How much a visitor sees before the sign-in window: this many minutes or this many pages, whichever ends first. A company is one page, with all its sections.
 const FREE_LOOK = { minutes: 3, pages: 5 };

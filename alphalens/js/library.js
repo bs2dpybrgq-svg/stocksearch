@@ -70,7 +70,6 @@ S.findBook=look;
 S.lib={BK,at,quiz:i=>{quizFor=i},arm:()=>arm(),item:i=>item(i),load:(f,k)=>load(f,k),again:i=>{if(at(i)?.[1])save(i,0,0)},going:()=>Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2])};
 
 /* ---------- the shelves ---------- */
-S.books={BK,cover};   /* the shelves, js/shelf.js */
 const item=(i,by)=>`<li><button type="button" data-bk="${i}" aria-haspopup="dialog">${cover(i)}<span class="tt2" dir="ltr" translate="no">${esc(BK[i][0])}</span>${by===1?`<small dir="ltr" translate="no" class="by">${esc(BK[i][1])}</small>`:''}${state(i)}</button></li>`;
 pages['learn-books']=()=>{const going=Object.keys(BK).filter(i=>at(i)&&!at(i)[1]).sort((a,b)=>at(b)[2]-at(a)[2]);
  S.lp('learn-books',`<p class="lbi">${L(`${Object.keys(BK).length} ספרים בקיצור, במילים שלנו. חמישה פרקים קצרים לכל ספר, ומבחן בסוף.`,`${Object.keys(BK).length} books in short, in our own words. Five short chapters each, with a quiz at the end.`)}</p>
@@ -90,55 +89,8 @@ dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('bki'
 
 const arm=()=>$$('[data-bk]').forEach(b=>b.onclick=()=>intro(b.dataset.bk));
 
-/* ---------- the reader ---------- */
-/* how the page looks: text size and paper, kept in this browser. Warm papers are the default because plain black and white tires the eyes */
-const PAPER=()=>[['paper',L('נייר','Paper')],['grey',L('אפור','Grey')],['night',L('לילה','Night')]],SZ=[17,19,21,24];
-const look2=()=>{const v=store.get('bkv',{})||{},p=PAPER().some(x=>x[0]===v.p)?v.p:document.documentElement.dataset.th==='l'?'paper':'night';return {p,s:SZ[v.s]?v.s:1}};
-S.paper=()=>look2().p;
-const dress=()=>{const r=$('.rdr');if(!r)return;const v=look2();document.documentElement.dataset.pp=v.p;r.style.setProperty('--fs',SZ[v.s]+'px');$$('[data-pp]',r).forEach(b=>b.setAttribute('aria-pressed',b.dataset.pp===v.p));$('#sm').disabled=!v.s;$('#sp').disabled=v.s===SZ.length-1};
-let turn=null,quizFor=null,asking=false;
+/* ---------- for the shelves (js/shelf.js) and the reader (js/reader.js) ---------- */
+let quizFor=null;
 const got={},load=(f='books',k='SS_BOOKS')=>got[f]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=S.BASE+`js/${f}.js`;s.onload=()=>window[k]?y(window[k]):n();s.onerror=n;document.head.append(s)}).catch(e=>{got[f]=null;throw e});
-const book=()=>{const i=(S.here().match(/^book-(\d+)$/)||[])[1];if(!BK[i]){history.replaceState(null,'','#learn-books');return pages['learn-books']()}
- const [t]=BK[i],x=at(i);let p=x?x[0]:0,done=x?x[1]:0,D=null;
- S.setCur();S.frame('book',`<div class="rdr"><header><h1 data-t="${esc(t)}" dir="ltr" translate="no">${esc(t)}</h1><span id="rn"></span><button type="button" class="x" id="ro" aria-expanded="false" aria-controls="rs" aria-label="${L('גודל הטקסט וצבע הדף','Text size and page colour')}"><b aria-hidden="true">${L('אא','Aa')}</b></button><a class="x" href="#learn-books" aria-label="${L('סגור את הספר','Close the book')}">${ic('x',24)}</a></header><div id="rs" hidden><div role="group" aria-label="${L('גודל הטקסט','Text size')}"><button type="button" class="btn" id="sm" aria-label="${L('הקטן','Smaller')}">${L('א','A')}−</button><button type="button" class="btn" id="sp" aria-label="${L('הגדל','Larger')}">${L('א','A')}+</button></div><div role="group" aria-label="${L('צבע הדף','Page colour')}">${PAPER().map(([k,n])=>`<button type="button" class="btn pc-${k}" data-pp="${k}">${n}</button>`).join('')}</div></div><nav id="rp" aria-label="${L('פרקים','Chapters')}"></nav><article id="ra"><p class="mut" role="status">${L('טוען…','Loading…')}</p></article><footer class="rf"><button type="button" class="btn" id="rb">${L('הקודם','Previous')}</button><button type="button" class="btn main" id="rx">${L('הבא','Next')}</button></footer></div>`);
- const slide=d=>{if(!d)return;const a=$('#ra');scrollTo(0,0);$('h2',a)?.focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)a.animate([{opacity:0,transform:`translateX(${d*(document.dir==='rtl'?-1:1)*28}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})};
- const steps=p=>{$('#rp').innerHTML=[...D.map((c,j)=>L(`פרק ${j+1}: ${c[0]}`,`Chapter ${j+1}: ${c[1]}`)),L('מבחן','Quiz')].map((n,j)=>`<button type="button" ${j===p?'aria-current="step"':''} class="${j<=p?'on':''}" aria-label="${esc(n)}"></button>`).join('');$$('#rp button').forEach((b,j)=>b.onclick=()=>to(j))};
- /* ---------- the quiz: one question at a time, answers in a new order each time ---------- */
- const quiz=d=>{const a=$('#ra'),nx=$('#rx'),bk=$('#rb');steps(N);$('#rn').textContent=L('מבחן','Quiz');bk.disabled=false;nx.disabled=true;a.innerHTML=`<p role="status">${L('טוען…','Loading…')}</p>`;
-  load('quiz','SS_QUIZ').then(Z=>{if(p!==N||S.here()!=='book-'+i||!$('#ra'))return;const qs=Z[i],mix=n=>{const o=[...Array(n).keys()];for(let k=n;k>1;){const r=Math.random()*k--|0;[o[k],o[r]]=[o[r],o[k]]}return o};let n=0,ok=0,miss=[];
-   const side=(t,h)=>`<div class="ro c${BK[i][3]}">${cover(i)}<div><p class="ch">${t}</p><h2 tabindex="-1">${h}</h2></div></div>`;
-   /* where the right answer stands: every place is used, and never the same place twice in a row */
-   let spots=[];const plan=()=>{do spots=[...mix(4),Math.random()*4|0];while(spots[3]===spots[4])};plan();
-   const ask=d=>{asking=true;const [ch,hq,eq,H,E]=qs[n],A=L(H,E),O=mix(3).map(k=>k+1);O.splice(spots[n%5],0,0);let sel=null;
-    a.innerHTML=`${side(L('מבחן קצר','Short quiz'),L(`שאלה ${n+1} מתוך ${qs.length}`,`Question ${n+1} of ${qs.length}`))}<form class="rt qz"><fieldset><legend>${esc(L(hq,eq))}</legend>${O.map(k=>`<label><input type="radio" name="qz" value="${k}"><span>${esc(A[k])}</span></label>`).join('')}</fieldset><p class="qr" role="status"></p></form>`;
-    nx.textContent=L('בדוק תשובה','Check answer');nx.disabled=true;bk.textContent=L('הקודם','Previous');bk.onclick=()=>to(N-1);$$('input',a).forEach(r=>r.onchange=()=>{sel=+r.value;nx.disabled=false});$('form',a).onsubmit=e=>{e.preventDefault();if(!nx.disabled)nx.click()};
-    nx.onclick=()=>{const right=sel===0;if(right)ok++;else miss.push(n);$$('.qz label',a).forEach(l=>{const r=$('input',l);r.disabled=true;if(r.value==='0')l.classList.add('yes');else if(r.checked)l.classList.add('no')});
-     const m=$('.qr',a);m.innerHTML=right?`<b>${L('נכון.','Correct.')}</b>`:`<b>${L('לא מדויק.','Not quite.')}</b> ${L(`התשובה המסומנת היא הנכונה. ההסבר נמצא בפרק ${ch}: ${esc(D[ch-1][0])}.`,`The marked answer is the right one. Chapter ${ch} explains it: ${esc(D[ch-1][1])}.`)}`;m.scrollIntoView({block:'nearest'});
-     n++;nx.textContent=n<qs.length?L('לשאלה הבאה','Next question'):L('לתוצאה','See your result');nx.onclick=()=>n<qs.length?ask(1):result()};
-    slide(d)};
-   const result=()=>{asking=false;const old=at(i)?.[3];save(i,N-1,1,ok);const C=[...new Set(miss.map(k=>qs[k][0]))].sort();
-    a.innerHTML=`${side(L('סיימת את הספר','You finished the book'),L('התוצאה שלך','Your result'))}<div class="rt qe"><div class="qrg" role="img" aria-label="${L(`${ok} תשובות נכונות מתוך ${qs.length}`,`${ok} correct answers out of ${qs.length}`)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="on" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${ok/qs.length*100} 100"/></svg><b dir="ltr">${ok}/${qs.length}</b></div><h3>${ok===qs.length?L('הבנת את כל הרעיונות.','You understood every idea.'):ok>2?L('הבנת את רוב הרעיונות.','You understood most of the ideas.'):L('כדאי לחזור על כמה פרקים.','A few chapters are worth another look.')}</h3>${old!=null&&old>ok?`<p>${L(`התוצאה הטובה ביותר שלך היא ${old} מתוך ${qs.length}.`,`Your best result is ${old} out of ${qs.length}.`)}</p>`:''}${C.length?`<p>${L('הפרקים שיעזרו עם מה שהתפספס:','Chapters that will help with what you missed:')}</p><ul>${C.map(c=>`<li><button type="button" class="lk" data-c="${c}">${c}. ${esc(L(D[c-1][0],D[c-1][1]))}</button></li>`).join('')}</ul>`:''}</div>`;
-    $$('[data-c]',a).forEach(b=>b.onclick=()=>to(+b.dataset.c-1));bk.disabled=false;bk.textContent=L('ניסיון חוזר','Try again');bk.onclick=()=>{n=ok=0;miss=[];plan();ask(1)};nx.disabled=false;nx.textContent=L('סיום','Finish');
-    if(ok&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('.qrg .on',a).animate([{strokeDasharray:'0 100'},{strokeDasharray:`${ok/qs.length*100} 100`}],{duration:900,easing:'cubic-bezier(.22,1,.36,1)'});nx.onclick=()=>{location.hash='learn-books'};slide(1)};
-   ask(d)}).catch(()=>{if(p!==N||!$('#ra'))return;a.innerHTML=`<p role="alert">${L('המבחן לא נטען. בדוק את החיבור ונסה שוב.','The quiz did not load. Check your connection and try again.')}</p>`;nx.disabled=false;nx.textContent=L('נסה שוב','Try again');nx.onclick=()=>quiz(0)})};
- const draw=d=>{const [ht,et,H,E,hk,ek]=D[p],a=$('#ra');
-  $('#rn').textContent=L(`${p+1} מתוך ${N}`,`${p+1} of ${N}`);
-  steps(p);
-  a.innerHTML=`<div class="ro c${BK[i][3]}">${cover(i)}<div><p class="ch">${L('פרק','Chapter')} ${p+1}</p><h2 tabindex="-1">${esc(L(ht,et))}</h2></div></div><div class="rt">${L(H,E).map(q=>`<p>${esc(q)}</p>`).join('')}<p class="ky"><span>${L('הרעיון במשפט אחד','The idea in one line')}</span>${esc(L(hk,ek))}</p>${p===N-1?`<p class="src">${L('זה הרעיון בקצרה, במילים שלנו. מידע כללי, לא ייעוץ השקעות.','The idea in short, in our own words. General information, not investment advice.')}</p>`:''}</div>`;
-  $('#rb').disabled=!p;$('#rb').textContent=L('הקודם','Previous');$('#rb').onclick=()=>to(p-1);$('#rx').textContent=p===N-1?L('למבחן הקצר','To the quiz'):L('הבא','Next');$('#rx').disabled=false;$('#rx').onclick=()=>to(p+1);
-  slide(d)};
- const to=j=>{if(!D||j===p||j<0||j>N)return;const d=j>p?1:-1;if(j===N){if(p===N-1)done=1;save(i,N-1,done);p=N;quiz(d);return}asking=false;p=j;save(i,p,done);draw(d)};
- dress();$('#ro').onclick=e=>{const o=$('#rs');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden)};
- const set=o=>{const v=look2();store.set('bkv',{p:v.p,s:v.s,...o});dress()};$('#sm').onclick=()=>set({s:look2().s-1});$('#sp').onclick=()=>set({s:look2().s+1});$$('#rs [data-pp]').forEach(b=>b.onclick=()=>set({p:b.dataset.pp}));
- turn=d=>{if(p<N)to(p+d)};$('#rb').onclick=()=>to(p-1);$('#rx').onclick=()=>to(p+1);$('#rb').disabled=$('#rx').disabled=true;
- const get=()=>load().then(T=>{if(!$('#ra')||S.here()!=='book-'+i)return;D=T[i];$('#rx').disabled=false;if(quizFor===i){quizFor=null;p=N;quiz(0);return}quizFor=null;save(i,p,done);draw(0)}).catch(()=>{const a=$('#ra');if(!a)return;a.innerHTML=`<p role="alert">${L('הספר לא נטען. בדוק את החיבור ונסה שוב.','The book did not load. Check your connection and try again.')}</p><button type="button" class="btn" id="rt">${L('נסה שוב','Try again')}</button>`;$('#rt').onclick=get});get()};
-pages.book=book;
-const reading=()=>document.documentElement.classList.contains('reading')&&!dlg.open;
-document.addEventListener('keydown',e=>{if(!reading()||e.altKey||e.ctrlKey||e.metaKey)return;const f=document.dir==='rtl'?-1:1;if(e.key==='ArrowRight')turn?.(f);else if(e.key==='ArrowLeft')turn?.(-f);else if(e.key==='Escape')location.hash='learn-books'});
-/* on a phone the pages also turn with a swipe */
-let T0=null;document.addEventListener('touchstart',e=>{T0=reading()&&e.touches.length===1&&e.target.closest?.('#ra')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!T0)return;const c=e.changedTouches[0],x=c.clientX-T0[0],y=c.clientY-T0[1];T0=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*2&&!String(getSelection()))turn?.((x<0?1:-1)*(document.dir==='rtl'?-1:1))},{passive:true});
-const fr=ext.framed;ext.framed=v=>{fr?.(v);document.documentElement.classList.toggle('reading',v==='book');if(v!=='book'){turn=null;asking=false}};
-/* new data waits while someone is in the middle of a quiz */
-const bz=ext.busy;ext.busy=()=>bz?.()||asking;
+S.books={BK,cover,N,at,save,load,wanted:i=>{const y=quizFor===i;quizFor=null;return y}};
 })();
