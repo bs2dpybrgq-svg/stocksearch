@@ -84,16 +84,28 @@ const next=()=>EX[(EX.indexOf(order[0])+1)%4],hand=()=>{const p=$('.ps-i');let x
 const level=()=>{const p=$('.ps-i');if(!p)return;p.classList.add('free');const h=Math.max(...$$('.paper',p).map(e=>e.offsetHeight));p.classList.remove('free');p.style.setProperty('--h',Math.max(few()?0:540,h)+'px')};
 let wd=0;addEventListener('resize',()=>{if(!$('.ps-i')||innerWidth===wd)return;wd=innerWidth;clearTimeout(level.t);level.t=setTimeout(()=>Promise.all(EX.map(show)).then(level),150)});
 
-/* ---------- the opening, once in a visit: every filing of these two weeks is in the air. The others fall, the visitor's own fly to the pile, and the sheets climb up one after another ---------- */
-const open=()=>{const p=$('.ps-i');if(!p)return;if(seen||calm()||document.hidden||document.documentElement.classList.contains('touring')){seen=true;p.classList.remove('off');return}
+/* ---------- the opening, each time the page is entered: every filing of these two weeks is in the air. The visitor's own fly to the pile, and the sheets climb up one after another.
+   The others fall and stay as the background: a heap of paper along the floor of the stage, and a few large faint sheets above it ---------- */
+let air=null;const scene=()=>{const c=$('#psk'),p=$('.ps-i');if(!c||!p||!c.clientWidth)return null;
+ const W=c.clientWidth,H=c.clientHeight,k=Math.min(2,devicePixelRatio||1),x=c.getContext('2d'),q=p.getBoundingClientRect(),z=c.getBoundingClientRect(),tx=q.left-z.left+q.width/2,ty=q.top-z.top+q.height*.55,cs=getComputedStyle($('.ps')),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bg=cs.backgroundColor;c.width=W*k;c.height=H*k;x.scale(k,k);
+ let n=7;const r=()=>(n=n*16807%2147483647)/2147483647,sm=W<700,far=sm?12:26,top=sm?64:104,wave=v=>top*(.62+.3*Math.sin(v/W*7.5+1)+.2*Math.sin(v/W*17));
+ const A=feed.f.map((f,i)=>{const o={x:r()*W,y:r()*H,a:r()*6.3,s:.7+r()*.6,v:r(),m:picks.has(f[0])},u=r(),b=r(),d=r();
+  /* where it comes to rest: rx, ry, its angle, its width and how light it is */
+  if(i%Math.ceil(feed.f.length/far)===0)return{...o,rx:u*W,ry:b*(H-top*1.4),ra:(d-.5)*1.5,rw:(sm?44:62)+d*(sm?36:70),tone:.035+u*.03,big:1};
+  const rx=u*(W+40)-20;return{...o,rx,ry:H+14-b*b*wave(rx),ra:(d-.5)*2.6,rw:(sm?20:27)+d*(sm?12:19),tone:.07+d*.1}}).sort((a,b)=>a.m-b.m||(b.big||0)-(a.big||0)||a.ry-b.ry);
+ const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),mix=(a,b,e)=>a+(b-a)*e;
+ return{c,draw:t=>{x.clearRect(0,0,W,H);for(const o of A){const born=ease((t-o.v*260)/240);let X=o.x,Y=o.y,G=0,w=12*o.s,al=born,tone=1;const sway=Math.sin(Math.min(t,1e4)/500+o.a)*4;
+   if(o.m){const e=ease((t-620-o.v*260)/620);w=17+e*10;X=mix(X,tx,e);Y=mix(Y+sway,ty,e)-Math.sin(e*3.14)*90;G=.3*Math.sin(o.a)*(1-e);al=born*(e>.96?0:1)}
+   else{const e=Math.min(1,Math.max(0,(t-480-o.v*460)/(o.big?1100:820))),f=o.big?ease(e):e*e;X=mix(X,o.rx,o.big?f:e);Y=mix(Y+sway,o.ry,f);G=mix(Math.sin(o.a+Math.min(t,1e4)*.0006)*.6,o.ra,e);w=mix(w,o.rw,f);tone=mix(.75,o.tone,f)}
+   if(al<=0)continue;const h=w*1.3,f=w*.26;x.save();x.translate(X,Y);x.rotate(G);x.beginPath();x.moveTo(-w/2,-h/2);x.lineTo(w/2-f,-h/2);x.lineTo(w/2,-h/2+f);x.lineTo(w/2,h/2);x.lineTo(-w/2,h/2);x.closePath();
+   if(o.m){x.globalAlpha=al;x.fillStyle=ac;x.fill()}else{x.globalAlpha=al;x.fillStyle=bg;x.fill();x.globalAlpha=al*tone;x.fillStyle=mu;x.fill()}x.restore()}}}};
+/* the background as it is after the opening. It is drawn again when the size or the colours change */
+const rest=()=>{if(!air)scene()?.draw(1e6)};
+new MutationObserver(()=>requestAnimationFrame(rest)).observe(document.documentElement,{attributes:true,attributeFilter:['data-th','data-lk']});
+const open=()=>{const p=$('.ps-i');if(!p)return;air=null;new ResizeObserver(rest).observe($('.ps'));if(seen||calm()||document.hidden||document.documentElement.classList.contains('touring')){seen=true;p.classList.remove('off');rest();return}
  /* the page is drawn again when the account is read. An opening that was cut by it starts over */
  setTimeout(()=>{if(p.isConnected)seen=true},1500);
- const c=$('#psk'),W=c.clientWidth,H=c.clientHeight,k=Math.min(2,devicePixelRatio||1),x=c.getContext('2d'),q=p.getBoundingClientRect(),z=c.getBoundingClientRect(),tx=q.left-z.left+q.width/2,ty=q.top-z.top+q.height*.55,mu=getComputedStyle($('.ps')).getPropertyValue('--mu').trim(),ac=getComputedStyle($('.ps')).getPropertyValue('--ac').trim();c.width=W*k;c.height=H*k;x.scale(k,k);
- let n=7;const r=()=>(n=n*16807%2147483647)/2147483647,A=feed.f.map(f=>({x:r()*W,y:r()*H,a:r()*6.3,s:.7+r()*.6,v:r(),m:picks.has(f[0])})).sort((a,b)=>a.m-b.m),t0=performance.now(),ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
- const go=now=>{if(!c.isConnected)return;const t=now-t0;x.clearRect(0,0,W,H);for(const o of A){const born=ease((t-o.v*260)/240);let X=o.x,Y=o.y+Math.sin(t/500+o.a)*4,G=o.a+t*.0006,w=12*o.s,al=born;
-   if(o.m){const e=ease((t-620-o.v*260)/620);w=17+e*10;X+=(tx-X)*e;Y+=(ty-Y)*e-Math.sin(e*3.14)*90;G=.3*Math.sin(o.a)*(1-e);al=born*(e>.96?0:1)}else{const e=Math.max(0,t-480-o.v*420)/1000;Y+=e*e*1500;G+=e*2.4;al*=Math.max(0,1-e*1.15)*.75}
-   if(al<=0||Y>H+30)continue;const h=w*1.3,f=w*.3;x.save();x.translate(X,Y);x.rotate(o.m?G:Math.sin(G)*.6);x.globalAlpha=al;x.fillStyle=o.m?ac:mu;x.beginPath();x.moveTo(-w/2,-h/2);x.lineTo(w/2-f,-h/2);x.lineTo(w/2,-h/2+f);x.lineTo(w/2,h/2);x.lineTo(-w/2,h/2);x.fill();x.restore()}
-  if(t<1900)requestAnimationFrame(go);else c.remove()};requestAnimationFrame(go);
+ const sc=scene();if(!sc){p.classList.remove('off');return}air=sc;const t0=performance.now(),go=now=>{if(air!==sc)return;if(!sc.c.isConnected){air=null;return}const t=now-t0;if(t<1900){sc.draw(t);requestAnimationFrame(go)}else{air=null;rest()}};requestAnimationFrame(go);
  p.classList.remove('off');[...order].reverse().forEach((s,i)=>{const e=el(s),to=getComputedStyle(e).transform;e.animate([{opacity:0,transform:`translateY(${e.offsetHeight*.9}px) rotate(${i%2?-9:9}deg)`},{opacity:1,offset:.25},{opacity:1,transform:to==='none'?'translate(0,0)':to}],{duration:760,delay:760+i*170,easing:OUT,fill:'backwards'})});land(el(order[0]),760+3*170+180)};
 
 /* ---------- picking companies ---------- */
@@ -152,7 +164,7 @@ const ready=()=>{S.setCur();S.frame('plans',html());stack();tabs();price();butto
  const near=new Set,io=new IntersectionObserver(E=>{E.forEach(x=>x.isIntersecting?near.add(x.target):near.delete(x.target));const b=$('#bar');if(!b){io.disconnect();return}b.classList.toggle('on',!near.size&&scrollY>200);document.body.classList.toggle('barred',b.classList.contains('on')&&!b.classList.contains('done'))});$$('.wait').forEach(e=>io.observe(e));
  wd=innerWidth;Promise.all(EX.map(show)).then(()=>{level();open()});
  if(S.prem.state().user)S.prem.load().then(()=>{const w=S.prem.state().want;if(w&&w!==bill){bill=w;const r=$(`input[name=wb][value=${w}]`);if(r)r.checked=true;price()}buttons()})};
-addEventListener('hashchange',()=>{if(!/^#plans/.test(location.hash))document.body.classList.remove('barred')});
+addEventListener('hashchange',()=>{if(!/^#plans/.test(location.hash)){document.body.classList.remove('barred');seen=false}});
 S.pages.plans=()=>{const go=()=>{const t=S.planFor;S.planFor=null;order=[...EX];if(t&&by(t)){lead=t;picks=new Set([t,...(mineSet?picks:start())].slice(0,mineSet?20:4));mineSet=true;order=['report','investor','week','excel']}else if(!mineSet)picks=start();ready()};if(feed)return go();
  S.page('plans',L('תוכניות','Plans'),`<p class="mut" role="status">${L('טוען…','Loading…')}</p>`);
  Promise.all([S.feed(),S.investors().catch(()=>null)]).then(([f,i])=>{feed=f;inv=i;if(location.hash==='#plans')go()}).catch(()=>{const e=$('.page [role=status]');if(e)e.textContent=L('העמוד לא נטען. רענן ונסה שוב.','The page did not load. Refresh and try again.')})};
