@@ -65,7 +65,7 @@ growth:['כמה מהר החברה גדלה, ומה הזיז את הרווח למ
 updates:['מה החברה דיווחה לאחרונה ומתי צפוי הדוח הבא, עם קישורים למקור ולאתרי חדשות.','What the company reported lately and when the next report is expected, with links to the source and to news sites.'],
 chart:['מחיר המניה לאורך זמן, מ־TradingView. המחיר מראה מה השוק חשב, לא כמה החברה שווה.','The share price over time, from TradingView. Price shows what the market thought, not what the company is worth.'],
 peers:['השוואה לחברות מאותו ענף ובגודל דומה. מספר טוב לבדו אומר מעט בלי השוואה.','A comparison with companies in the same industry and of similar size. A good number means little on its own.'],
-duel:['השוואה ישירה מול חברות שתבחר. כתוב שם, לחץ Enter, והתיבה מתרוקנת לחברה הבאה.','A direct comparison with companies you choose. Type a name, press Enter, and the box is empty again for the next one.'],
+duel:['השוואה ישירה מול חברות שתבחר. היא מתחילה מהחברות הדומות. ה־X שליד הלוגו מסיר חברה, ובתיבה מוסיפים אחרת.','A direct comparison with companies you choose. It starts with the closest peers. The X beside a logo takes a company out, and the box adds another.'],
 macro:['מה יקרה לרווח אם הריבית, העלויות או הביקוש ישתנו. אתה קובע את גודל הזעזוע.','What happens to profit if rates, costs or demand change. You set the size of the shock.'],
 insiders:['דיווחים של מנהלים ובעלי מניות גדולים, ומשקיעים ידועים שמחזיקים במניה.','Reports by executives and large holders, and well-known investors who own the stock.'],
 thesis:['כתוב למה החברה מעניינת אותך ואילו תנאים חייבים להתקיים. אחרי כל דוח חדש נזכיר לך לבדוק אם התזה עדיין נכונה.','Write why the company interests you and which conditions must hold. After each new report we remind you to check the thesis again.']};
