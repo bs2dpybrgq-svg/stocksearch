@@ -36,6 +36,27 @@ html.mm{scroll-padding-top:20px}
 #mnu.on .mn-p{transform:none;box-shadow:0 0 50px #0008}#mnu.on .mn-b{opacity:1;visibility:visible}#mnu.on #mnn{visibility:visible}
 html.mn-on{overflow:hidden}
 :is(.reading,.watching,.walled) #mnu{display:none!important}
-@media(prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb{transition:width .22s var(--ez),opacity .22s}#mnb svg{transition:transform .28s var(--ez),opacity .15s}}
+/* on phones and tablets the menu is a pane of glass: the page glows softly through it, light lies along its edges, and the open page is a polished key.
+   The shine is part of the background, so it stays in place while the menu scrolls. The tint is strong enough for the words to stay clear over any page */
+@media(max-width:900px){
+#mnu{--gt:color-mix(in srgb,var(--sf) 74%,#0000);--gs:#ffffff2b;--gs2:#ffffff0a;--ge:#ffffff3d;--gh:#ffffff80;--gk:#ffffff1f;--gk2:#ffffff08;--gn:var(--bg);--gp:color-mix(in srgb,var(--ac) 72%,#fff);--gp2:color-mix(in srgb,var(--ac) 86%,#000);--mu:color-mix(in srgb,var(--tx) 86%,var(--sf))}
+html[data-th=l] #mnu{--gt:color-mix(in srgb,var(--sf) 66%,#0000);--gs:#ffffffd9;--gs2:#ffffff26;--ge:#ffffffd9;--gh:#fff;--gk:#ffffffb8;--gk2:#ffffff4d;--gn:#fff;--gp:color-mix(in srgb,var(--ac) 82%,#fff);--gp2:color-mix(in srgb,var(--ac) 84%,#000);--mu:#40372a}
+.mn-b{background:#0006}html[data-th=l] .mn-b{background:#2a190a4d}
+.mn-p{display:flex;padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));padding-inline-start:10px}
+#mnn{flex:1;min-width:0;height:auto;padding:14px 12px 12px;border:1px solid var(--ge);border-radius:28px;scrollbar-width:none;
+ background:radial-gradient(130% 34% at 28% -4%,var(--gs),var(--gs2) 72%,#0000 73%),linear-gradient(155deg,var(--gs2),#0000 40% 68%,var(--gs2)),var(--gt);
+ -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 var(--gh),inset 0 -16px 26px -20px var(--gh),0 18px 48px #0007}
+#mnu.on .mn-p{box-shadow:none}
+#mnn :is(a,button){border-radius:16px}
+#mnn #mnq,#mnn .mn-x button{border:1px solid var(--ge);background:linear-gradient(var(--gk),var(--gk2));box-shadow:inset 0 1px 0 var(--ge)}
+#mnn a[aria-current],[dir=rtl] #mnn a[aria-current]{color:var(--gn);background:linear-gradient(var(--gp),var(--ac) 52%,var(--gp2));box-shadow:inset 0 1px 0 #ffffff8c,0 6px 14px #0004}#mnn a[aria-current] :is(svg,i){color:inherit}
+#mnn #mnq{color:color-mix(in srgb,var(--tx) 95%,var(--sf))}#mnn .mn-x{border:0}#mnn .mn-x button{border-radius:16px}#mnn .mn-x button:active,#mnn #mnq:active{background:var(--gk)}
+#mnb{border-start-end-radius:16px;border-end-end-radius:16px;color:var(--gn);background:linear-gradient(var(--gp),var(--ac) 52%,var(--gp2));box-shadow:inset 0 1px 0 #ffffff8c,0 6px 16px #0005}
+/* beside the straight part of the edge, below its round corner */
+#mnu.on #mnb{translate:0 30px}
+}
+@media(max-width:900px) and (prefers-reduced-transparency:reduce){#mnu,html[data-th=l] #mnu{--gt:var(--sf)}#mnn{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#mnu,html[data-th=l] #mnu{--gt:color-mix(in srgb,var(--sf) 95%,#0000)}}
+@media(prefers-reduced-motion:no-preference){.mn-p{transition:transform .28s var(--ez)}.mn-b,#mnn{transition:opacity .28s var(--ez),visibility .28s}#mnu.on #mnn{transition:none}#mnb{transition:width .22s var(--ez),opacity .22s,translate .28s var(--ez)}#mnb svg{transition:transform .28s var(--ez),opacity .15s}}
 @media(max-height:620px){#mnn :is(a,button){min-height:44px}#mnn .mn-x button{min-height:54px}}
 @media print{#mnu{display:none!important}}
