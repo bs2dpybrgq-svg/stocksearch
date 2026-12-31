@@ -51,7 +51,8 @@ const STOPS=()=>{const ph=phone(),pr=k=>ph?`#ex-${k}`:`#go-${k}+#ex-${k}`,pm=k=>
  {c:'Premium',e:1,h:'plans',q:'.ps-b',m:'.ps-b .stamp',at:'r',t:'Not on sale yet',p:'The price you see is the planned one, and there is nothing to pay today. Join the list, and we will write to you when it opens.'}]};
 let el=null,A=[],T=[],i=-1,cur=null,run=0,back=null,moving=false,tick=0,shape='',drawn='',short=false;
 const E={};
-const seen=()=>{try{return !!localStorage.getItem(KEY)}catch{return true}},mark=()=>{try{localStorage.setItem(KEY,'1')}catch{}};
+/* the browser keeps the number of the last tour it was offered. After a large change to the tour, raise EDITION by one: everyone is offered it once more */
+const EDITION=2,had=()=>{try{return +localStorage.getItem(KEY)||0}catch{return EDITION}},seen=()=>had()>=EDITION,mark=()=>{try{localStorage.setItem(KEY,EDITION)}catch{}};
 const REST=['#skip','#app','#fab','#music','#mnu','#cons'],rest=on=>REST.forEach(q=>{const e=$(q);if(e)e.inert=on});
 /* the first of the alternatives that can be seen, as one box */
 const find=(q,first)=>{if(!q)return null;{const k=/#ex-(\w+)/.exec(q)?.[1];if(k&&$('#ex-'+k))ext.deep?.(k)}if(q==='globe'){const s=$('#sky'),g=s?.dataset.g?.split(',').map(Number);if(!g)return null;const r=s.getBoundingClientRect(),[x,y,R]=g;return{l:r.left+x-R,t:r.top+y-R,r:r.left+x+R,b:r.top+y+R}}
@@ -138,8 +139,8 @@ const show=async(s,act,after,quick)=>{const me=++run,on=()=>el&&me===run,slow=!q
  after?.(on);s.go?.(on)};
 const HOME={h:'',q:'globe',at:'l'};
 const mins=n=>Math.max(1,Math.round(n*10/60));
-const invite=()=>{A=STOPS();const here=S.here();T=[];i=-1;mark();build();el.classList.add('hall');E.nav.innerHTML=`<span class="tu-l" translate="no">${S.ic('logo',20)}StockSearch</span>`;const f=A.filter(s=>s.e).length;
- show({...HOME,h:here,q:here?'#main':'globe',t:'Let us show you around.',p:phone()?'A walk through the real site, page by page: where to press, and what each part is for.':'A walk through the real site, page by page. You see where to press, and what each part is for, from the first search to the books, the quizzes and Premium.'},{k:'in',html:`<button type="button" class="tu-n" data-t="all" data-main>Take the full tour<small>${A.length} stops, about ${mins(A.length)} minutes</small></button><button type="button" class="tu-n tu-2" data-t="few">Only the essentials<small>${f} stops, about ${mins(f)} minutes</small></button><button type="button" class="tu-x" data-t="x">Not now</button>`})};
+const invite=()=>{A=STOPS();const here=S.here(),again=had()&&!seen();T=[];i=-1;mark();build();el.classList.add('hall');E.nav.innerHTML=`<span class="tu-l" translate="no">${S.ic('logo',20)}StockSearch</span>`;const f=A.filter(s=>s.e).length;
+ show({...HOME,h:here,q:here?'#main':'globe',t:again?'The tour has changed.':'Let us show you around.',p:again?'It now walks through the site as it is today, with the new Valuation and Premium pages.':phone()?'A walk through the real site, page by page: where to press, and what each part is for.':'A walk through the real site, page by page. You see where to press, and what each part is for, from the first search to the books, the quizzes and Premium.'},{k:'in',html:`<button type="button" class="tu-n" data-t="all" data-main>Take the full tour<small>${A.length} stops, about ${mins(A.length)} minutes</small></button><button type="button" class="tu-n tu-2" data-t="few">Only the essentials<small>${f} stops, about ${mins(f)} minutes</small></button><button type="button" class="tu-x" data-t="x">Not now</button>`})};
 const tell=k=>dispatchEvent(new CustomEvent('ss-count',{detail:k}));
 const begin=few=>{if(!T.length)tell('tour');short=few;T=few?A.filter(s=>s.e):A;el.classList.remove('hall');ext.touring=true;go(0)};
 /* Back, and a second press while the pencil is still on its way, change the page in the dark at once */
@@ -155,6 +156,6 @@ document.addEventListener('keydown',e=>{if(!el)return;const at=i>=0&&i<T.length;
 /* the browser's own Back button leaves the tour on the page it opened */
 addEventListener('ss-page',()=>{if(el&&!moving)end()});
 addEventListener('resize',()=>{if(!el||!cur)return;shape=drawn='';E.pen.innerHTML='';lay();scroll();place()});
-/* the first thing a new visitor sees, on the page they came to. Someone who is signed in answers the first questions before it */
-if(!seen()){const t=setInterval(()=>{if(seen()||el)return clearInterval(t);const s=ext.signed?.(),h=S.here();if(document.hidden||dlg.open||root.matches('.reading,.watching,.mn-on')||s===null||s&&!store.get('pr',null)||/^(account|terms|data|privacy|access|operator)$/.test(h)||!h&&!$('#sky')?.dataset.g)return;clearInterval(t);invite()},150)}
+/* the first thing a new visitor sees, on the page they came to. Someone who is signed in answers the first questions before it, or closes them */
+if(!seen()){let n=0;const t=setInterval(()=>{if(seen()||el)return clearInterval(t);const s=ext.signed?.(),h=S.here();if(document.hidden||dlg.open||root.matches('.reading,.watching,.mn-on,.walled')||s===null||s&&!store.get('pr',null)&&++n<30||/^(account|terms|data|privacy|access|operator)$/.test(h)||!h&&!$('#sky')?.dataset.g)return;clearInterval(t);invite()},150)}
 })();
