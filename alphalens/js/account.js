@@ -16,7 +16,7 @@ const back=()=>walled?S.BASE:location.origin+location.pathname;
 /* null: not known yet. The home page strip waits for this before choosing what to show */
 /* none: the session was looked for and there is none, even if an old key of it is still in the browser */
 let none=false;S.ext.signed=()=>user?pulled||null:!failed&&!none&&Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))?null:false;
-const redraw=()=>{dispatchEvent(new Event('ss-mine'));document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);S.settings.who(user?user.email||'':null);if((/^#(account|plans)$/.test(location.hash)||location.hash==='#settings'&&drawn!==!!user||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))showWall()};
+const redraw=()=>{dispatchEvent(new Event('ss-mine'));document.documentElement.classList.toggle('is-prem',!!user&&plan==='premium');document.documentElement.classList.toggle('on-list',!!user&&!!want);S.settings.who(user?user.email||'':null);if((/^#(account|plans)$/.test(location.hash)||location.hash==='#settings'&&drawn!==!!user||walled)&&!dlg.open)S.route();else if(at&&!user&&S.ext.look(at[1],at[0]))(S.ext.wall||showWall)()};
 const msg=e=>{const c=e?.code||'';return c==='invalid_credentials'?L('המייל או הסיסמה לא נכונים.','The email or password is wrong.')
  :c==='email_not_confirmed'?L('צריך לאשר קודם את המייל. חפש את ההודעה ששלחנו.','Confirm your email first. Look for the message we sent.')
  :c==='weak_password'?L('הסיסמה חלשה מדי. בחר סיסמה ארוכה יותר.','That password is too weak. Choose a longer one.')
@@ -122,14 +122,32 @@ const letIn=()=>{if(!walled)return;walled=false;if(user)dispatchEvent(new Custom
 /* the window that can be closed: what an account gives, and a plain way out. Closing it forgets the page to come back to, so a later sign-in does not jump there */
 let why=null,off0=null,spot='own';const act=(k,p)=>dispatchEvent(new CustomEvent('ss-act',{detail:[k,p]}));/* spot: which offer the window came from, for the statistics of those who agreed *//* [title, text] when the visitor asked for something that needs an account */
 S.ext.guest=()=>asks();S.ext.join=(t,p,off,from)=>{if(!ASK){location.hash='account';return}if(walled)return;why=[t,p];off0=off||null;spot=from||'list';at=[S.here(),null];mode='up';mail=false;showWall()};
-const ASK=FIRST==='ask',no=()=>{try{localStorage.removeItem('ss-go')}catch{}mode='in';mail=false;why=null;const f=off0;off0=null;if(spot==='tour')act('no','tour');spot='own';letIn();f?.()},out=e=>{const b=wall.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
+const NEED=FIRST==='must',ASK=FIRST==='ask',no=()=>{try{localStorage.removeItem('ss-go')}catch{}mode='in';mail=false;why=null;const f=off0;off0=null;if(spot==='tour')act('no','tour');spot='own';letIn();f?.()},out=e=>{const b=wall.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
 const drawWall=()=>{if(ASK){wall.innerHTML=`<button type="button" class="x wx" data-no aria-label="${L('סגירה','Close')}">${ic('x',20)}</button><p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p><h2 id="gt">${mode==='re'?titleOf():why?why[0]:L('רוצה לשמור את מה שתמצא?','Want to keep what you find?')}</h2><p class="ws">${why?why[1]:L('חשבון חינמי שומר את התיק, הרשימות והלימוד שלך בכל מכשיר. אפשר להשתמש באתר גם בלי חשבון.','A free account keeps your portfolio, lists and lessons on every device. You can use the site without one.')}</p>${loading?`<p role="status">${L('טוען…','Loading…')}</p>`:form()}<button type="button" class="btn wn" data-no>${L('לא עכשיו','Not now')}</button>`;if(!loading)wire();return}
- wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${mode==='in'?TOUR?L('נכנסים לחשבון וממשיכים','Sign in and carry on'):L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh">${TOUR?`<button type="button" class="lk" data-tour>${L('לסיור באתר, באנגלית','Take the tour first')}</button>`:`<a href="#">${L('חזרה לדף הבית','Back to the home page')}</a>`}</p>`;if(!loading)wire()};
+ wall.innerHTML=`<p class="wl" dir="ltr" translate="no">${ic('logo',24)}<b>StockSearch</b></p>${loading?`<p role="status" id="gt">${L('טוען…','Loading…')}</p>`:`<h2 id="gt">${NEED&&!pass&&mode!=='re'?L('כדי להמשיך צריך להתחבר','Sign in to keep going'):mode==='in'?TOUR?L('נכנסים לחשבון וממשיכים','Sign in and carry on'):L('כדי להמשיך צריך להתחבר','Sign in to keep going'):titleOf()}</h2><p class="ws">${L('החשבון חינמי, ותחזור בדיוק לעמוד הזה.','The account is free, and you come back to this same page.')}</p>${form()}`}<p class="wh">${NEED?`<button type="button" class="lk" data-tour>${L('לסיור באתר, באנגלית','Take the tour')}</button> <button type="button" class="lk" data-wl lang="${L('en','he')}">${L('English','עברית')}</button>`:TOUR?`<button type="button" class="lk" data-tour>${L('לסיור באתר, באנגלית','Take the tour first')}</button>`:`<a href="#">${L('חזרה לדף הבית','Back to the home page')}</a>`}</p>`;if(!loading)wire()};
 /* the page stays where it is, blurred, with the form in the middle. Escape does not close it; the home page and the legal pages do */
 const showWall=()=>{if(!at)return;try{localStorage.setItem('ss-go',JSON.stringify([at[0],Date.now(),Math.round(scrollY)]))}catch{}if(dlg.open)dlg.close();
  if(!wall){wall=document.createElement('dialog');wall.id='wall';wall.setAttribute('aria-labelledby','gt');wall.oncancel=e=>{e.preventDefault();if(ASK)no()};wall.onclick=e=>{if(ASK&&(e.target===wall&&out(e)||e.target.closest('[data-no]')))no()};wall.onclose=()=>{if(walled)wall.showModal()};document.body.append(wall)}
  drawWall();document.documentElement.classList.add('walled');if(!walled){walled=true;wall.showModal();dispatchEvent(new CustomEvent('ss-count',{detail:'wall'}))}};
-if(ASK){
+if(NEED){
+ /* an account is needed from the moment the tour was answered. Only these pages stay open: signing in, the settings and the legal ones */
+ const FREE=/^(account|settings|terms|data|privacy|access|operator)$/,due=()=>asks()&&S.tour.seen()&&!S.tour.on();let told=false,own=false;
+ /* company pages have an address of their own, so home is reached by its link, as from the logo */
+ const home=()=>{if(S.here()){const a=document.createElement('a');a.href='#';a.hidden=true;document.body.append(a);own=true;a.click();own=false;a.remove()}scrollTo(0,0)};
+ const open=()=>{if(walled)return drawWall();why=off0=null;spot='tour';if(!told){told=true;act('shown','tour')}mode='up';pass=mail=false;showWall()};
+ S.ext.wall=open;S.ext.gated=()=>asks();
+ /* asked by every move: true when the page about to be drawn needs an account. The home page is drawn, and guarded below */
+ S.ext.look=(s,h,free)=>{if(S.ext.touring||S.tour?.on()){at=null;S.ext.shut=false;return false}if(walled&&at&&h===at[0]&&due()){drawWall();return S.ext.shut=false}
+  at=free||!h||FREE.test(h)?null:[h,s];const shut=!!at&&due();S.ext.shut=shut;if(!shut)letIn();return shut};
+ /* after the tour: left in the middle, back to the home page; ended or turned down, the window at once */
+ addEventListener('ss-toured',e=>{if(!asks())return;if(e.detail?.mid){home();return}setTimeout(()=>{if(!due()||walled||FREE.test(S.here()))return;at=[S.here(),null];open()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:440)});
+ /* on a page that is still open to look at, the first press of anything, or the first letter, opens the window in its place */
+ const guard=e=>{if(own||walled||!due()||FREE.test(S.here()))return;const t=e.target?.closest?e.target:null;if(!t||t.closest('#wall,#tour,#cons,#skip'))return;
+  if(e.type==='click'){if(!t.closest('a,button,input,select,textarea,summary,label,canvas,[role=button],[role=option],[tabindex]'))return;const a=t.closest('a[href]');if(t.closest('[data-tour]')||a&&FREE.test((a.getAttribute('href')||'').replace(/^.*#/,'')))return}
+  e.preventDefault();e.stopImmediatePropagation();document.activeElement?.blur?.();at=[S.here(),null];open()};
+ for(const k of['click','beforeinput','change','submit'])document.addEventListener(k,guard,true);
+ document.addEventListener('click',e=>{if(!walled)return;if(e.target.closest?.('#wall [data-tour]'))letIn();if(e.target.closest?.('#wall [data-wl]')){S.store.set('lg',L('en','he'));location.reload()}},true)}
+else if(ASK){
  /* nothing is ever shut. The window goes away when its visitor has signed in or moves to another page, such as the terms */
  S.ext.look=(s,h)=>{if(walled){if(user||h!==at[0])letIn();else drawWall()}return false};
  addEventListener('ss-toured',()=>setTimeout(()=>{if(!asks()||walled||S.tour.on()||dlg.open)return;at=[S.here(),null];why=off0=null;spot='tour';act('shown','tour');S.ext.asked?.();mode='up';mail=false;showWall()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:440))}
@@ -146,7 +164,9 @@ else if(FIRST){
 if(/[?#&]error=/.test(location.search+location.hash)){note=L('הכניסה לא הושלמה. נסה שוב, או היכנס בדרך אחרת.','Sign-in was not completed. Try again, or use another way.');history.replaceState(null,'',location.pathname+'#account')}
 S.client=new Promise((y,n)=>ready={y,n});S.client.catch(()=>{});
 const s=document.createElement('script');s.src=S.BASE+'vendor/supabase.js';s.onerror=()=>{ready.n();loading=false;failed=true;redraw()};
-s.onload=async()=>{sb=supabase.createClient(ACCOUNTS.url,ACCOUNTS.key,{auth:{flowType:'pkce'}});
+/* sign-in that does not answer in time, or is broken, never keeps anyone out: the site opens, and asks again if the answer comes later */
+setTimeout(()=>{if(loading){loading=false;down=true;redraw()}},8000);
+s.onload=async()=>{if(typeof supabase==='undefined')return s.onerror();sb=supabase.createClient(ACCOUNTS.url,ACCOUNTS.key,{auth:{flowType:'pkce'}});
  /* calls to Supabase must not run inside this callback, so they start on the next tick */
  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;location.hash='account'}
   if(ses?.user)setTimeout(()=>signedIn(ses.user).then(()=>{if(ev==='PASSWORD_RECOVERY')S.route()}));

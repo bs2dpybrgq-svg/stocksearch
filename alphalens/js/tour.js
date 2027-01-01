@@ -153,7 +153,7 @@ const go=n=>{if(n<0||n>T.length)return;const quick=n<i||el.classList.contains('w
  el.classList.remove('hall');chapters();show(T[n],{k:'go',html:'<button type="button" class="tu-n" data-t="n" data-main>Next</button><button type="button" class="tu-b" data-t="b">Back</button><span class="tu-i"></span>'},null,quick)};
 const end=look=>{clearInterval(tick);run++;if($('#main'))$('#main').style.zoom='';shutMenus();wipe();const mid=i>=0&&i<T.length;tell(T.length&&i===T.length?'tourend':'tourskip');i=-1;cur=null;mark(true);rest(false);root.classList.remove('touring');const e=el;el=null;e.classList.add('out');setTimeout(()=>e.remove(),calm()?0:420);
  if(ext.touring){ext.touring=false;if(mid&&S.here()){const y=scrollY;S.route();scrollTo(0,y)}}
- if(look){scrollTo(0,0);$('#q')?.focus()}else if(back?.isConnected)back.focus?.({preventScroll:true});dispatchEvent(new Event('ss-toured'))};
+ if(look){scrollTo(0,0);$('#q')?.focus()}else if(back?.isConnected)back.focus?.({preventScroll:true});dispatchEvent(new CustomEvent('ss-toured',{detail:{mid}}))};
 /* the length of the short tour, for the menu of the gear (settings.js), so that the menu and the tour always say the same */
 S.tour={seen,mins:()=>mins(STOPS().filter(s=>s.e).length),start:()=>{if(el)return;if(dlg.open)dlg.close();if(S.here())open('');invite()},at:n=>{if(!el)S.tour.start();if(!T.length)begin(false);go(n)},on:()=>!!el};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-tour]'))S.tour.start()});
