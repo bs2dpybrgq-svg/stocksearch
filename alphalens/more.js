@@ -1,6 +1,6 @@
 // Companies held by the investors on the site that have a short page. Money in millions of the currency named in u. Source: SEC EDGAR, from its data service or the report itself. Written by tools/more.py.
 // n name, c CIK, s sector, w where, g accounting rules, u currency, e year ends, r revenue, p net income, y latest annual report, l latest report, q part of a year when there is no full one: start, end, currency, revenue, net income, revenue a year before
-const MORE_AT = '2026-12-31';
+const MORE_AT = '2027-01-01';
 const MORE = {
 "ABR":{"n":"Arbor Realty Trust INC","c":1253986,"s":"real","w":"NY","g":"us-gaap","u":"USD","e":["2020-12-31","2021-12-31","2022-12-31","2023-12-31","2024-12-31","2025-12-31"],"r":[null,null,null,null,null,null],"p":[196.16,377.81,353.83,400.56,283.92,157.83],"y":["10-K","2026-02-27","000125398626000019","abr-20251231.htm"],"l":["10-Q","2026-10-30","000125398626000063","abr-20260930.htm"]},
 "ABSI":{"n":"Absci Corp","c":1672688,"s":"health","w":"WA","g":"us-gaap","u":"USD","e":["2020-12-31","2021-12-31","2022-12-31","2023-12-31","2024-12-31","2025-12-31"],"r":[4.78,4.782,5.747,5.718,4.534,2.8],"p":[-14.353,-100.96,-104.9,-110.57,-103.11,-115.18],"y":["10-K","2026-03-24","000167268826000068","absi-20251231.htm"],"l":["10-Q","2026-11-12","000167268826000152","absi-20260930.htm"]},
