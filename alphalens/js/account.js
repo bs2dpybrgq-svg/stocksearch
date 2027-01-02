@@ -142,7 +142,7 @@ if(OPEN){
  S.ext.wall=()=>gate(S.here());
  /* asked by every move: true when the page about to be drawn needs an account, as when its address was typed. A page that is only drawn again keeps its window */
  S.ext.look=(s,h,free)=>{if(S.ext.touring||S.tour?.on()){at=null;return S.ext.shut=false}const shut=asks()&&!s&&!free&&locked(h)&&S.tour?.seen()!==false;/* a new visitor is offered the tour first */S.ext.shut=shut;
-  if(walled&&!shut){if(!user&&h===under)drawWall();else letIn()}if(!shut){if(!locked(h))last=h;if(!walled)at=locked(h)?[h,null]:null}return shut};
+  if(walled&&!shut){if(asks()&&h===under)drawWall();else letIn()}if(!shut){if(!locked(h))last=h;if(!walled)at=locked(h)?[h,null]:null}return shut};
  /* a link to a closed page opens the window right where the visitor is */
  document.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||walled||!asks()||S.ext.touring||S.tour?.on())return;const a=e.target.closest?.('a[href^="#"]'),h=a?.getAttribute('href').slice(1);if(!h||a.closest('#tour')||!locked(h))return;e.preventDefault();setTimeout(()=>gate(h))},true);
  /* left in the middle, the tour gives the home page back. It asks for nothing, unless the visitor came to a closed page */

@@ -6,7 +6,7 @@ The well-known investors of investors.py keep their own file, which is read ever
 """
 import collections,csv,html,io,json,os,re,statistics,sys,time,zipfile
 import investors as I
-OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=3      # RULES: version of this tool; a higher number reads the same file again
+OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=4      # RULES: version of this tool; a higher number reads the same file again
 PAGE='/data-research/sec-markets-data/form-13f-data-sets'
 # People who are looked up by name. f: founded the firm (alone or with others), a: only leads to it in the search. The firm is found by its name in the SEC file, never by a number written here.
 PEOPLE=[('f','Ray Dalio','^BRIDGEWATER ASSOCIATES'),('f','Ken Griffin','^CITADEL ADVISORS'),('f','Jim Simons','^RENAISSANCE TECHNOLOGIES'),('f','Steve Cohen','^POINT72 ASSET MANAGEMENT'),('f','Israel Englander','^MILLENNIUM MANAGEMENT'),('f','David Shaw','^D\\.? ?E\\.? ?SHAW & CO'),('f','George Soros','^SOROS FUND'),
@@ -93,6 +93,8 @@ def main():
             if q:
                 for (cu,kd),(v,s) in whole(c,q).items():
                     if s>0 and v>0: pr[q][cu,kd].append(v/s)
+    # a bond that some investors list as a share is still a bond
+    share={cu for (cu,kd),x in pr[Q].items() if not kd and len(x)>len(pr[Q].get((cu,'Note'),()))+len(pr[Q].get((cu,'Pref'),()))+len(pr[Q].get((cu,'Warrant'),()))} if Q in pr else set()
     pr={q:{k:statistics.median(x) for k,x in d.items() if len(x)>=5} for q,d in pr.items()}
     def fix(o,q):
         """Puts values that were written in the wrong unit right, and takes out rows whose value and number of shares do not fit the price everyone else reported: one of the two is wrong, and there is no telling which.
@@ -132,10 +134,12 @@ def main():
     for l in open(os.path.join(I.HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n'): t,nm=l.split('|')[:2]; first[re.sub(r'[^A-Z0-9 ]','',nm.upper()).split(' ')[0]].append(t)
     for cu in sorted(TK,key=lambda c:-names[c].total()):
         t=TK[cu]; x=pr[Q].get((cu,''))
-        if not t or not x: continue
+        if not t or not x or cu not in share: continue
         r=main_.get(t) or ref.get(t) or x
         if t in main_ and .7<x/r<1.4 or t not in main_ and .4<x/r<2.5: main_.setdefault(t,x); continue
-        like=[y for y in first[re.sub(r'[^A-Z0-9 ]','',NM[cu].upper()).split(' ')[0]] if ref.get(y) and .8<x/ref[y]<1.25 and y not in main_]; TK[cu]=like[0] if len(like)==1 else ''; wrong+=1
+        like=[y for y in first[re.sub(r'[^A-Z0-9 ]','',NM[cu].upper()).split(' ')[0]] if ref.get(y) and .8<x/ref[y]<1.25 and y not in main_]; 
+        if not like and t not in main_ and .15<x/r<7: main_[t]=x; continue      # no better company by this name: the price moved a lot, or the shares were split
+        TK[cu]=like[0] if len(like)==1 else ''; wrong+=1
         if names[cu].total()>150 or TK[cu]: print('price does not fit:',NM[cu],cu,round(x,2),'is not',t,r,'->',TK[cu] or 'no ticker')
     print('names that led to another price',wrong)
     part=[{} for _ in range(PARTS)]; A=[]; left=collections.Counter(); rowsout=0
