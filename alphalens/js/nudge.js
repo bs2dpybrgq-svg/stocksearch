@@ -8,8 +8,7 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}
 /* the visit is counted in since.js */
 const V=()=>S.visit.v;
 const asked=()=>{const a=get('ss-ask');return a.v===V().s?a.c||0:0},mark=()=>{const c=asked()+1;set('ss-ask',{...get('ss-ask'),v:V().s,c})},no=()=>{const a=get('ss-ask');set('ss-ask',{...a,n:(a.n||0)+1,t:Date.now()})};
-/* when an account is needed anyway there is nothing to remind of */
-const may=()=>{if(typeof SIGN_IN_FIRST!=='undefined'&&SIGN_IN_FIRST==='must')return false;const a=get('ss-ask');return !!ext.guest?.()&&S.tour?.seen()!==false&&!S.tour?.on()&&asked()<LIM.visit&&(a.n||0)<LIM.stop&&Date.now()-(a.t||0)>=LIM.wait*DAY};
+const may=()=>{const a=get('ss-ask');return !!ext.guest?.()&&S.tour?.seen()!==false&&!S.tour?.on()&&asked()<LIM.visit&&(a.n||0)<LIM.stop&&Date.now()-(a.t||0)>=LIM.wait*DAY};
 ext.asked=mark;
 /* the three moments: [title, text] of the reminder, and of the window that its button opens */
 const SAY={

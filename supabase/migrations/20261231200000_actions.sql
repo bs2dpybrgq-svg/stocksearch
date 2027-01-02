@@ -5,7 +5,7 @@ create table public.actions (
   day date not null default (now() at time zone 'UTC')::date,
   visitor uuid,
   kind text not null check (kind in ('first', 'save', 'shown', 'no', 'start', 'done')),
-  place text not null default 'own' check (place in ('tour', 'saved', 'finder', 'back', 'list', 'own')),
+  place text not null default 'own' check (place in ('tour', 'saved', 'finder', 'back', 'list', 'page', 'own')),
   check ((kind = 'done') = (visitor is null))
 );
 create index actions_day on public.actions (day, kind);
