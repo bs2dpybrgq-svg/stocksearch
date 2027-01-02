@@ -6,7 +6,7 @@ The well-known investors of investors.py keep their own file, which is read ever
 """
 import collections,csv,html,io,json,os,re,statistics,sys,time,zipfile
 import investors as I
-OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=2      # RULES: version of this tool; a higher number reads the same file again
+OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=3      # RULES: version of this tool; a higher number reads the same file again
 PAGE='/data-research/sec-markets-data/form-13f-data-sets'
 # People who are looked up by name. f: founded the firm (alone or with others), a: only leads to it in the search. The firm is found by its name in the SEC file, never by a number written here.
 PEOPLE=[('f','Ray Dalio','^BRIDGEWATER ASSOCIATES'),('f','Ken Griffin','^CITADEL ADVISORS'),('f','Jim Simons','^RENAISSANCE TECHNOLOGIES'),('f','Steve Cohen','^POINT72 ASSET MANAGEMENT'),('f','Israel Englander','^MILLENNIUM MANAGEMENT'),('f','David Shaw','^D\\.? ?E\\.? ?SHAW & CO'),('f','George Soros','^SOROS FUND'),
@@ -127,6 +127,17 @@ def main():
     for cu,n in names.items():
         N=[x for x,k in n.most_common(6) if k>=max(1,.02*n.total())]; nm=NM[cu]=N[0]; up=nm.upper(); cl=classes[cu].most_common(1)[0][0]; t='BRK-B' if cu in('084670702','084670108') else 'GOOGL' if cu in('02079K305','02079K107') else ticker(N)
         FU[cu]=I.fund(nm,cu) or bool(FUND.search(up)) or 'ETF' in cl or bool(not t and TRUST.search(up) and not TITLE.search(cl)); TK[cu]=t if t in known else ''
+    # names alone can lead to the wrong company (Graham Holdings and Graham Corporation) or to another security of the right one. The price at the end of the quarter settles it
+    px=json.load(open(os.path.join(I.HERE,'..','alphalens','px.json'),encoding='utf8')); ref=px['q'] if px.get('e')==Q else {}; first=collections.defaultdict(list); wrong=0; main_={}
+    for l in open(os.path.join(I.HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n'): t,nm=l.split('|')[:2]; first[re.sub(r'[^A-Z0-9 ]','',nm.upper()).split(' ')[0]].append(t)
+    for cu in sorted(TK,key=lambda c:-names[c].total()):
+        t=TK[cu]; x=pr[Q].get((cu,''))
+        if not t or not x: continue
+        r=ref.get(t) or main_.setdefault(t,x)
+        if .7<x/r<1.4: continue
+        like=[y for y in first[re.sub(r'[^A-Z0-9 ]','',NM[cu].upper()).split(' ')[0]] if ref.get(y) and .97<x/ref[y]<1.03]; TK[cu]=like[0] if len(like)==1 else ''; wrong+=1
+        if names[cu].total()>150 or TK[cu]: print('price does not fit:',NM[cu],cu,round(x,2),'is not',t,r,'->',TK[cu] or 'no ticker')
+    print('names that led to another price',wrong)
     part=[{} for _ in range(PARTS)]; A=[]; left=collections.Counter(); rowsout=0
     for c,(q,pq) in pick.items():
         now=whole(c,q)
