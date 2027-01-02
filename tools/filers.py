@@ -4,18 +4,24 @@ The SEC puts all the reports of three months in one file (Form 13F Data Sets). T
 iv/all.json: the list for the search. iv/0.json to iv/199.json: the portfolios, by the SEC number of the investor modulo 200. The rows are those of investors.json, without the name when the site knows the ticker.
 The well-known investors of investors.py keep their own file, which is read every hour. This one changes four times a year, so a run that finds no new file ends at once.
 """
-import collections,csv,io,json,os,re,statistics,sys,time,zipfile
+import collections,csv,html,io,json,os,re,statistics,sys,time,zipfile
 import investors as I
-OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=1      # RULES: version of this tool; a higher number reads the same file again
+OUT=os.path.join(I.HERE,'..','alphalens','iv'); PARTS=200; ROWS=100; RULES=2      # RULES: version of this tool; a higher number reads the same file again
 PAGE='/data-research/sec-markets-data/form-13f-data-sets'
 # People who are looked up by name. f: founded the firm (alone or with others), a: only leads to it in the search. The firm is found by its name in the SEC file, never by a number written here.
 PEOPLE=[('f','Ray Dalio','^BRIDGEWATER ASSOCIATES'),('f','Ken Griffin','^CITADEL ADVISORS'),('f','Jim Simons','^RENAISSANCE TECHNOLOGIES'),('f','Steve Cohen','^POINT72 ASSET MANAGEMENT'),('f','Israel Englander','^MILLENNIUM MANAGEMENT'),('f','David Shaw','^D\\.? ?E\\.? ?SHAW & CO'),('f','George Soros','^SOROS FUND'),
  ('f','Bill Gates','GATES FOUNDATION TRUST'),('f','Ken Fisher','^FISHER ASSET MANAGEMENT'),('f','Joel Greenblatt','^GOTHAM ASSET MANAGEMENT'),('f','Mario Gabelli','^GAMCO INVESTORS|^GABELLI FUNDS'),('f','Leon Cooperman','^COOPERMAN LEON|^OMEGA ADVISORS'),('f','Paul Tudor Jones','^TUDOR INVESTMENT'),('f','Jeremy Grantham','^GRANTHAM,? MAYO'),
  ('f','Ron Baron','^BAMCO'),('f','Larry Fink','^BLACKROCK,? INC'),('a','Abigail Johnson','^FMR LLC'),('a','Fidelity','^FMR LLC'),('f','Cliff Asness','^AQR CAPITAL'),('f','Louis Bacon','^MOORE CAPITAL'),('f','Stephen Mandel','^LONE PINE CAPITAL'),('f','John Armitage','^EGERTON CAPITAL'),('f','Dan Sundheim','^D1 CAPITAL'),('f','Gavin Baker','^ATREIDES'),
  ('f','Brad Gerstner','^ALTIMETER CAPITAL'),('f','David Abrams','^ABRAMS CAPITAL'),('a','Chris Davis','^DAVIS SELECTED'),('f','François Rochon','^GIVERNY CAPITAL'),('f','Dev Kantesaria','^VALLEY FORGE CAPITAL'),('f','Pat Dorsey','^DORSEY ASSET'),('f','Richard Pzena','^PZENA INVESTMENT'),('f','Keith Meister','^CORVEX'),('f','Barry Rosenstein','^JANA PARTNERS'),
- ('f','Jeff Smith','^STARBOARD VALUE'),('f','Jeffrey Ubben','^VALUEACT'),('f','Larry Robbins','^GLENVIEW CAPITAL'),('f','Lee Ainslie','^MAVERICK CAPITAL'),('f','Julian and Felix Baker','^BAKER BROS'),('f','Joseph Edelman','^PERCEPTIVE ADVISORS'),('f','Michael Burry','^SCION ASSET'),('f','Guy Spier','^AQUAMARINE'),('f','Alex Sacerdote','^WHALE ROCK'),
- ('f','Leopold Aschenbrenner','^SITUATIONAL AWARENESS'),('f','Glen Kacher','^LIGHT STREET'),('f','Paul Marshall and Ian Wace','^MARSHALL WACE'),('f','John Overdeck and David Siegel','^TWO SIGMA INVESTMENTS'),('f','Dmitry Balyasny','^BALYASNY'),('f','Tom Steyer','^FARALLON'),('f','Alan Howard','^BREVAN HOWARD'),('f','Chris Rokos','^ROKOS'),('f','John Bogle','^VANGUARD GROUP'),
- ('f','David Booth','^DIMENSIONAL FUND'),('f','Donald Yacktman','^YACKTMAN'),('f','Chris Bloomstran','^SEMPER AUGUSTUS'),('f','Mason Hawkins','^SOUTHEASTERN ASSET'),('f','Ed Wachenheim','^GREENHAVEN ASSOCIATES'),('f','William von Mueffling','^CANTILLON'),('a','Warren Buffett','^BERKSHIRE HATHAWAY'),('a','Charlie Munger','^BERKSHIRE HATHAWAY'),('a','Norway','^NORGES BANK')]
+ ('f','Jeff Smith','^STARBOARD VALUE'),('f','Jeffrey Ubben','^VALUEACT'),('f','Larry Robbins','^GLENVIEW CAPITAL'),('f','Lee Ainslie','^MAVERICK CAPITAL'),('f','Julian and Felix Baker','^BAKER BROS'),('f','Joseph Edelman','^PERCEPTIVE ADVISORS'),('f','Guy Spier','^AQUAMARINE'),('f','Alex Sacerdote','^WHALE ROCK'),
+ ('f','Leopold Aschenbrenner','^SITUATIONAL AWARENESS'),('f','Glen Kacher','^LIGHT STREET'),('f','Paul Marshall and Ian Wace','^MARSHALL WACE'),('f','John Overdeck and David Siegel','^TWO SIGMA INVESTMENTS'),('f','Dmitry Balyasny','^BALYASNY'),('f','Tom Steyer','^FARALLON'),('f','Alan Howard','^BREVAN HOWARD'),('f','Chris Rokos','^ROKOS'),
+ ('f','David Booth','^DIMENSIONAL FUND'),('f','Donald Yacktman','^YACKTMAN'),('f','Chris Bloomstran','^SEMPER AUGUSTUS'),('f','Mason Hawkins','^SOUTHEASTERN ASSET'),('f','Ed Wachenheim','^GREENHAVEN ASSOCIATES'),('f','William von Mueffling','^CANTILLON'),('a','Warren Buffett','^BERKSHIRE HATHAWAY'),('a','Charlie Munger','^BERKSHIRE HATHAWAY')]
+# More baskets than investors.py meets. A trust or a fund whose share class has a name of its own ("US DIVIDEND EQ") is a basket too; a real company has COM, CL A, SH BEN INT and the like
+FUND=re.compile(r'\bETFS?\b|EXCH[A-Z]*[- ]TRAD|SCHWAB STRATEGIC|^FIRST TR|^PACER F|^EA SERIES|^JANUS DETROIT|^DFA INV|^DIMENSIONAL |^SPROTT ASSET|^SPROTT PHYS|^FIDELITY (COVINGTON|MERRIMACK|WISE|ETHEREUM|GREENWOOD|SOLANA)|^SIMPLIFY |^CAPITAL GROUP |^FLEXSHARES|^VICTORY PORT|MANAGED PORTF|^INVESCO (ACTIV|CURRENCY|DB)|^STRATEGY SHS|^TIMOTHY PLAN|^NEW YORK LIFE INV|MANAGERS SER|^ADVISORSHARES|^AMPLIFY |^TIDAL |^INNOVATOR |^BONDBLOX|^KRANESHARES|^GRANITESHARES|^NORTHERN LTS|^ALPS |^ABRDN |^T ROWE PRICE E|^PIMCO E|^LISTED F|^ETF|^WORLD GOLD TR|^BITWISE |^NUVEEN |^EATON VANCE |^BLACKROCK (ETF|MUN|ENH|CAP ALL|CR|CORP)|INDEX F')
+TITLE=re.compile(r'\b(COM(MON)?|CL(ASS)?|SHS?|SHARES?|ORD(INARY)?|UNITS?|CAP|ADR|ADS|SPON(S|SORED)?|STOCK|STK|REIT|NOTE|PFD|DEP|CTF|BEN|INT|NY|REG|RIGHTS?|WTS?)\b')
+TRUST=re.compile(r'\b(TR|TRUST|FDS?|FUNDS?|SER(IES)?|PORTFOLIOS?)\b')
+# short words of the reports that investors.py does not open up
+WORDS={'MACHS':'MACHINES','ELEC':'ELECTRIC','PWR':'POWER','MKTS':'MARKETS','NY':'NEW YORK','BK':'BANK','PPTY':'PROPERTY','MTR':'MOTOR','MTN':'MOUNTAIN','SVC':'SERVICE','WTR':'WATER','WKS':'WORKS','AIRLS':'AIRLINES','AMERN':'AMERICAN','RES':'RESOURCES','NAT':'NATURAL','UTILS':'UTILITIES','INVS':'INVESTORS','TECH':'TECHNOLOGIES','TECHS':'TECHNOLOGIES','CAP':'CAPITAL','REP':'REPUBLIC','INVT':'INVESTMENT','INVTS':'INVESTMENTS','SYSTEM':'SYSTEMS','SOLUTION':'SOLUTIONS','BRANDS':'BRANDS','COMMUNICATION':'COMMUNICATIONS','COMMUNS':'COMMUNICATIONS','PRODS':'PRODUCTS','RESH':'RESEARCH','THERAPEUTIC':'THERAPEUTICS','WTS':'WATTS','ENTMT':'ENTERTAINMENT','HLTH':'HEALTH','HEALTHCAR':'HEALTHCARE','RLTY':'REALTY','MATL':'MATERIALS','LABS':'LABORATORIES','SEMICONDUCTR':'SEMICONDUCTOR','SCIENCS':'SCIENCES','PAPER':'PAPER','MED':'MEDICAL','DYNAMIC':'DYNAMICS','TRANSN':'TRANSPORTATION','TRANS':'TRANSPORT','CTLS':'CONTROLS','ENGR':'ENGINEERING','EQUIP':'EQUIPMENT','STL':'STEEL','WHSL':'WHOLESALE','MGMT':'MANAGEMENT'}
 MON={m:i for i,m in enumerate('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(),1)}
 def day(s):
     """31-DEC-2026 or 2026-12-31 or 12/31/2026"""
@@ -63,7 +69,7 @@ def main():
     for c,q in by.items():
         now=Q if Q in q else P if P in q else None
         if now: pick[c]=(now,before(now) if before(now) in q else '')
-    need={a for c,(n,p) in pick.items() for k in(n,p) if k for a in by[c][k]}; T={a:{} for a in need}; names=collections.defaultdict(collections.Counter); CL={}
+    need={a for c,(n,p) in pick.items() for k in(n,p) if k for a in by[c][k]}; T={a:{} for a in need}; names=collections.defaultdict(collections.Counter); classes=collections.defaultdict(collections.Counter); CL={}
     for z in Z:
         for a,n,cl,cu,v,s,ty,pc in rows(z,'INFOTABLE',['ACCESSION_NUMBER','NAMEOFISSUER','TITLEOFCLASS','CUSIP','VALUE','SSHPRNAMT','SSHPRNAMTTYPE','PUTCALL']):
             if a not in need: continue
@@ -71,7 +77,7 @@ def main():
             if kd is None: kd=CL[k]=I.kind({'titleOfClass':cl,'sshPrnamtType':ty.upper(),'putCall':pc.strip().title()})
             try: v,s=float(v),float(s)
             except ValueError: continue
-            cu=sys.intern(cu.upper().zfill(9)); names[cu][n]+=1
+            cu=sys.intern(cu.upper().zfill(9)); names[cu][html.unescape(n)]+=1; classes[cu][cl.upper()]+=1
             if cu=='084670108': s*=1500                 # one A share of Berkshire is 1,500 B shares
             r=T[a].setdefault((cu,kd),[0,0]); r[0]+=v; r[1]+=s
     print('reports',len(need),'securities',len(names))
@@ -86,31 +92,50 @@ def main():
         for q in(n,p):
             if q:
                 for (cu,kd),(v,s) in whole(c,q).items():
-                    if s>0 and v>0 and kd!='Note': pr[q][cu,kd].append(v/s)
+                    if s>0 and v>0: pr[q][cu,kd].append(v/s)
     pr={q:{k:statistics.median(x) for k,x in d.items() if len(x)>=5} for q,d in pr.items()}
     def fix(o,q):
-        """puts values that were written in thousands right. None when the numbers still do not agree with everyone else's"""
-        R=[v/s/pr[q][k] for k,(v,s) in o.items() if s>0 and v>0 and k in pr[q]]
+        """Puts values that were written in the wrong unit right, and takes out rows whose value and number of shares do not fit the price everyone else reported: one of the two is wrong, and there is no telling which.
+        Gives the portfolio and how many rows were taken out, or None when more than a quarter of it does not fit. A bond is near its face amount; no share but Berkshire's A costs over 20,000 dollars"""
+        R=[v/s/pr[q][k] for k,(v,s) in o.items() if s>0 and v>0 and k in pr[q]] or [v/s for (cu,kd),(v,s) in o.items() if s>0 and v>0 and kd=='Note']
         if R:
-            m=statistics.median(R); f=1000 if 1/2000<m<1/500 else 1/1000 if 500<m<2000 else 1
-            if not .5<m*f<2: return None
+            m=statistics.median(R); f=1000 if 1/2000<m<1/500 else 1/1000 if 400<m<4000 else 1
+            if not .4<m*f<2.5: return None
         else: u=sorted(v/s for v,s in o.values() if s>0); f=1000 if u and u[len(u)//2]<1 else 1
         if f!=1:
             for r in o.values(): r[0]*=f
-        odd=sum(v for k,(v,s) in o.items() if k in pr[q] and not .1<(v/s if s else 0)/pr[q][k]<10); return None if odd>.05*(sum(v for v,_ in o.values()) or 1) else o
+        def bad(k,v,s):
+            if v<=0: return False
+            if s<=0: return True
+            x=v/s; return not .4<x/pr[q][k]<2.5 if k in pr[q] else x>10 if k[1]=='Note' else x>20000
+        B=[k for k,(v,s) in o.items() if bad(k,v,s)]; w=sum(v for v,_ in o.values()) or 1
+        good={k:r for k,r in o.items() if k not in set(B)}; n=sum(r[0] for r in good.values())
+        if len(B)>.25*len(o) or (sum(o[k][0] for k in B)>.25*w and len(B)>2): return None
+        # both the value and the shares in thousands: the prices fit, but a portfolio this large can not hold only round thousands of every share
+        r=[x[1] for (cu,kd),x in good.items() if kd!='Note']
+        if n>2e10 and len(r)>=10 and sum(x%1000==0 for x in r)>.9*len(r): return None
+        return (good,len(B)) if n>0 else None
     find,same,known,_=I.matcher(json.loads(I.get('www.sec.gov','/files/company_tickers.json')) if not sys.argv[1:] else {})
     more=json.loads(open(os.path.join(I.HERE,'..','alphalens','more.js'),encoding='utf8').read().split('const MORE = ')[1].strip().rstrip(';')); known=known|set(more)
     NM={}; TK={}; FU={}
+    def ticker(N):
+        """the same security is written in many ways: the spellings are tried from the most common one on, as they are and with their short words opened up"""
+        for n in N:
+            for x in(n,' '.join(WORDS.get(w,w) for w in re.sub(r'[^A-Z0-9 ]',' ',n.upper()).split())):
+                t=find(x)
+                if t: return 'GOOGL' if t=='GOOG' else t
     for cu,n in names.items():
-        nm=NM[cu]=n.most_common(1)[0][0]; FU[cu]=I.fund(nm,cu); t='BRK-B' if cu in('084670702','084670108') else 'GOOGL' if cu in('02079K305','02079K107') or find(nm)=='GOOG' else find(nm); TK[cu]=t if t in known else ''
-    part=[{} for _ in range(PARTS)]; A=[]; left=collections.Counter()
+        N=[x for x,k in n.most_common(6) if k>=max(1,.02*n.total())]; nm=NM[cu]=N[0]; up=nm.upper(); cl=classes[cu].most_common(1)[0][0]; t='BRK-B' if cu in('084670702','084670108') else 'GOOGL' if cu in('02079K305','02079K107') else ticker(N)
+        FU[cu]=I.fund(nm,cu) or bool(FUND.search(up)) or 'ETF' in cl or bool(not t and TRUST.search(up) and not TITLE.search(cl)); TK[cu]=t if t in known else ''
+    part=[{} for _ in range(PARTS)]; A=[]; left=collections.Counter(); rowsout=0
     for c,(q,pq) in pick.items():
         now=whole(c,q)
         if not now: left['empty']+=1; continue
         now=fix(now,q)
-        if now is None: left['numbers that do not agree']+=1; continue
-        prev=fix(whole(c,pq),pq) if pq else None
+        if now is None: left['numbers that do not agree']+=1; print('left out',C[by[c][q][-1]][0]); continue
+        now,bad=now; rowsout+=bad; prev=fix(whole(c,pq),pq) if pq else None
         if prev is None: pq=''; prev={}
+        else: prev=prev[0]
         was2={}
         for (cu,kd),r in prev.items():                   # a company whose CUSIP changed was still held before
             if (cu,kd) not in now and TK[cu]: was2.setdefault((TK[cu],kd),r)
@@ -119,7 +144,7 @@ def main():
             if FU[cu]: continue
             b=prev.get((cu,kd)) or was2.get((TK[cu],kd)); H.append([NM[cu],TK[cu],round(v/1e6,1),round(s),round(b[1]) if b else 0,kd])
         H=I.merge(H,same); held={x[1] for x in H}; gone=[[NM[cu],TK[cu]] for (cu,kd),r in sorted(prev.items(),key=lambda x:-x[1][0]) if (cu,kd) not in now and not FU[cu] and kd not in('Put','Call') and not(TK[cu] and TK[cu] in held)]
-        a=by[c][q][0]; n,ci,st,_=C[by[c][q][-1]]; i=I.own({'cik':c,'firm':n,'acc':a.replace('-',''),'q':q,'d':S[by[c][q][-1]][1],'pq':pq,'v':round(tot/1e6,1),'n':len(H),'h':H,'x':gone[:40],**({'f':[len(F),round(sum(F)/1e6,1)]} if F else {}),**({'fo':[len(opt),round(sum(opt)/1e6,1)]} if opt else {})})
+        a=by[c][q][0]; n,ci,st,_=C[by[c][q][-1]]; i=I.own({'cik':c,'firm':n,'acc':a.replace('-',''),'q':q,'d':S[by[c][q][-1]][1],'pq':pq,'v':round(tot/1e6,1),'n':len(H),'h':H,'x':gone[:40],**({'b':bad} if bad else {}),**({'f':[len(F),round(sum(F)/1e6,1)]} if F else {}),**({'fo':[len(opt),round(sum(opt)/1e6,1)]} if opt else {})})
         if i['v']<=0: left['nothing but options']+=1; continue
         short=lambda L:[['' if x[1] else x[0],*x[1:5],*([x[5]] if x[5] else [])] for x in L]
         i['h']=short(i['h'][:ROWS])
@@ -130,7 +155,7 @@ def main():
     for k,p,rx in PEOPLE:
         m=next((a for a in A if re.search(rx,a[1].upper())),None); print(f'{p}: {m[1]} {m[3]}' if m else f'{p}: no report')
         if m: who[m[0]].append([p,k])
-    print('investors',len(A),'left out',dict(left),'quarter',Q)
+    print('investors',len(A),'left out',dict(left),'rows left out',rowsout,'quarter',Q)
     if len(A)<(4000 if not sys.argv[1:] else 1): sys.exit('Too few investors could be read; keeping the files as they are.')
     os.makedirs(OUT,exist_ok=True); w=lambda n,d:open(os.path.join(OUT,n),'w',encoding='utf8').write(json.dumps(d,ensure_ascii=False,separators=(',',':')))
     for k,d in enumerate(part): w(f'{k}.json',d)
