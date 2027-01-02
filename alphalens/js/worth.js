@@ -2,7 +2,7 @@
 // Every layer is a figure of the calculation: a year of cash, or a year of profit. The stack can be turned by hand.
 (() => {
 const S=window.SS;if(!S)return;
-const {ext}=S,calm=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm.matches||document.documentElement.classList.contains('still')||!!ext.touring;
+const {ext}=S,calm=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>calm.matches||document.documentElement.classList.contains('still');
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,out=t=>1-(1-cl(t,0,1))**3;
 const rgb=h=>{h=h.trim().replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},ink=(c,k)=>`rgb(${c.map(v=>Math.round(k<=1?v*k:v+(255-v)*(k-1))).join()})`;
 const REST=-.62,PITCH=.44,SP=Math.sin(PITCH),CP=Math.cos(PITCH);

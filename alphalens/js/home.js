@@ -164,9 +164,10 @@ const till=()=>{const box=$('#rc');if(!box)return;let now=null,turn=0;const go=t
    $('#rch').innerHTML=x.ni<0?L(`על כל $100 שהיא מוכרת, ${nm(s)} מפסידה ${B(cents(-x.ni))}.`,`For every $100 it sells, ${nm(s)} loses ${cents(-x.ni)}.`):L(`מכל $100 שהיא מוכרת, ל־${nm(s)} נשארים ${B(cents(x.ni))}.`,`Of every $100 it sells, ${nm(s)} keeps ${cents(x.ni)}.`);$('#rcl').href='#'+t;$('#rcl').innerHTML=L(`לעמוד של ${nm(s)}`,`Open ${nm(s)}`);
    $('.hmr-o',box).append(el);
    if(was){if(calm())was.remove();else{was.setAttribute('aria-hidden','true');was.animate([{transform:'none',opacity:1},{transform:'translate(26px,70%) rotate(7deg)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.9,.4)',fill:'forwards'}).finished.then(()=>was.remove(),()=>was.remove())}}
-   if(!calm()&&(now||box.dataset.seen))print(el);else if(!calm()){el.style.visibility='hidden';const o=new IntersectionObserver(E=>{if(E.some(q=>q.isIntersecting)){o.disconnect();el.style.visibility='';print(el);box.dataset.seen=1}},{threshold:.35});o.observe($('.hmr-p',box))}now=t}).catch(()=>{if(!now)box.remove()})};
-  /* paper comes out of the slot line by line */
-  const print=el=>{const n=el.querySelectorAll('dl>div').length+3,K=[];for(let i=0;i<=n;i++){const y=100-i/n*100;K.push({transform:`translateY(-${y}%)`,offset:clamp(i/n-.045)},{transform:`translateY(-${y}%)`,offset:i/n})}K[0].offset=0;el.animate(K,{duration:1250,easing:'linear'})};
+   if(calm()||see)print(el);else el.style.visibility='hidden';now=t}).catch(()=>{if(!now)box.remove()})};
+  /* paper comes out of the slot line by line. It is printed again each time the page is scrolled down to it: once it is below the screen it goes back in, and it waits there until a third of it can be seen */
+  let see=false;new IntersectionObserver((E,o)=>{if(!box.isConnected)return o.disconnect();const q=E.at(-1),el=$$('.hmp:not([aria-hidden])',box).at(-1);if(!q.isIntersecting&&q.boundingClientRect.top>0){see=false;if(el&&!calm())el.style.visibility='hidden'}else if(!see&&(q.intersectionRatio>=.34||q.boundingClientRect.top<0)){see=true;if(el){el.style.visibility='';if(q.isIntersecting)print(el)}}},{threshold:[0,.35]}).observe($('.hmr-p',box));
+  const print=el=>{if(calm())return;const n=el.querySelectorAll('dl>div').length+3,K=[];for(let i=0;i<=n;i++){const y=100-i/n*100;K.push({transform:`translateY(-${y}%)`,offset:clamp(i/n-.045)},{transform:`translateY(-${y}%)`,offset:i/n})}K[0].offset=0;el.animate(K,{duration:1250,easing:'linear'})};
   $$('[data-rc]',box).forEach(b=>b.onclick=()=>go(b.dataset.rc));go(TILL[0])};
 
 /* ---------- what large investors hold: every stock takes the share of the wall it has of the portfolio ---------- */

@@ -68,7 +68,7 @@ const el=k=>$('#ex-'+k),stack=()=>order.forEach((k,i)=>{const e=el(k);e.dataset.
 const land=(e,wait=0)=>{if(calm())return;$('.stamp',e)?.animate([{opacity:0,transform:'rotate(-16deg) scale(1.8)'},{opacity:1,transform:'rotate(-4deg) scale(1)'}],{duration:300,delay:wait+260,easing:'cubic-bezier(.3,0,.4,1)',fill:'backwards'});
  $$('.qb i',e).forEach((x,i)=>{x.style.transformOrigin='50% 100%';x.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:620,delay:wait+120+i*45,easing:OUT,fill:'backwards'})});$$('.pl>div,.eml li,.xl tbody tr',e).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:wait+120+i*45,easing:OUT,fill:'backwards'}))};
 const climb=async k=>{if(order[0]===k)return;const e=el(k),h=e.offsetHeight,me=++turn,from=getComputedStyle(e).transform,low=`translateY(${h*.86}px) rotate(${EX.indexOf(k)%2?-5:5}deg) scale(.97)`;order=[k,...order.filter(x=>x!==k)];tabs();
- $$('.ps-i .paper').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));if(calm()||document.documentElement.classList.contains('touring')){stack();return}
+ $$('.ps-i .paper').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));if(calm()){stack();return}
  const a=e.animate([{transform:from},{transform:low}],{duration:240,easing:'cubic-bezier(.45,0,.75,.6)',fill:'forwards'});await a.finished.catch(()=>{});if(me!==turn||!e.isConnected)return;
  stack();a.cancel();e.animate([{transform:low},{transform:'none'}],{duration:640,easing:OUT});land(e)};S.ext.deep=climb;
 /* the sheet on top can also be thrown to the back by hand; the next one is waiting under it */
@@ -102,10 +102,12 @@ let air=null;const scene=()=>{const c=$('#psk'),p=$('.ps-i');if(!c||!p||!c.clien
 /* the background as it is after the opening. It is drawn again when the size or the colours change */
 const rest=()=>{if(!air)scene()?.draw(1e6)};
 new MutationObserver(()=>requestAnimationFrame(rest)).observe(document.documentElement,{attributes:true,attributeFilter:['data-th','data-lk']});
-const open=()=>{const p=$('.ps-i');if(!p)return;air=null;new ResizeObserver(rest).observe($('.ps'));if(seen||calm()||document.hidden||document.documentElement.classList.contains('touring')){seen=true;p.classList.remove('off');rest();return}
+/* the guided tour waits for the opening (tour.js) */
+let played=()=>{};const film=()=>{S.ext.film=new Promise(r=>{played=r})};
+const open=()=>{const p=$('.ps-i'),done=played;if(!p)return done();air=null;new ResizeObserver(rest).observe($('.ps'));if(seen||calm()||document.hidden){seen=true;p.classList.remove('off');rest();return done()}
  /* the page is drawn again when the account is read. An opening that was cut by it starts over */
  setTimeout(()=>{if(p.isConnected)seen=true},1500);
- const sc=scene();if(!sc){p.classList.remove('off');return}air=sc;const t0=performance.now(),go=now=>{if(air!==sc)return;if(!sc.c.isConnected){air=null;return}const t=now-t0;if(t<1900){sc.draw(t);requestAnimationFrame(go)}else{air=null;rest()}};requestAnimationFrame(go);
+ const sc=scene();if(!sc){p.classList.remove('off');return done()}setTimeout(done,2300);air=sc;const t0=performance.now(),go=now=>{if(air!==sc)return;if(!sc.c.isConnected){air=null;return}const t=now-t0;if(t<1900){sc.draw(t);requestAnimationFrame(go)}else{air=null;rest()}};requestAnimationFrame(go);
  p.classList.remove('off');[...order].reverse().forEach((s,i)=>{const e=el(s),to=getComputedStyle(e).transform;e.animate([{opacity:0,transform:`translateY(${e.offsetHeight*.9}px) rotate(${i%2?-9:9}deg)`},{opacity:1,offset:.25},{opacity:1,transform:to==='none'?'translate(0,0)':to}],{duration:760,delay:760+i*170,easing:OUT,fill:'backwards'})});land(el(order[0]),760+3*170+180)};
 
 /* ---------- picking companies ---------- */
@@ -157,7 +159,7 @@ const html=()=>{const n=S.COUNT,N=inv?.i?.length||27;
  <tfoot><tr><td></td><td></td><td><div class="wait" tabindex="-1"></div></td></tr></tfoot></table></section>
  <section class="wrap pr-ask"><h2>${L('שאלות','Questions')}</h2><div>${ask.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
  <div class="paybar" id="bar"><p><b>${L('פרימיום','Premium')}</b> <span data-amt></span></p><button type="button" class="btn main" data-join>${L('הצטרף לרשימה','Join the list')}</button></div></div>`};
-const ready=()=>{S.setCur();S.frame('plans',html());stack();tabs();price();buttons();adder();chips();count();hand();
+const ready=()=>{film();S.setCur();S.frame('plans',html());stack();tabs();price();buttons();adder();chips();count();hand();
  $$('input[name=wb]').forEach(e=>e.onchange=()=>{bill=e.value;price()});
  $$('.ps-k button').forEach((b,i,A)=>{b.onclick=()=>climb(b.dataset.k);b.onkeydown=e=>{const s=document.dir==='rtl'?-1:1,d={ArrowDown:1,ArrowUp:-1,ArrowRight:s,ArrowLeft:-s}[e.key];if(d){e.preventDefault();const n=A[(i+d+A.length)%A.length];climb(n.dataset.k);n.focus()}}});
  /* on a phone, a bar with the price stays at the bottom while no other button is on screen */

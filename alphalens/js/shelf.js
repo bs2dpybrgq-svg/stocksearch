@@ -83,7 +83,7 @@ const dive=(i,from,href='#book-'+i)=>{if(diving)return;const go=()=>{location.ha
  const mv=v=>{mx=v.clientX/VW-.5;my=v.clientY/VH-.5},ez=t=>1-(1-t)**3,io=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,seg=(t,a,b)=>clamp((t-a)/(b-a));
  const end=()=>{if(ME.done)return;ME.done=1;cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('keydown',key,true);from.style.visibility=hid;e.classList.add('full');go();
   const a=$('#ra');a?.animate([{transform:'scale(.9)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.22,1,.36,1)'});e.animate([{opacity:1},{opacity:0}],{duration:460,easing:'ease'}).finished.finally(()=>{e.remove();diving=null})};
- const key=v=>{if(['Escape','Enter',' '].includes(v.key)){v.preventDefault();v.stopPropagation();end()}};
+ ME.end=end;const key=v=>{if(['Escape','Enter',' '].includes(v.key)){v.preventDefault();v.stopPropagation();end()}};
  const zEnd=n*GAP+P-P*Math.min(w*(1+n*.2)/VW,h*(1+n*.2)/VH)*.82;
  const frame=now=>{const t=ME.t=clamp((now-t0)/T),d=Math.min(.05,(now-last)/1000);last=now;cx+=(mx-cx)*(1-Math.exp(-d*6));cy+=(my-cy)*(1-Math.exp(-d*6));
   const f=ez(seg(t,0,.24)),op=io(seg(t,.2,.5)),z=(seg(t,.24,1)**2.1)*zEnd,x0=r0.left+r0.width/2-VW/2,y0=r0.top+r0.height/2-VH/2;
@@ -96,4 +96,4 @@ const dive=(i,from,href='#book-'+i)=>{if(diving)return;const go=()=>{location.ha
 /* a press on any book goes in through its cover */
 document.addEventListener('click',v=>{if(v.defaultPrevented||v.button||v.metaKey||v.ctrlKey||v.shiftKey||v.altKey)return;const a=v.target.closest?.('a[href^="#book-"]'),i=a?.getAttribute('href').slice(6);if(!a||!BK[i])return;const c=a.cover?.()||$('.cv',a)||$('.cv',a.closest('dialog.bki')||a);if(!c)return;v.preventDefault();if(a.matches('[data-again]'))S.lib.again(i);dive(+i,c)});
 document.addEventListener('pointerover',v=>{if(v.target.closest?.('.bk,a[href^="#book-"]'))S.lib.load().catch(()=>{})},{passive:true});
-ext.shelf={home,kase,take,point};S.dive=dive})();
+ext.shelf={home,kase,take,point};S.dive=dive;/* the last step at once, for the tour */dive.end=()=>diving?.end?.()})();

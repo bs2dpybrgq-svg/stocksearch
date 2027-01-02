@@ -119,12 +119,12 @@ const book=()=>{const i=(S.here().match(/^book-(\d+)$/)||[])[1];if(!BK[i]){histo
   $('.qr',g.b).innerHTML=right?`<b>${L('נכון.','Correct.')}</b>`:`<b>${L('לא מדויק.','Not quite.')}</b> ${L(`התשובה המסומנת היא הנכונה. ההסבר נמצא בפרק ${ch}: ${esc(D[ch-1][0])}.`,`The marked answer is the right one. Chapter ${ch} explains it: ${esc(D[ch-1][1])}.`)}`;
   for(let k=p;k<RES;k++)$('.mks',page(k).a).outerHTML=marks();$('.qr',g.b).scrollIntoView({block:'nearest'});chrome()};
  const ahead=()=>{if(p===RES-1){Q.old=at(i)?.[3];save(i,N-1,1,Q.ok);P.delete(RES);page(RES);fit()}move(p+1)};
- const quiz=o=>{nx.disabled=true;$('#rm').textContent=L('טוען…','Loading…');load('quiz','SS_QUIZ').then(T=>{if(!ra.isConnected||B!==me)return;Z=T[i];if(p>=QZ&&p<=RES&&Q)return;start();if(o){p=QZ;base();chrome();write();rest()}else move(QZ)}).catch(()=>{if(!ra.isConnected)return;$('#rm').textContent=L('המבחן לא נטען. בדוק את החיבור ונסה שוב.','The quiz did not load. Check your connection and try again.');nx.disabled=false;nx.textContent=L('נסה שוב','Try again');nx.onclick=()=>quiz(o)})};
+ const quiz=(o,then)=>{nx.disabled=true;$('#rm').textContent=L('טוען…','Loading…');load('quiz','SS_QUIZ').then(T=>{if(!ra.isConnected||B!==me)return;Z=T[i];if(p>=QZ&&p<=RES&&Q)return;start();if(o){p=QZ;base();chrome();write();rest()}else move(QZ,{then})}).catch(()=>{then?.();if(!ra.isConnected)return;$('#rm').textContent=L('המבחן לא נטען. בדוק את החיבור ונסה שוב.','The quiz did not load. Check your connection and try again.');nx.disabled=false;nx.textContent=L('נסה שוב','Try again');nx.onclick=()=>quiz(o)})};
  const to=j=>{if(!D||j<0||j>N||j===p||j===N&&p>=QZ)return;if(j===N){if(p===N-1)done=1;save(i,N-1,done);return quiz()}save(i,j,done);if(j>=N-2)load('quiz','SS_QUIZ').catch(()=>{});move(j)};
  const can=d=>D&&(d>0?p<QZ||p<RES&&Q?.ans[p-QZ]!=null:p>0&&p<QZ);
  const turn=d=>{if(!can(d))return;if(d>0&&p>=QZ)ahead();else to(p+d)};
  /* closing: the pages go back under the cover, the book returns to the middle, and then the library opens */
- let leaving=false;const close=fin=>{const out=()=>{location.hash='learn-books'};if(leaving||calm()||!D||ext.touring)return out();leaving=true;R.classList.add('bye');
+ let leaving=false;const close=fin=>{let gone;const out=()=>{location.hash='learn-books';gone?.()};if(leaving||calm()||!D)return out();leaving=true;ext.film=new Promise(r=>{gone=r});R.classList.add('bye');
   go(-1,{k:fin?52:95,gap:fin?80:50,max:fin?4:1,then:()=>{if(B!==me)return;if(!fin)return out();bko.animate([{transform:bko.style.transform||'none',opacity:1},{transform:`${bko.style.transform} translateY(-10px) scale(1.03)`,opacity:1,offset:.45},{transform:`${bko.style.transform} translateY(-26px) scale(1.04)`,opacity:0}],{duration:760,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'}).finished.then(()=>{if(B===me)out()})}})};
  $('#bkx').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();close()};
 
@@ -152,13 +152,16 @@ const book=()=>{const i=(S.here().match(/^book-(\d+)$/)||[])[1];if(!BK[i]){histo
  const set=v=>{const l=look();store.set('bkv',{p:l.p,s:l.s,...v});dress();if('s' in v&&D){snap();fit();base()}};$('#sm').onclick=()=>set({s:look().s-1});$('#sp').onclick=()=>set({s:look().s+1});$$('#rs [data-pp]').forEach(b=>b.onclick=()=>set({p:b.dataset.pp}));
 
  bk.disabled=nx.disabled=true;
- const get=()=>load().then(T=>{if(!ra.isConnected||B!==me)return;D=T[i];const q=wanted(i);shown=i;const dive=!!document.querySelector('.dive'),still=calm()||again||ext.touring;
-  if(q){p=0;fit();return quiz(true)}
+ /* the guided tour waits until the book has opened (tour.js) */
+ let opened=()=>{};if(!calm())ext.film=new Promise(r=>{opened=r});
+ const get=()=>load().then(T=>{if(!ra.isConnected||B!==me)return;D=T[i];const q=wanted(i);shown=i;const dive=!!document.querySelector('.dive'),still=calm()||again;
+  /* in the tour the pages go over to the quiz */
+  if(q){p=0;fit();if(!ext.touring||calm()){opened();return quiz(true)}base();chrome();place();return quiz(false,opened)}
   save(i,p,done);const last=p;
   /* a book that is opened again turns by itself to the page where the reader stopped */
-  if(!still&&!dive){p=-1;open=0;fit();base();place();move(last,{wait:220})}
-  else if(!still&&last){p=0;fit();base();move(last,{wait:620})}
-  else{fit();base();chrome();place();rest()}
+  if(!still&&!dive){p=-1;open=0;fit();base();place();move(last,{wait:220,then:opened})}
+  else if(!still&&last){p=0;fit();base();move(last,{wait:620,then:opened})}
+  else{fit();base();chrome();place();rest();opened()}
   document.fonts?.ready.then(()=>{if(B===me&&ra.isConnected&&!fly.length)me.resize()});
   if(last>=N-2)load('quiz','SS_QUIZ').catch(()=>{})}).catch(e=>{if(!ra.isConnected)return;console.error(e);sp.innerHTML=`<div class="ld"><p role="alert">${L('הספר לא נטען. בדוק את החיבור ונסה שוב.','The book did not load. Check your connection and try again.')}</p><button type="button" class="btn" id="rt">${L('נסה שוב','Try again')}</button></div>`;$('#rt').onclick=get});get()};
 pages.book=book;
