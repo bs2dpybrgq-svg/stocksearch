@@ -2,7 +2,7 @@
 
 A 13F lists US-listed long positions at the end of a quarter and may be filed up to 45 days later. It shows no cash, shorts, bonds or most foreign shares.
 """
-import collections,gzip,html,http.client,json,os,re,sys,time,xml.etree.ElementTree as ET
+import bisect,collections,gzip,html,http.client,json,os,re,sys,time,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','alphalens','investors.json'); UA=os.environ.get('SEC_USER_AGENT') or 'public-filings-client/1.0'
 WHO=[('1067983','Greg Abel','Berkshire Hathaway'),('1061768','Seth Klarman','Baupost Group'),('949509','Howard Marks','Oaktree Capital'),('2026053','Bill Ackman','Pershing Square'),('1709323','Li Lu','Himalaya Capital'),('1569205','Terry Smith','Fundsmith'),
  ('1040273','Daniel Loeb','Third Point'),('1656456','David Tepper','Appaloosa'),('1536411','Stanley Druckenmiller','Duquesne Family Office'),('1167483','Chase Coleman','Tiger Global'),('1489933','David Einhorn','DME Capital (Greenlight)'),('1647251','Chris Hohn','TCI Fund Management'),('1112520','Chuck Akre','Akre Capital'),
@@ -60,23 +60,27 @@ def merge(L,cik=lambda t:t):
         if y: y[2]=round(y[2]+x[2],1); y[3]+=x[3]; y[4]+=x[4]
         else: M[k]=x
     return sorted(M.values(),key=lambda x:-x[2])
-def main():
-    local='--rematch' in sys.argv       # match names in the saved file again, without asking the SEC
-    tick={} if local else json.loads(get('www.sec.gov','/files/company_tickers.json')); rows=open(os.path.join(HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n')
-    ours={l.split('|')[0] for l in rows}; known=ours|set(HELD['more']); need={}; cik_of={x['ticker']:[x['cik_str'],x['title']] for x in tick.values()}; names={}
+def matcher(tick):
+    """How a name in a 13F becomes a ticker. Gives find(name), same(ticker) for the company behind a share class, the tickers the site knows, and the SEC number of each ticker. Also used by filers.py."""
+    rows=open(os.path.join(HERE,'..','alphalens','data.js'),encoding='utf8').read().split('`')[1].strip().split('\n')
+    ours={l.split('|')[0] for l in rows}; known=ours|set(HELD['more']); cik_of={x['ticker']:[x['cik_str'],x['title']] for x in tick.values()}; names={}
     for x in tick.values(): names.setdefault(key(x['title']),x['ticker'])
     for t,(_,n) in HELD['more'].items(): names[key(n)]=t
     for l in rows: p=l.split('|'); names[key(p[1])]=p[0]
     names.update(ALIAS); sec={l.split('|')[0]:l.split('|')[2].lstrip('0') for l in rows}; sec.setdefault('GOOG',sec.get('GOOGL'))
     same=lambda t:sec.get(t) or (str(cik_of[t][0]) if t in cik_of else t)      # one company, whatever the class of its shares
-    out=[]; keys=sorted(names)
+    keys=sorted(names)
     def find(n):
         k=key(n)
         if k in names or len(k)<5: return names.get(k)
         a=key(re.split(r'\b(?:INC|CORP|CO)\b',n.upper())[0])      # "ELEVANCE HEALTH INC FORMERLY"
         if len(a)>4 and a in names: return names[a]
         if len(n)>=26 and len(b:=' '.join(k.split()[:-1]))>6 and b in names: return names[b]      # the last word was cut: "INTERCONTINENTAL EXCHANGE IN"
-        c=[x for x in keys if x.startswith(k)] if len(n)>=26 else []; return names[c[0]] if len(c)==1 else None      # 13F names are cut at 28 letters; anything looser confuses related companies
+        i=bisect.bisect_left(keys,k); c=[x for x in keys[i:i+2] if x.startswith(k)] if len(n)>=26 else []; return names[c[0]] if len(c)==1 else None      # 13F names are cut at 28 letters; anything looser confuses related companies
+    return find,same,known,cik_of
+def main():
+    local='--rematch' in sys.argv       # match names in the saved file again, without asking the SEC
+    tick={} if local else json.loads(get('www.sec.gov','/files/company_tickers.json')); find,same,known,cik_of=matcher(tick); need={}; out=[]
 
     if local:
         d=json.load(open(OUT,encoding='utf8'))
